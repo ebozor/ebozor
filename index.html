@@ -273,8 +273,11 @@ function openLocation(){
   }
   const city=overlay.querySelector("#locCity").value.trim();
   const address=region.value+", "+district.value+", "+city;
-  localStorage.setItem("ebozor-location",address);
-  $("currentLocation").textContent=city;
+  localStorage.setItem("ebozor-location",address);localStorage.setItem("ebozor-location",address);
+localStorage.setItem("ebozor-region",region.value);
+localStorage.setItem("ebozor-district",district.value);
+localStorage.setItem("ebozor-city",city);
+$("currentLocation").textContent=
   overlay.remove();
  };
  overlay.querySelector("#locClose").onclick=()=>overlay.remove();
