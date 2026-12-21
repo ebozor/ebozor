@@ -1,3 +1,77 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ebozor</title><script src="https://telegram.org/js/telegram-web-app.js"></script><style>*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#17243b;font:15px system-ui,sans-serif}header,nav{background:white;padding:16px;display:flex;justify-content:space-between;align-items:center}header b{font-size:30px;color:#245bea}main{max-width:800px;margin:auto;padding:14px 14px 90px}input,select,textarea,button{font:inherit;padding:12px;border:1px solid #dce3ec;border-radius:10px;background:white;color:inherit}input,select,textarea{width:100%;margin:5px 0}button{cursor:pointer}.blue{background:#245bea;color:white;border:0}.hero{background:#245bea;color:white;padding:20px;border-radius:16px;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.item{background:white;padding:12px;border-radius:12px;overflow-wrap:anywhere}.emoji{background:#e9eef7;text-align:center;font-size:48px;padding:20px;border-radius:8px}.cats{display:flex;overflow:auto;gap:6px;margin:12px 0}.cats button{white-space:nowrap}nav{position:fixed;bottom:0;width:100%;padding:8px;gap:4px;padding-bottom:max(8px,env(safe-area-inset-bottom))}nav button{border:0;font-size:11px;padding:8px 4px}small{color:#64748b}</style></head><body><header><b>ebozor.</b><button id="language">UZ</button></header><main id="main"></main><nav id="nav"></nav><script>
 const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();let uz=false,page='home',category='all',region='all',q='';const t=(r,u)=>uz?u:r;const cats=[['all','▦','Все','Barchasi'],['auto','🚘','Авто','Avto'],['house','🏠','Жильё','Uy-joy'],['tech','📱','Техника','Texnika'],['food','🛒','Продукты','Oziq-ovqat'],['clothes','👕','Одежда','Kiyim'],['work','💼','Работа','Ish'],['service','🛠️','Услуги','Xizmatlar']];const regions=['Toshkent','Toshkent viloyati','Andijon','Buxoro','Farg‘ona','Jizzax','Namangan','Navoiy','Qashqadaryo','Qoraqalpog‘iston','Samarqand','Sirdaryo','Surxondaryo','Xorazm'];const demo=[{id:1,n:'Chevrolet Cobalt',p:145000000,c:'auto',r:'Andijon',s:'person'},{id:2,n:'iPhone 15 Pro',p:9500000,c:'tech',r:'Toshkent',s:'shop'},{id:3,n:'Mevalar / Фрукты',p:45000,c:'food',r:'Samarqand',s:'shop'}];function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}let items=load('ebozor-items',demo),fav=load('ebozor-fav',[]);function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const main=document.getElementById('main');function go(p){page=p;category='all';q='';render()}function options(){return regions.map(r=>`<option ${region===r?'selected':''}>${r}</option>`).join('')}function cards(){const el=document.getElementById('results');if(!el)return;el.innerHTML=items.filter(x=>(page!=='fav'||fav.includes(x.id))&&(page!=='shops'||x.s==='shop')&&(category==='all'||x.c===category)&&(region==='all'||x.r===region)&&x.n.toLowerCase().includes(q.toLowerCase())).map(x=>`<article class="item"><div class="emoji">${cats.find(c=>c[0]===x.c)?.[1]||'📦'}</div><button style="float:right" onclick="heart(${x.id})">${fav.includes(x.id)?'♥':'♡'}</button><p><b>${Number(x.p).toLocaleString('ru-RU')} ${t('сум','so‘m')}</b></p>${esc(x.n)}<p><small>${esc(x.r)} · ${x.s==='shop'?t('Магазин','Do‘kon'):t('Частное лицо','Jismoniy shaxs')}</small></p></article>`).join('')||t('Нет объявлений','E’lonlar yo‘q')}function heart(id){fav=fav.includes(id)?fav.filter(x=>x!==id):[...fav,id];save('ebozor-fav',fav);cards()}function render(){document.documentElement.lang=uz?'uz':'ru';document.getElementById('language').textContent=uz?'RU':'UZ';document.getElementById('nav').innerHTML=[['home','⌂',t('Главная','Asosiy')],['fav','♡',t('Избранное','Sevimli')],['add','⊕',t('Добавить','E’lon')],['shops','▦',t('Магазины','Do‘kon')],['profile','♙',t('Профиль','Profil')]].map(a=>`<button onclick="go('${a[0]}')">${a[1]}<br>${a[2]}</button>`).join('');let note=`<p><small>${t('Демо: данные только на этом устройстве. Реальные заказы и платежи не подключены.','Namuna: ma’lumotlar faqat shu qurilmada. Buyurtma va to‘lovlar ulanmagan.')}</small></p>`;if(['home','fav','shops'].includes(page)){main.innerHTML=`<select onchange="region=this.value;cards()"><option value="all">${t('Весь Узбекистан','Butun O‘zbekiston')}</option>${options()}</select><input placeholder="${t('Поиск товаров','Mahsulot qidirish')}" value="${esc(q)}" oninput="q=this.value;cards()">${page==='home'?`<div class="hero"><h2>${t('Всё в Ebozor','Hammasi Ebozorda')}</h2><p>${t('Покупай. Продавай. Зарабатывай.','Sotib ol. Sot. Daromad top.')}</p><button onclick="go('add')">+ ${t('Подать объявление','E’lon berish')}</button></div><button onclick="go('shops')">🏪 ${t('Магазины','Do‘konlar')}</button> <button onclick="go('courier')">🚗 ${t('Курьерам','Kuryerlar')}</button>`:''}<div class="cats">${cats.map(c=>`<button class="${category===c[0]?'blue':''}" onclick="category='${c[0]}';render()">${c[1]} ${t(c[2],c[3])}</button>`).join('')}</div><h3>${t('Объявления','E’lonlar')}</h3><div class="grid" id="results"></div>${note}`;cards()}else if(page==='add'){main.innerHTML=`<h2>${t('Новое объявление','Yangi e’lon')}</h2><form id="form"><input name="n" required maxlength="120" placeholder="${t('Название товара','Mahsulot nomi')}"><input name="p" type="number" required min="1" max="1000000000000" placeholder="${t('Цена в сумах','Narxi so‘mda')}"><select name="c">${cats.slice(1).map(c=>`<option value="${c[0]}">${t(c[2],c[3])}</option>`).join('')}</select><select name="r">${options()}</select><select name="s"><option value="person">${t('Частное лицо','Jismoniy shaxs')}</option><option value="shop">${t('Магазин','Do‘kon')}</option></select><button class="blue">${t('Добавить в демо','Namunaga qo‘shish')}</button></form>${note}`;document.getElementById('form').onsubmit=e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));items.unshift({...d,p:Number(d.p),id:Date.now()});save('ebozor-items',items);region='all';go('home')}}else{main.innerHTML=`<h2>${page==='courier'?t('Курьерам','Kuryerlar'):t('Профиль','Profil')}</h2><p>${t('Выберите тип аккаунта','Hisob turini tanlang')}</p><select><option>${t('Покупатель','Xaridor')}</option><option>${t('Частный продавец','Sotuvchi')}</option><option>${t('Магазин','Do‘kon')}</option><option ${page==='courier'?'selected':''}>${t('Курьер','Kuryer')}</option></select>${note}`}}document.getElementById('language').onclick=()=>{uz=!uz;render()};render();
 </script></body></html>
+const districts = {
+'Toshkent':'Bektemir,Chilonzor,Mirobod,Mirzo Ulug‘bek,Olmazor,Sergeli,Shayxontohur,Uchtepa,Yakkasaroy,Yashnobod,Yunusobod,Yangihayot',
+'Toshkent viloyati':'Angren shahri,Olmaliq shahri,Bekobod shahri,Chirchiq shahri,Nurafshon shahri,Ohangaron shahri,Yangiyo‘l shahri,Bekobod,Bo‘ka,Bo‘stonliq,Chinoz,Qibray,Ohangaron,Oqqo‘rg‘on,Parkent,Piskent,Quyi Chirchiq,O‘rta Chirchiq,Yuqori Chirchiq,Toshkent,Yangiyo‘l,Zangiota',
+'Andijon':'Andijon shahri,Xonobod shahri,Andijon,Asaka,Baliqchi,Bo‘ston,Buloqboshi,Izboskan,Jalaquduq,Xo‘jaobod,Marhamat,Oltinko‘l,Paxtaobod,Qo‘rg‘ontepa,Shahrixon,Ulug‘nor',
+'Buxoro':'Buxoro shahri,Kogon shahri,Buxoro,G‘ijduvon,Jondor,Kogon,Olot,Peshku,Qorako‘l,Qorovulbozor,Romitan,Shofirkon,Vobkent',
+'Farg‘ona':'Farg‘ona shahri,Qo‘qon shahri,Marg‘ilon shahri,Quvasoy shahri,Oltiariq,Bag‘dod,Beshariq,Buvayda,Dang‘ara,Farg‘ona,Furqat,Qo‘shtepa,Quva,Rishton,So‘x,Toshloq,Uchko‘prik,O‘zbekiston,Yozyovon',
+'Jizzax':'Jizzax shahri,Arnasoy,Baxmal,Do‘stlik,Forish,G‘allaorol,Mirzacho‘l,Paxtakor,Sharof Rashidov,Yangiobod,Zafarobod,Zarbdor,Zomin',
+'Namangan':'Namangan shahri,Davlatobod,Yangi Namangan,Chortoq,Chust,Kosonsoy,Mingbuloq,Namangan,Norin,Pop,To‘raqo‘rg‘on,Uchqo‘rg‘on,Uychi,Yangiqo‘rg‘on',
+'Navoiy':'Navoiy shahri,Zarafshon shahri,G‘ozg‘on shahri,Karmana,Konimex,Qiziltepa,Xatirchi,Navbahor,Nurota,Tomdi,Uchquduq',
+'Qashqadaryo':'Qarshi shahri,Shahrisabz shahri,Chiroqchi,Dehqonobod,G‘uzor,Qamashi,Qarshi,Kasbi,Kitob,Koson,Ko‘kdala,Mirishkor,Muborak,Nishon,Shahrisabz,Yakkabog‘',
+'Qoraqalpog‘iston':'Nukus shahri,Amudaryo,Beruniy,Bo‘zatov,Chimboy,Ellikqal’a,Kegeyli,Mo‘ynoq,Nukus,Qanliko‘l,Qo‘ng‘irot,Qorao‘zak,Shumanay,Taxtako‘pir,To‘rtko‘l,Xo‘jayli,Taxiatosh',
+'Samarqand':'Samarqand shahri,Kattaqo‘rg‘on shahri,Bulung‘ur,Ishtixon,Jomboy,Kattaqo‘rg‘on,Qo‘shrabot,Narpay,Nurobod,Oqdaryo,Paxtachi,Payariq,Pastdarg‘om,Samarqand,Toyloq,Urgut',
+'Sirdaryo':'Guliston shahri,Yangiyer shahri,Shirin shahri,Oqoltin,Boyovut,Guliston,Xovos,Mirzaobod,Sardoba,Sayxunobod,Sirdaryo',
+'Surxondaryo':'Termiz shahri,Angor,Bandixon,Boysun,Denov,Jarqo‘rg‘on,Qiziriq,Qumqo‘rg‘on,Muzrabot,Oltinsoy,Sariosiyo,Sherobod,Sho‘rchi,Termiz,Uzun',
+'Xorazm':'Urganch shahri,Xiva shahri,Bog‘ot,Gurlan,Xonqa,Hazorasp,Xiva,Qo‘shko‘pir,Shovot,Urganch,Yangiariq,Yangibozor,Tuproqqal’a'
+};
+
+const oldRender = render;
+
+render = function() {
+  oldRender();
+
+  if (page === 'add') {
+    const form = document.getElementById('form');
+    const regionSelect = form.elements.r;
+    const districtSelect = document.createElement('select');
+
+    districtSelect.name = 'd';
+    districtSelect.required = true;
+    regionSelect.after(districtSelect);
+
+    function updateDistricts() {
+      districtSelect.innerHTML =
+        '<option value="">' +
+        t('Выберите район или город',
+          'Tuman yoki shaharni tanlang') +
+        '</option>';
+
+      const list = districts[regionSelect.value] || '';
+
+      list.split(',').filter(Boolean).forEach(name => {
+        districtSelect.add(new Option(name, name));
+      });
+    }
+
+    regionSelect.addEventListener('change', updateDistricts);
+    updateDistricts();
+  }
+};
+
+const oldCards = cards;
+
+cards = function() {
+  oldCards();
+
+  const results = document.getElementById('results');
+  if (!results) return;
+
+  results.querySelectorAll('article').forEach(article => {
+    const button = article.querySelector('button');
+    const match = button?.getAttribute('onclick')?.match(/\d+/);
+    const item = items.find(x => x.id === Number(match?.[0]));
+
+    if (item?.d) {
+      const small = article.querySelector('small');
+      if (small) {
+        small.textContent += ' · ' + item.d;
+      }
+    }
+  });
+};
+
+render();
+
