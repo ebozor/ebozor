@@ -360,7 +360,7 @@ $("listingForm").addEventListener("submit",async e=>{
  e.preventDefault();
  const file=$("photo").files[0];let photo="";
  if(file){
-  if(file.size>2*1024*1024){alert("Фото должно быть меньше 2 МБ");return}
+  if(file.size>2*1024*1024){alert("Фото должно быть меньше 50 МБ");return}
   photo=await new Promise(resolve=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.readAsDataURL(file)});
  }
  const item={
