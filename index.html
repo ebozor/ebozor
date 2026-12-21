@@ -75,7 +75,7 @@ main{max-width:700px;margin:auto;padding:14px}
 <header>
  <div class="top">
   <div class="brand"><div class="logo">E</div>Ebozor</div>
-  <button class="location" onclick="alert('Выбор области и района подключим')">📍 Асака ▾</button>
+  <button class="location" onclick="openLocation()">📍 <span id="currentLocation">Асака</span> ▾</button>
  </div>
  <div class="search">🔎 <input id="search" placeholder="Что вы ищете?" oninput="renderAll()"></div>
 </header>
@@ -216,6 +216,68 @@ function go(id){
  if(id==="favorites")renderFavorites();
  if(id==="ads")renderProducts("adProducts");
  window.scrollTo(0,0);
+}
+let locationData = {
+ "Андижанская область":["Андижанский","Асакинский","Балыкчинский","Булакбашинский","Бустонский","Джалакудукский","Избасканский","Улугнорский","Кургантепинский","Мархаматский","Олтинкульский","Пахтаабадский","Ходжаабадский","Шахриханский"],
+ "Бухарская область":["Алатский","Бухарский","Вабкентский","Гиждуванский","Жондорский","Каганский","Каракульский","Караулбазарский","Пешкунский","Ромитанский","Шафирканский"],
+ "Джизакская область":["Арнасайский","Бахмальский","Галляаральский","Дустликский","Зааминский","Зарбдарский","Зафарабадский","Мирзачульский","Пахтакорский","Фаришский","Шараф-Рашидовский","Янгиабадский"],
+ "Кашкадарьинская область":["Гузарский","Дехканабадский","Камашинский","Каршинский","Касанский","Касбинский","Китабский","Миришкорский","Мубарекский","Нишанский","Чиракчинский","Шахрисабзский","Яккабагский"],
+ "Навоийская область":["Нурабадский","Тамдынский","Хатырчинский","Учкудукский","Канимехский","Карманинский","Кызылтепинский","Навбахорский"],
+ "Наманганская область":["Касансайский","Мингбулакский","Наманганский","Нарынский","Папский","Туракурганский","Уйчинский","Учкурганский","Чартакский","Чустский","Янгикурганский"],
+ "Самаркандская область":["Акдарьинский","Булунгурский","Джамбайский","Иштыханский","Каттакурганский","Кушрабадский","Нарпайский","Нурабадский","Пайарыкский","Пастдаргомский","Пахтачинский","Самаркандский","Тайлакский","Ургутский"],
+ "Сурхандарьинская область":["Бандиханский","Алтынсайский","Ангорский","Байсунский","Денауский","Джаркурганский","Кумкурганский","Кызырыкский","Музрабадский","Сариасийский","Термезский","Узунский","Шерабадский","Шурчинский"],
+ "Сырдарьинская область":["Акалтынский","Баяутский","Гулистанский","Мирзаабадский","Сайхунабадский","Сардобинский","Сырдарьинский","Хавастский"],
+ "Ташкентская область":["Аккурганский","Ахангаранский","Бекабадский","Бостанлыкский","Букинский","Зангиатинский","Кибрайский","Куйичирчикский","Паркентский","Пскентский","Ташкентский","Уртачирчикский","Чиназский","Юкоричирчикский","Янгиюльский"],
+ "Ферганская область":["Бувайдинский","Алтыарыкский","Багдадский","Бешарыкский","Дангаринский","Кувинский","Куштепинский","Риштанский","Сохский","Ташлакский","Узбекистанский","Учкуприкский","Ферганский","Фуркатский","Язъяванский"],
+ "Хорезмская область":["Ургенчский","Кошкупырский","Тупраккалинский","Багатский","Гурленский","Хазараспский","Ханкинский","Хивинский","Шаватский","Янгиарыкский","Янгибазарский"],
+ "Республика Каракалпакстан":["Бозатауский","Амударьинский","Берунийский","Канлыкульский","Караузякский","Кегейлийский","Кунградский","Муйнакский","Нукусский","Тахиаташский","Тахтакупырский","Турткульский","Ходжейлийский","Чимбайский","Шуманайский","Элликкалинский"],
+ "Ташкент":["Бектемирский","Мирабадский","Мирзо-Улугбекский","Алмазарский","Сергелийский","Учтепинский","Чиланзарский","Шайхантахурский","Юнусабадский","Яккасарайский","Яшнабадский","Янгихаётский"]
+};
+function openLocation(){
+ const regions=Object.keys(locationData);
+ const overlay=document.createElement("div");
+ overlay.id="locationModal";
+ overlay.style="position:fixed;inset:0;background:#0008;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px";
+ overlay.innerHTML=`
+ <div style="background:white;border-radius:20px;padding:22px;width:100%;max-width:420px;color:#172b42">
+ <h2>📍 Местоположение</h2>
+ <p>Выберите область</p>
+ <select id="locRegion" style="width:100%;padding:14px;margin-bottom:12px;border:1px solid #ddd;border-radius:10px">
+ <option value="">Область</option>
+ ${regions.map(r=>`<option>${r}</option>`).join("")}
+ </select>
+ <p>Выберите район</p>
+ <select id="locDistrict" style="width:100%;padding:14px;margin-bottom:12px;border:1px solid #ddd;border-radius:10px" disabled>
+ <option value="">Сначала выберите область</option>
+ </select>
+ <p>Город или посёлок</p>
+ <input id="locCity" placeholder="Например: Асака" style="width:100%;padding:14px;margin-bottom:18px;border:1px solid #ddd;border-radius:10px">
+ <button id="locSave" style="width:100%;padding:14px;background:#167bd0;color:white;border:0;border-radius:12px">Сохранить</button>
+ <button id="locClose" style="width:100%;padding:12px;margin-top:8px;border:0;background:#eee;border-radius:12px">Отмена</button>
+ </div>`;
+ document.body.appendChild(overlay);
+
+ const region=overlay.querySelector("#locRegion");
+ const district=overlay.querySelector("#locDistrict");
+
+ region.onchange=()=>{
+  const list=locationData[region.value]||[];
+  district.innerHTML='<option value="">Выберите район</option>'+list.map(d=>`<option>${d}</option>`).join("");
+  district.disabled=!list.length;
+ };
+
+ overlay.querySelector("#locSave").onclick=()=>{
+  if(!region.value||!district.value||!overlay.querySelector("#locCity").value.trim()){
+   alert("Выберите область, район и город или посёлок");
+   return;
+  }
+  const city=overlay.querySelector("#locCity").value.trim();
+  const address=region.value+", "+district.value+", "+city;
+  localStorage.setItem("ebozor-location",address);
+  $("currentLocation").textContent=city;
+  overlay.remove();
+ };
+ overlay.querySelector("#locClose").onclick=()=>overlay.remove();
 }
 function drawCategories(){
  $("categoryGrid").innerHTML=categories.map((c,i)=>`<button class="cat ${selectedCategory===i?"selected":""}" onclick="selectCategory(${i})"><span class="emoji">${c[0]}</span><b>${c[1]}</b></button>`).join("");
