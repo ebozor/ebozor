@@ -338,7 +338,8 @@ function fillCategorySelect(){
  $("category").innerHTML=categories.map(c=>`<option>${esc(c[1])}</option>`).join("");
  updateSubSelect();
 }
-function updateSubSelect(){function updateListingDistricts(){
+
+function updateListingDistricts(){
  const region=$("region").value;
  const list=locationData[region]||[];
  $("district").innerHTML=
@@ -346,11 +347,14 @@ function updateSubSelect(){function updateListingDistricts(){
  list.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join("");
 }
 
-$("region").addEventListener("change",updateListingDistricts);
-updateListingDistricts();
+function updateSubSelect(){
  const i=categories.findIndex(c=>c[1]===$("category").value);
  $("subcategory").innerHTML=(categories[i]?.[2]||["Другое"]).map(s=>`<option>${esc(s)}</option>`).join("");
 }
+
+$("region").addEventListener("change",updateListingDistricts);
+updateListingDistricts();
+
 $("category").addEventListener("change",updateSubSelect);
 $("listingForm").addEventListener("submit",async e=>{
  e.preventDefault();
