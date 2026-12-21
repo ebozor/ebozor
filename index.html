@@ -1,1 +1,244 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ebozor — объявления Узбекистана</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f9;color:#172033;font-family:Arial,sans-serif}
+header{background:#245bea;color:white;padding:18px 16px;border-radius:0 0 20px 20px}
+header h1{margin:0;font-size:28px}
+header p{margin:6px 0 14px}
+button,input,select,textarea{font:inherit}
+button{border:0;border-radius:12px;padding:12px 16px;background:#245bea;color:white;cursor:pointer}
+.top{display:flex;justify-content:space-between;align-items:center}
+.lang{background:white;color:#245bea;padding:8px 12px}
+.search{width:100%;padding:14px;border:0;border-radius:12px;margin-top:8px}
+nav{display:flex;gap:8px;padding:12px;overflow:auto}
+nav button{white-space:nowrap;background:white;color:#245bea;border:1px solid #dce3f0}
+nav button.active{background:#245bea;color:white}
+main{padding:0 12px 90px}
+h2{font-size:20px}
+.categories{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.cat{background:white;color:#172033;border-radius:14px;padding:14px 5px;text-align:center;border:1px solid #e5eaf2}
+.cat span{display:block;font-size:25px;margin-bottom:6px}
+.filters,.panel{background:white;padding:14px;border-radius:16px;margin:12px 0}
+input,select,textarea{width:100%;padding:12px;border:1px solid #dce2ed;border-radius:10px;margin:6px 0;background:white}
+textarea{min-height:90px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:white;border-radius:14px;overflow:hidden;border:1px solid #e5eaf2}
+.card img{width:100%;height:125px;object-fit:cover;background:#e9edf5}
+.card .info{padding:10px}
+.card h3{font-size:15px;margin:4px 0}
+.price{font-weight:bold;color:#245bea}
+.small{font-size:12px;color:#737e91}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #ddd;display:flex;justify-content:space-around;padding:9px 3px calc(9px + env(safe-area-inset-bottom));z-index:5}
+.bottom button{background:white;color:#34415a;padding:8px 5px;font-size:12px}
+.primary{width:100%;margin-top:8px}
+.hidden{display:none}
+.detail img{width:100%;max-height:300px;object-fit:cover;border-radius:12px}
+a{color:#245bea}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div><h1>Ebozor</h1><p id="slogan">Объявления по всему Узбекистану</p></div>
+  <button class="lang" onclick="changeLang()" id="langBtn">UZ</button>
+ </div>
+ <input class="search" id="search" placeholder="Поиск объявлений..." oninput="render()">
+</header>
+<nav id="categoryNav"></nav>
+<main>
+ <section id="home">
+  <h2 id="catTitle">Категории</h2>
+  <div class="categories" id="categories"></div>
+  <div class="filters">
+   <b id="filterTitle">Выберите регион</b>
+   <select id="regionFilter" onchange="updateFilterDistrict();render()"></select>
+   <select id="districtFilter" onchange="render()"><option value="">Все районы</option></select>
+  </div>
+  <h2 id="adsTitle">Свежие объявления</h2>
+  <div class="grid" id="ads"></div>
+ </section>
+ <section id="add" class="hidden">
+  <div class="panel">
+   <h2 id="addTitle">Добавить объявление</h2>
+   <form id="adForm">
+    <label id="photoLabel">Фотография</label>
+    <input type="file" id="photo" accept="image/*">
+    <label id="nameLabel">Название объявления</label>
+    <input id="name" required maxlength="80" placeholder="Например: Продаю автомобиль">
+    <label id="descriptionLabel">Описание</label>
+    <textarea id="description" required placeholder="Подробности объявления"></textarea>
+    <label id="priceLabel">Цена (сум)</label>
+    <input id="price" type="number" min="0" placeholder="Цена">
+    <label id="phoneLabel">Телефон</label>
+    <input id="phone" type="tel" required placeholder="+998 90 123 45 67">
+    <label id="regionLabel">Область</label>
+    <select id="region" required onchange="updateDistrict()"></select>
+    <label id="districtLabel">Район / город</label>
+    <select id="district" required><option value="">Сначала выберите область</option></select>
+    <label id="categoryLabel">Категория</label>
+    <select id="category" required></select>
+    <button class="primary" type="submit" id="publishBtn">Опубликовать объявление</button>
+   </form>
+  </div>
+ </section>
+ <section id="favorites" class="hidden">
+  <h2 id="favTitle">Избранное</h2>
+  <div class="grid" id="favAds"></div>
+ </section>
+ <section id="profile" class="hidden">
+  <div class="panel">
+   <h2 id="profileTitle">Мой профиль</h2>
+   <p id="profileText">Ваши объявления и избранное хранятся на этом устройстве.</p>
+   <button onclick="go('add')" id="profileAdd">Добавить объявление</button>
+  </div>
+ </section>
+ <section id="detail" class="hidden">
+  <div class="panel detail" id="detailContent"></div>
+ </section>
+</main>
+<div class="bottom">
+ <button onclick="go('home')" id="navHome">🏠 Главная</button>
+ <button onclick="go('favorites')" id="navFav">❤️ Избранное</button>
+ <button onclick="go('add')" id="navAdd">➕ Добавить</button>
+ <button onclick="go('profile')" id="navProfile">👤 Профиль</button>
+</div>
+<script>
+const regions={
+"Andijon":["Andijon shahri","Asaka","Xonobod","Shahrixon","Baliqchi","Bo'ston","Buloqboshi","Izboskan","Jalaquduq","Marhamat","Oltinko'l","Paxtaobod","Qo'rg'ontepa","Ulug'nor","Xo'jaobod"],
+"Buxoro":["Buxoro shahri","Kogon","G'ijduvon","Vobkent","Romitan","Jondor","Olot","Qorako'l","Qorovulbozor","Peshku","Shofirkon"],
+"Farg'ona":["Farg'ona shahri","Marg'ilon","Qo'qon","Quvasoy","Rishton","Oltiariq","Bag'dod","Beshariq","Buvayda","Dang'ara","Furqat","Uchko'prik","Yozyovon","Toshloq","Quva","So'x"],
+"Jizzax":["Jizzax shahri","Zomin","G'allaorol","Paxtakor","Do'stlik","Arnasoy","Baxmal","Forish","Mirzaчo'l","Zafarobod","Zarbdor"],
+"Namangan":["Namangan shahri","Chust","Pop","Kosonsoy","Chortoq","Uychi","To'raqo'rg'on","Yangiqo'rg'on","Mingbuloq","Norin","Uchqo'rg'on"],
+"Navoiy":["Navoiy shahri","Zarafshon","Qiziltepa","Konimex","Karmana","Navbahor","Nurota","Tomdi","Uchquduq","Xatirchi"],
+"Qashqadaryo":["Qarshi shahri","Shahrisabz","Kitob","G'uzor","Koson","Chiroqchi","Dehqonobod","Kasbi","Mirishkor","Muborak","Nishon","Yakkabog'"],
+"Samarqand":["Samarqand shahri","Kattaqo'rg'on","Urgut","Pastdarg'om","Bulung'ur","Ishtixon","Jomboy","Narpay","Nurobod","Oqdaryo","Paxtachi","Payariq","Toyloq"],
+"Sirdaryo":["Guliston shahri","Yangiyer","Shirin","Boyovut","Guliston tumani","Mirzaobod","Oqoltin","Sardoba","Sayxunobod","Sirdaryo tumani","Xovos"],
+"Surxondaryo":["Termiz shahri","Denov","Boysun","Jarqo'rg'on","Qumqo'rg'on","Muzrabot","Oltinsoy","Sariosiyo","Sherobod","Sho'rchi","Uzun","Angor"],
+"Toshkent":["Toshkent shahri","Bektemir","Chilonzor","Mirobod","Mirzo Ulug'bek","Olmazor","Sergeli","Shayxontohur","Uchtepa","Yakkasaroy","Yashnobod","Yunusobod"],
+"Toshkent viloyati":["Nurafshon","Angren","Chirchiq","Olmaliq","Bekobod","Ohangaron","Yangiyo'l","Bo'ka","Bo'stonliq","Zangiota","Qibray","Parkent","Piskent","Quyichirchiq","Oqqo'rg'on","O'rta Chirchiq","Toshkent tumani","Chinoz","Yuqori Chirchiq"],
+"Xorazm":["Urganch shahri","Xiva","Hazorasp","Bog'ot","Gurlan","Qo'shko'pir","Shovot","Yangiariq","Yangibozor","Tuproqqal'a"],
+"Qoraqalpog'iston":["Nukus shahri","Beruniy","Chimboy","Ellikqal'a","Kegeyli","Mo'ynoq","Qonliko'l","Qorao'zak","Qo'ng'irot","Shumanay","Taxtako'pir","To'rtko'l","Xo'jayli"]
+};
+const categories=[
+["all","🌐","Hammasi","Barchasi"],
+["Avtomobil","🚗","Avtomobil","Avtomobil"],
+["Uy-joy","🏠","Uy-joy","Uy-joy"],
+["Elektronika","📱","Elektronika","Elektronika"],
+["Ish","💼","Ish","Ish"],
+["Kiyim","👕","Kiyim","Kiyim"],
+["Xizmatlar","🛠️","Xizmatlar","Xizmatlar"],
+["Mebel","🛋️","Mebel","Mebel"],
+["Hayvonlar","🐄","Hayvonlar","Hayvonlar"],
+["Qurilish","🧱","Qurilish","Qurilish"],
+["Oziq-ovqat","🍎","Oziq-ovqat","Oziq-ovqat"],
+["Boshqa","📦","Boshqa","Boshqa"]
+];
+let lang="ru",selectedCategory="all",photoData="";
+let items=JSON.parse(localStorage.getItem("ebozor-items")||"[]");
+let favs=JSON.parse(localStorage.getItem("ebozor-fav")||"[]");
+const $=id=>document.getElementById(id);
+const save=()=>{localStorage.setItem("ebozor-items",JSON.stringify(items));localStorage.setItem("ebozor-fav",JSON.stringify(favs))};
+function fillRegions(id){$(id).innerHTML='<option value="">'+(lang==="ru"?"Выберите область":"Viloyatni tanlang")+'</option>'+Object.keys(regions).map(x=>`<option>${x}</option>`).join("")}
+function fillCategories(id){$(id).innerHTML=categories.slice(1).map(x=>`<option>${x[0]}</option>`).join("")}
+function updateDistrict(){
+ let r=$("region").value;
+ $("district").innerHTML='<option value="">'+(lang==="ru"?"Выберите район":"Tumanni tanlang")+'</option>'+(regions[r]||[]).map(x=>`<option>${x}</option>`).join("");
+}
+function updateFilterDistrict(){
+ let r=$("regionFilter").value;
+ $("districtFilter").innerHTML='<option value="">'+(lang==="ru"?"Все районы":"Barcha tumanlar")+'</option>'+(regions[r]||[]).map(x=>`<option>${x}</option>`).join("");
+}
+function categoryButtons(){
+ $("categories").innerHTML=categories.slice(1).map(x=>`<button class="cat" onclick="pickCategory('${x[0]}')"><span>${x[1]}</span>${x[lang==="ru"?2:3]}</button>`).join("");
+ $("categoryNav").innerHTML=categories.map(x=>`<button class="${selectedCategory===x[0]?'active':''}" onclick="pickCategory('${x[0]}')">${x[1]} ${x[lang==="ru"?2:3]}</button>`).join("");
+}
+function pickCategory(c){selectedCategory=c;categoryButtons();go("home");render()}
+function escapeHTML(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function card(item){
+ let img=item.photo||"";
+ return `<article class="card">${img?`<img src="${img}" alt="">`:`<div style="height:125px;display:grid;place-items:center;background:#e9edf5;font-size:42px">📦</div>`}
+ <div class="info"><h3>${escapeHTML(item.name)}</h3>
+ <div class="price">${item.price?Number(item.price).toLocaleString()+" сум":(lang==="ru"?"Договорная":"Kelishiladi")}</div>
+ <p class="small">${escapeHTML(item.region)} · ${escapeHTML(item.district)}</p>
+ <button onclick="showDetail(${item.id})">Подробнее</button>
+ <button class="lang" onclick="toggleFav(${item.id})">❤️</button></div></article>`;
+}
+function render(){
+ let q=$("search").value.toLowerCase(),r=$("regionFilter").value,d=$("districtFilter").value;
+ let list=items.filter(x=>(selectedCategory==="all"||x.category===selectedCategory)&&(!r||x.region===r)&&(!d||x.district===d)&&(!q||(x.name+" "+x.description).toLowerCase().includes(q)));
+ $("ads").innerHTML=list.length?list.slice().reverse().map(card).join(""):"<p>Объявлений пока нет. Добавьте первое!</p>";
+ let f=items.filter(x=>favs.includes(x.id));
+ $("favAds").innerHTML=f.length?f.map(card).join(""):"<p>Избранных объявлений пока нет.</p>";
+}
+function toggleFav(id){favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];save();render()}
+function showDetail(id){
+ let x=items.find(a=>a.id===id);if(!x)return;
+ $("detailContent").innerHTML=`${x.photo?`<img src="${x.photo}">`:""}<h2>${escapeHTML(x.name)}</h2><h3 class="price">${x.price?Number(x.price).toLocaleString()+" сум":"Договорная"}</h3><p>${escapeHTML(x.description)}</p><p>${escapeHTML(x.region)}, ${escapeHTML(x.district)}</p><p>Телефон: ${escapeHTML(x.phone)}</p><a href="tel:${escapeHTML(x.phone)}"><button>Позвонить продавцу</button></a><button class="lang" onclick="toggleFav(${x.id})">❤️ В избранное</button><button class="lang" onclick="go('home')">Назад</button>`;
+ go("detail");
+}
+function go(page){
+ ["home","add","favorites","profile","detail"].forEach(x=>$(x).classList.toggle("hidden",x!==page));
+ window.scrollTo(0,0);
+}
+$("photo").addEventListener("change",e=>{
+ const file=e.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=ev=>{
+  const img=new Image();
+  img.onload=()=>{
+   const canvas=document.createElement("canvas"),max=800,scale=Math.min(1,max/Math.max(img.width,img.height));
+   canvas.width=img.width*scale;canvas.height=img.height*scale;
+   canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+   photoData=canvas.toDataURL("image/jpeg",.7);
+  };
+  img.src=ev.target.result;
+ };
+ reader.readAsDataURL(file);
+});
+$("adForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const item={id:Date.now(),name:$("name").value.trim(),description:$("description").value.trim(),price:$("price").value,phone:$("phone").value.trim(),region:$("region").value,district:$("district").value,category:$("category").value,photo:photoData};
+ if(!item.region||!item.district){alert("Выберите область и район");return}
+ items.push(item);save();e.target.reset();photoData="";alert("Объявление сохранено на этом устройстве!");go("home");render();
+});
+function changeLang(){
+ lang=lang==="ru"?"uz":"ru";
+ $("langBtn").textContent=lang==="ru"?"UZ":"RU";
+ $("slogan").textContent=lang==="ru"?"Объявления по всему Узбекистану":"Butun O'zbekiston bo'ylab e'lonlar";
+ $("search").placeholder=lang==="ru"?"Поиск объявлений...":"E'lonlarni qidirish...";
+ $("catTitle").textContent=lang==="ru"?"Категории":"Kategoriyalar";
+ $("adsTitle").textContent=lang==="ru"?"Свежие объявления":"Yangi e'lonlar";
+ $("filterTitle").textContent=lang==="ru"?"Выберите регион":"Viloyatni tanlang";
+ $("addTitle").textContent=lang==="ru"?"Добавить объявление":"E'lon qo'shish";
+ $("nameLabel").textContent=lang==="ru"?"Название объявления":"E'lon nomi";
+ $("descriptionLabel").textContent=lang==="ru"?"Описание":"Tavsif";
+ $("priceLabel").textContent=lang==="ru"?"Цена (сум)":"Narxi (so'm)";
+ $("phoneLabel").textContent=lang==="ru"?"Телефон":"Telefon";
+ $("regionLabel").textContent=lang==="ru"?"Область":"Viloyat";
+ $("districtLabel").textContent=lang==="ru"?"Район / город":"Tuman / shahar";
+ $("categoryLabel").textContent=lang==="ru"?"Категория":"Kategoriya";
+ $("photoLabel").textContent=lang==="ru"?"Фотография":"Rasm";
+ $("publishBtn").textContent=lang==="ru"?"Опубликовать объявление":"E'lonni joylash";
+ $("favTitle").textContent=lang==="ru"?"Избранное":"Sevimlilar";
+ $("profileTitle").textContent=lang==="ru"?"Мой профиль":"Mening profilim";
+ $("profileText").textContent=lang==="ru"?"Ваши объявления и избранное хранятся на этом устройстве.":"E'lonlaringiz va sevimlilaringiz ushbu qurilmada saqlanadi.";
+ $("profileAdd").textContent=lang==="ru"?"Добавить объявление":"E'lon qo'shish";
+ $("navHome").textContent=lang==="ru"?"🏠 Главная":"🏠 Bosh sahifa";
+ $("navFav").textContent=lang==="ru"?"❤️ Избранное":"❤️ Sevimlilar";
+ $("navAdd").textContent=lang==="ru"?"➕ Добавить":"➕ Qo'shish";
+ $("navProfile").textContent=lang==="ru"?"👤 Профиль":"👤 Profil";
+ fillRegions("region");fillRegions("regionFilter");fillCategories("category");categoryButtons();render();
+}
+fillRegions("region");fillRegions("regionFilter");fillCategories("category");categoryButtons();render();
+try{if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand()}}catch(e){}
+</script>
+</body>
+</html>
+
