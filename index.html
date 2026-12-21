@@ -142,7 +142,12 @@ main{max-width:700px;margin:auto;padding:14px}
    <div class="field"><label>Область</label><select id="region">
     <option>Андижанская область</option><option>Ташкент</option><option>Ташкентская область</option><option>Ферганская область</option><option>Наманганская область</option><option>Самаркандская область</option><option>Бухарская область</option><option>Кашкадарьинская область</option><option>Сурхандарьинская область</option><option>Джизакская область</option><option>Сырдарьинская область</option><option>Навоийская область</option><option>Хорезмская область</option><option>Республика Каракалпакстан</option>
    </select></div>
-   <div class="field"><label>Район или город</label><input id="district" placeholder="Например, Асака"></div>
+   <div class="field">
+<label>Район или город</label>
+<select id="district">
+<option value="">Сначала выберите область</option>
+</select>
+</div>
    <div class="field"><label>Телефон</label><input id="phone" type="tel" placeholder="+998"></div>
    <div class="field"><label>Описание</label><textarea id="description" placeholder="Расскажите подробнее о товаре"></textarea></div>
    <div class="field"><label>Фотография</label><input id="photo" type="file" accept="image/*"></div>
@@ -333,7 +338,16 @@ function fillCategorySelect(){
  $("category").innerHTML=categories.map(c=>`<option>${esc(c[1])}</option>`).join("");
  updateSubSelect();
 }
-function updateSubSelect(){
+function updateSubSelect(){function updateListingDistricts(){
+ const region=$("region").value;
+ const list=locationData[region]||[];
+ $("district").innerHTML=
+ '<option value="">Выберите район</option>'+
+ list.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join("");
+}
+
+$("region").addEventListener("change",updateListingDistricts);
+updateListingDistricts();
  const i=categories.findIndex(c=>c[1]===$("category").value);
  $("subcategory").innerHTML=(categories[i]?.[2]||["Другое"]).map(s=>`<option>${esc(s)}</option>`).join("");
 }
