@@ -357,23 +357,100 @@ $("region").addEventListener("change",updateListingDistricts);
 updateListingDistricts();
 
 $("category").addEventListener("change",updateSubSelect);
-$("listingForm").addEventListener("submit",async e=>{
- e.preventDefault();
- const file=$("photo").files[0];let photo="";
- if(file){
-  if(file.size>2*1024*1024){alert("Фото должно быть меньше 10 МБ");return}
-  photo=await new Promise(resolve=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.readAsDataURL(file)});
- }
- const item={
-  id:String(Date.now()),title:$("title").value.trim(),name:$("title").value.trim(),
-  kind:$("kind").value,category:$("category").value,subcategory:$("subcategory").value,
-  price:$("price").value,region:$("region").value,district:$("district").value.trim(),
-  phone:$("phone").value.trim(),description:$("description").value.trim(),photo
- };
- items.push(item);save();e.target.reset();fillCategorySelect();renderAll();
- alert("Объявление сохранено на этом устройстве. Для публикации всем пользователям подключим Supabase.");
- go("ads");
+
+$("listingForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+
+  const files=Array.from($("photo").files || []);
+
+  if(files.length>5){
+    alert("Можно добавить максимум 5 фотографий");
+    return;
+  }
+
+  for(const file of files){
+    if(file.size>20*1024*1024){
+      alert("Одна фотография не должна превышать 20 МБ");
+      return;
+    }
+    if(!file.type.startsWith("image/")){
+      alert("Выберите только фотографии");
+      return;
+    }
+  }
+
+  async function compressPhoto(file){
+    return new Promise((resolve,reject)=>{
+      const reader=new FileReader();
+
+      reader.onload=()=>{
+        const img=new Image();
+
+        img.onload=()=>{
+          const max=1280;
+          const scale=Math.min(1,max/Math.max(img.width,img.height));
+
+          const canvas=document.createElement("canvas");
+          canvas.width=Math.round(img.width*scale);
+          canvas.height=Math.round(img.height*scale);
+
+          const ctx=canvas.getContext("2d");
+          ctx.drawImage(img,0,0,canvas.width,canvas.height);
+
+          resolve(canvas.toDataURL("image/jpeg",0.72));
+        };
+
+        img.onerror=()=>reject(new Error("Ошибка фотографии"));
+        img.src=reader.result;
+      };
+
+      reader.onerror=()=>reject(new Error("Ошибка чтения файла"));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  try{
+    const photos=await Promise.all(files.map(compressPhoto));
+
+    const item={
+      id:String(Date.now()),
+      title:$("title").value.trim(),
+      kind:$("kind").value,
+      category:$("category").value,
+      subcategory:$("subcategory").value,
+      price:$("price").value,
+      region:$("region").value,
+      district:$("district").value.trim(),
+      phone:$("phone").value.trim(),
+      description:$("description").value.trim(),
+      photos:photos,
+      photo:photos[0]||""
+    };
+
+    items.push(item);
+
+    try{
+      save();
+    }catch(err){
+      items.pop();
+      alert("Недостаточно места для сохранения. Удалите старые объявления.");
+      return;
+    }
+
+    e.target.reset();
+    fillCategorySelect();
+    renderAll();
+    renderFavorites();
+
+    alert("Объявление успешно сохранено!");
+
+    go("ads");
+
+  }catch(err){
+    alert("Не удалось обработать фотографии. Попробуйте другие фото.");
+  }
 });
+
 function saveProfile(){
  localStorage.setItem("ebozor-profile-name",$("profileName").value);
  localStorage.setItem("ebozor-profile-phone",$("profilePhone").value);
