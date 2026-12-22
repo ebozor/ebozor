@@ -107,14 +107,20 @@ main{max-width:700px;margin:auto;padding:14px}
 <section id="ads" class="page">
  <div class="heading"><h3>Объявления</h3><button class="smallbtn" onclick="go('add')">＋ Добавить</button></div>
  <p class="muted">Покупайте и продавайте напрямую.</p>
+ <select id="sortOrder" onchange="renderAll()" style="width:100%;padding:14px;margin:12px 0;border:1px solid #ddd;border-radius:12px;background:white;font-size:15px">
+  <option value="new">Новые объявления</option>
+  <option value="cheap">Сначала дешевле</option>
+  <option value="expensive">Сначала дороже</option>
+  <option value="popular">Популярные</option>
+  <option value="rating">Высокий рейтинг</option>
+  <option value="bought">Чаще всего покупают</option>
+ </select>
  <div id="adProducts" class="products"></div>
 </section>
-
 <section id="market" class="page">
  <div class="panel"><h2>🏬 Магазины</h2><p class="muted">Товары от магазинов и предпринимателей Узбекистана.</p><button class="primary" onclick="go('add')">Добавить товар</button></div>
  <div id="marketProducts" class="products"></div>
 </section>
-
 <section id="china" class="page">
  <div class="panel"><h2>🇨🇳 Товары из Китая</h2><p class="muted">Каталог товаров, оптовые и розничные покупки. Цены, поставщиков и доставку подключим отдельно.</p></div>
  <div class="categories">
@@ -128,7 +134,6 @@ main{max-width:700px;margin:auto;padding:14px}
   <button class="cat"><span class="emoji">🏭</span><b>Оборудование</b></button>
  </div>
 </section>
-
 <section id="add" class="page">
  <div class="panel">
   <h2>＋ Разместить товар</h2>
@@ -156,15 +161,12 @@ main{max-width:700px;margin:auto;padding:14px}
   </form>
  </div>
 </section>
-
 <section id="favorites" class="page">
  <div class="heading"><h3>♡ Избранное</h3></div><div id="favoriteProducts" class="products"></div>
 </section>
-
 <section id="orders" class="page">
  <div class="panel"><h2>📦 Мои заказы</h2><p class="muted">История покупок и заказов появится после подключения системы заказов.</p></div>
 </section>
-
 <section id="profile" class="page">
  <div class="panel">
   <h2>👤 Мой профиль</h2>
@@ -176,7 +178,6 @@ main{max-width:700px;margin:auto;padding:14px}
  <div class="panel"><h3>Мои покупки</h3><p class="muted">История покупок будет доступна после подключения заказов.</p></div>
 </section>
 </main>
-
 <nav class="bottom">
  <button class="navbtn active" data-id="home" onclick="go('home')"><span>⌂</span>Главная</button>
  <button class="navbtn" data-id="favorites" onclick="go('favorites')"><span>♡</span>Избранное</button>
@@ -184,7 +185,6 @@ main{max-width:700px;margin:auto;padding:14px}
  <button class="navbtn" data-id="orders" onclick="go('orders')"><span>▣</span>Заказы</button>
  <button class="navbtn" data-id="profile" onclick="go('profile')"><span>♙</span>Профиль</button>
 </nav>
-
 <script>
 const categories=[
 ["🚗","Автомобили и транспорт",["Легковые автомобили","Грузовые автомобили","Автобусы и микроавтобусы","Спецтехника","Погрузчики","Тракторы","Мотоциклы","Скутеры","Электромобили","Автозапчасти","Шины и диски","Автоаксессуары","Прицепы"]],
@@ -208,7 +208,6 @@ const categories=[
 ["🎁","Подарки и хобби",["Подарки","Сувениры","Ручная работа","Коллекционирование","Антиквариат","Настольные игры","Товары для творчества"]],
 ["📦","Другое",["Разные товары","Бесплатно","Обмен","Отдам даром","Прочее"]]
 ];
-
 let items=JSON.parse(localStorage.getItem("ebozor-items")||"[]");
 let favorites=JSON.parse(localStorage.getItem("ebozor-fav")||"[]");
 let selectedCategory=-1,selectedSub="",activeFilter="Все";
@@ -271,7 +270,6 @@ function openLocation(){
   district.innerHTML='<option value="">Выберите район</option>'+list.map(d=>`<option>${d}</option>`).join("");
   district.disabled=!list.length;
  };
-
  overlay.querySelector("#locSave").onclick=()=>{
   if(!region.value||!district.value||!overlay.querySelector("#locCity").value.trim()){
    alert("Выберите область, район и город или посёлок");
@@ -313,12 +311,21 @@ function productHTML(item){
 }
 function filteredItems(){
  const q=$("search").value.toLowerCase().trim();
- return items.filter(x=>{
+ const list=items.filter(x=>{
   const hay=[titleName(x),categoryName(x),x.subcategory,x.description,x.region,x.district].join(" ").toLowerCase();
   const subOK=!selectedSub||x.subcategory===selectedSub;
   const filterOK=activeFilter==="Все"||categoryName(x)===activeFilter||x.subcategory===activeFilter;
   return (!q||hay.includes(q))&&subOK&&filterOK;
- }).slice().reverse();
+ });
+ const mode=$("sortOrder")?.value||"new";
+ if(mode==="cheap"){
+  list.sort((a,b)=>(Number(a.price)||0)-(Number(b.price)||0));
+ }else if(mode==="expensive"){
+  list.sort((a,b)=>(Number(b.price)||0)-(Number(a.price)||0));
+ }else{
+  list.reverse();
+ }
+ return list;
 }
 function renderProducts(target){
  const list=filteredItems();
@@ -339,7 +346,6 @@ function fillCategorySelect(){
  $("category").innerHTML=categories.map(c=>`<option>${esc(c[1])}</option>`).join("");
  updateSubSelect();
 }
-
 function updateListingDistricts(){
  const region=$("region").value;
  const list=locationData[region]||[];
@@ -347,27 +353,21 @@ function updateListingDistricts(){
  '<option value="">Выберите район</option>'+
  list.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join("");
 }
-
 function updateSubSelect(){
  const i=categories.findIndex(c=>c[1]===$("category").value);
  $("subcategory").innerHTML=(categories[i]?.[2]||["Другое"]).map(s=>`<option>${esc(s)}</option>`).join("");
 }
-
 $("region").addEventListener("change",updateListingDistricts);
 updateListingDistricts();
-
 $("category").addEventListener("change",updateSubSelect);
 
 $("listingForm").addEventListener("submit", async e=>{
   e.preventDefault();
-
   const files=Array.from($("photo").files || []);
-
   if(files.length>5){
     alert("Можно добавить максимум 5 фотографий");
     return;
   }
-
   for(const file of files){
     if(file.size>20*1024*1024){
       alert("Одна фотография не должна превышать 20 МБ");
@@ -378,18 +378,14 @@ $("listingForm").addEventListener("submit", async e=>{
       return;
     }
   }
-
   async function compressPhoto(file){
     return new Promise((resolve,reject)=>{
       const reader=new FileReader();
-
       reader.onload=()=>{
         const img=new Image();
-
         img.onload=()=>{
           const max=1280;
           const scale=Math.min(1,max/Math.max(img.width,img.height));
-
           const canvas=document.createElement("canvas");
           canvas.width=Math.round(img.width*scale);
           canvas.height=Math.round(img.height*scale);
@@ -460,6 +456,6 @@ $("profileName").value=localStorage.getItem("ebozor-profile-name")||"";
 $("profilePhone").value=localStorage.getItem("ebozor-profile-phone")||"";
 fillCategorySelect();drawCategories();renderAll();
 if(window.Telegram?.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand()}
-</script>
+
 </body>
 </html>
