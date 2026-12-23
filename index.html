@@ -320,22 +320,54 @@ function productHTML(item){
  return `<article class="product">${photo}<div class="pinfo"><h4>${esc(titleName(item))}</h4><div class="price">${price}</div><div class="meta">${esc(item.district||item.region||"Узбекистан")} · ${esc(item.subcategory||categoryName(item))}</div><button class="smallbtn" onclick="toggleFav('${id}')">${favorites.includes(id)?"♥ В избранном":"♡ В избранное"}</button></div></article>`;
 }
 function filteredItems(){
- const q=$("search").value.toLowerCase().trim();
- const list=items.filter(x=>{
-  const hay=[titleName(x),categoryName(x),x.subcategory,x.description,x.region,x.district].join(" ").toLowerCase();
-  const subOK=!selectedSub||x.subcategory===selectedSub;
-  const filterOK=activeFilter==="Все"||categoryName(x)===activeFilter||x.subcategory===activeFilter;
-  return (!q||hay.includes(q))&&subOK&&filterOK;
- });
- const mode=$("sortOrder")?.value||"new";
- if(mode==="cheap"){
-  list.sort((a,b)=>(Number(a.price)||0)-(Number(b.price)||0));
- }else if(mode==="expensive"){
-  list.sort((a,b)=>(Number(b.price)||0)-(Number(a.price)||0));
- }else{
-  list.reverse();
- }
- return list;
+  const q=$("search").value.toLowerCase().trim();
+  const myRegion=(localStorage.getItem("ebozor-region")||"").trim().toLowerCase();
+  const myDistrict=(localStorage.getItem("ebozor-district")||"").trim().toLowerCase();
+
+  const list=items.filter(x=>{
+    const hay=[titleName(x),categoryName(x),x.subcategory,x.description,x.region,x.district].join(" ").toLowerCase();
+    const subOK=!selectedSub||x.subcategory===selectedSub;
+    const filterOK=activeFilter==="Все"||categoryName(x)===activeFilter||x.subcategory===activeFilter;
+    return (!q||hay.includes(q))&&subOK&&filterOK;
+  });
+
+  const mode=$("sortOrder")?.value||"new";
+
+  function locationRank(x){
+    const region=String(x.region||"").trim().toLowerCase();
+    const district=String(x.district||"").trim().toLowerCase();
+
+    if(!myRegion||!myDistrict)return 0;
+    if(region===myRegion&&district===myDistrict)return 0;
+    if(region===myRegion)return 1;
+    return 2;
+  }
+
+  list.sort((a,b)=>{
+    const place=locationRank(a)-locationRank(b);
+    if(place!==0)return place;
+
+    if(mode==="cheap"){
+      return (Number(a.price)||0)-(Number(b.price)||0);
+    }
+    if(mode==="expensive"){
+      return (Number(b.price)||0)-(Number(a.price)||0);
+    }
+    return 0;
+  });
+
+  if(mode==="new"){
+    const groups=[0,1,2];
+    groups.forEach(rank=>{
+      const group=list.filter(x=>locationRank(x)===rank).reverse();
+      let index=0;
+      list.forEach((x,i)=>{
+        if(locationRank(x)===rank)list[i]=group[index++];
+      });
+    });
+  }
+
+  return list;
 }
 function renderProducts(target){
  const list=filteredItems();
