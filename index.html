@@ -798,8 +798,44 @@ function logout(){
  renderProfile();showPage("home");
 }
 function openLocation(){
- byId("locationInput").value=city;
- byId("locationModal").classList.add("open");
+ const modal=document.getElementById("locationModal");
+ const input=document.getElementById("locationInput");
+
+ if(!modal || !input){
+  alert("Окно местоположения не найдено.");
+  return;
+ }
+
+ input.value=city || "Асака";
+ modal.classList.add("open");
+ modal.style.display="flex";
+}
+
+function closeLocation(){
+ const modal=document.getElementById("locationModal");
+ if(modal){
+  modal.classList.remove("open");
+  modal.style.display="none";
+ }
+}
+
+function saveLocation(){
+ const input=document.getElementById("locationInput");
+ const value=input.value.trim();
+
+ if(!value){
+  alert(t("Введите город или район."));
+  return;
+ }
+
+ city=value;
+ writeData("ebozor-location",city);
+
+ const label=document.getElementById("locationLabel");
+ if(label) label.textContent=t(city);
+
+ closeLocation();
+}
 }
 function closeLocation(){byId("locationModal").classList.remove("open")}
 function saveLocation(){
