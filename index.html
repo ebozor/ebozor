@@ -1,548 +1,198 @@
-
 <!DOCTYPE html>
 <html lang="uz">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#167bd0">
 <title>Ebozor</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-const EBOZOR_SUPABASE_URL = "https://tntiqlatopozaobzmfce.supabase.co";
-const EBOZOR_SUPABASE_KEY = "sb_publishable_xZoyylGgaaYUyl-N3N9WvA_jO2G7W9k";
-
-const ebozorSupabase = window.supabase.createClient(
-  EBOZOR_SUPABASE_URL,
-  EBOZOR_SUPABASE_KEY
-);
-</script>
 <style>
 :root{--blue:#167bd0;--ink:#172b42;--muted:#788697;--bg:#f4f7fb;--line:#e8edf3}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;padding-bottom:85px}
-button,input,select,textarea{font:inherit}
-button{cursor:pointer}
-header{position:sticky;top:0;z-index:10;background:#fff;padding:13px 15px;border-bottom:1px solid var(--line)}
-.top{display:flex;align-items:center;justify-content:space-between}
-.brand{font-size:27px;font-weight:850;color:var(--blue);display:flex;align-items:center;gap:8px}
-.logo{width:37px;height:37px;border-radius:12px;background:var(--blue);color:white;display:grid;place-items:center}
-.location{border:0;border-radius:20px;background:#f1f5fa;padding:9px 11px;font-size:12px}
-.search{margin-top:12px;background:#f1f4f8;border-radius:13px;padding:0 12px;display:flex;gap:9px;align-items:center}
-.search input{border:0;background:none;outline:0;padding:13px 0;width:100%}
-main{max-width:700px;margin:auto;padding:14px}
-.page{display:none}.page.active{display:block}
-.hero{background:linear-gradient(120deg,#126fc1,#37a0e9);color:white;border-radius:20px;padding:20px;margin-bottom:18px}
-.hero h2{font-size:23px;line-height:1.2;margin:0 0 8px}
-.hero p{font-size:13px;margin:0 0 15px;color:#e9f5ff}
-.whitebtn{border:0;border-radius:10px;background:white;color:var(--blue);font-weight:700;padding:11px 14px}
-.heading{display:flex;align-items:center;justify-content:space-between;margin:20px 0 12px}
-.heading h3{font-size:18px;margin:0}
-.sections{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.section-card{border:0;border-radius:16px;padding:13px 4px;min-height:105px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
-.section-card span{font-size:28px}.section-card b{font-size:13px}.section-card small{font-size:10px;color:#64758a}
-.blue{background:#eaf4ff}.green{background:#eaf8ef}.orange{background:#fff2e3}
-.addbanner{width:100%;border:0;border-radius:15px;background:white;padding:14px;margin-top:13px;display:flex;align-items:center;gap:12px;text-align:left}
-.addicon{width:42px;height:42px;border-radius:12px;background:#eaf4ff;color:var(--blue);display:grid;place-items:center;font-size:25px}
-.addbanner small{display:block;color:var(--muted);margin-top:4px}
-.categories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-.cat{border:1px solid var(--line);border-radius:14px;background:white;padding:12px 5px;min-height:88px;text-align:center;color:var(--ink)}
-.cat .emoji{display:block;font-size:25px;margin-bottom:6px}
-.cat b{font-size:12px;line-height:1.2}
-.cat.selected{border:2px solid var(--blue);background:#f0f7ff}
-.subpanel{background:white;border:1px solid var(--line);border-radius:16px;padding:13px;margin-top:12px}
-.subpanel h4{margin:0 0 10px;font-size:15px}
-.subgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.subbtn{border:0;background:#f3f6fa;border-radius:10px;padding:11px 9px;text-align:left;font-size:12px;color:var(--ink)}
-.subbtn:active{background:#e4f1ff}
-.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.product{background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden;min-width:0}
-.product img,.placeholder{width:100%;height:125px;object-fit:cover;background:#edf2f7}
-.placeholder{display:grid;place-items:center;font-size:40px}
-.pinfo{padding:10px}.pinfo h4{font-size:13px;margin:0 0 7px;line-height:1.35}
-.price{color:var(--blue);font-size:15px;font-weight:800}
-.meta{font-size:10px;color:var(--muted);margin-top:6px}
-.smallbtn{border:0;background:none;color:var(--blue);font-size:12px;padding:8px 0 0}
-.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:12px}
-.panel h2{font-size:20px;margin:0 0 7px}
-.muted{color:var(--muted);font-size:13px;line-height:1.5}
-.chips{display:flex;gap:7px;overflow-x:auto;margin:12px 0}
-.chip{white-space:nowrap;border:1px solid var(--line);border-radius:20px;background:white;padding:9px 12px;font-size:12px}
-.chip.active{background:var(--blue);color:white;border-color:var(--blue)}
-.field{margin-top:13px}
-.field label{display:block;font-size:13px;font-weight:650;margin-bottom:6px}
-.field input,.field select,.field textarea{width:100%;border:1px solid #dfe6ef;border-radius:10px;padding:12px;background:white;outline:0}
-.field textarea{min-height:85px}
-.primary{width:100%;border:0;border-radius:12px;background:var(--blue);color:white;font-weight:750;padding:14px;margin-top:16px}
-.bottom{position:fixed;z-index:20;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 2px calc(8px + env(safe-area-inset-bottom))}
-.navbtn{border:0;background:none;color:#7b8796;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:53px}
-.navbtn span{font-size:21px}.navbtn.active{color:var(--blue);font-weight:750}
-.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:28px 10px}
-.back{border:0;background:#edf5fc;color:var(--blue);padding:9px 12px;border-radius:10px;margin-bottom:12px}
-@media(min-width:550px){.categories{grid-template-columns:repeat(4,1fr)}.products{grid-template-columns:repeat(3,1fr)}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;padding-bottom:86px}
+button,input,select,textarea{font:inherit}button{cursor:pointer}header{position:sticky;top:0;z-index:10;background:#fff;padding:12px 15px;border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}.brand{font-size:25px;font-weight:850;color:var(--blue);display:flex;align-items:center;gap:8px;white-space:nowrap}.logo{width:36px;height:36px;border-radius:12px;background:var(--blue);color:white;display:grid;place-items:center}
+.top-actions{display:flex;align-items:center;gap:6px}.language,.location{border:0;border-radius:20px;background:#f1f5fa;padding:9px 10px;font-size:12px;max-width:145px}.search{margin-top:11px;background:#f1f4f8;border-radius:13px;padding:0 12px;display:flex;gap:9px;align-items:center}.search input{border:0;background:none;outline:0;padding:13px 0;width:100%}
+main{max-width:700px;margin:auto;padding:14px}.page{display:none}.page.active{display:block}.hero{background:linear-gradient(120deg,#126fc1,#37a0e9);color:white;border-radius:20px;padding:20px;margin-bottom:18px}.hero h2{font-size:23px;line-height:1.2;margin:0 0 8px}.hero p{font-size:13px;margin:0 0 15px;color:#e9f5ff}.whitebtn{border:0;border-radius:10px;background:white;color:var(--blue);font-weight:700;padding:11px 14px}
+.heading{display:flex;align-items:center;justify-content:space-between;margin:20px 0 12px}.heading h3{font-size:18px;margin:0}.sections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.section-card{border:0;border-radius:16px;padding:13px 5px;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}.section-card span{font-size:27px}.section-card b{font-size:13px}.section-card small{font-size:10px;color:#64758a}.blue{background:#eaf4ff}.green{background:#eaf8ef}.orange{background:#fff2e3}.purple{background:#f2edff}.addbanner{width:100%;border:0;border-radius:15px;background:white;padding:14px;margin-top:13px;display:flex;align-items:center;gap:12px;text-align:left}.addicon{width:42px;height:42px;border-radius:12px;background:#eaf4ff;color:var(--blue);display:grid;place-items:center;font-size:25px}.addbanner small{display:block;color:var(--muted);margin-top:4px}
+.categories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.cat{border:1px solid var(--line);border-radius:14px;background:white;padding:12px 5px;min-height:82px;text-align:center;color:var(--ink)}.cat .emoji{display:block;font-size:24px;margin-bottom:6px}.cat b{font-size:11px;line-height:1.2}.cat.selected{border:2px solid var(--blue);background:#f0f7ff}.subpanel,.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}.subpanel h4{margin:0 0 10px;font-size:15px}.subgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.subbtn{border:0;background:#f3f6fa;border-radius:10px;padding:11px 9px;text-align:left;font-size:12px;color:var(--ink)}
+.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.product{background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden;min-width:0}.product img,.placeholder{width:100%;height:125px;object-fit:cover;background:#edf2f7}.placeholder{display:grid;place-items:center;font-size:40px}.pinfo{padding:10px}.pinfo h4{font-size:13px;margin:0 0 7px;line-height:1.35}.price{color:var(--blue);font-size:15px;font-weight:800}.meta{font-size:10px;color:var(--muted);margin-top:6px}.smallbtn{border:0;background:none;color:var(--blue);font-size:12px;padding:8px 0 0}.panel{margin-bottom:12px}.panel h2{font-size:20px;margin:0 0 7px}.muted{color:var(--muted);font-size:13px;line-height:1.5}.field{margin-top:13px}.field label{display:block;font-size:13px;font-weight:650;margin-bottom:6px}.field input,.field select,.field textarea{width:100%;border:1px solid #dfe6ef;border-radius:10px;padding:12px;background:white;outline:0}.field textarea{min-height:85px}.primary{width:100%;border:0;border-radius:12px;background:var(--blue);color:white;font-weight:750;padding:14px;margin-top:16px}.bottom{position:fixed;z-index:20;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 2px calc(8px + env(safe-area-inset-bottom))}.navbtn{border:0;background:none;color:#7b8796;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:53px}.navbtn span{font-size:21px}.navbtn.active{color:var(--blue);font-weight:750}.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:28px 10px}.back{border:0;background:#edf5fc;color:var(--blue);padding:9px 12px;border-radius:10px;margin-bottom:12px}.detail-photo{width:100%;max-height:320px;object-fit:contain;background:#f1f4f8;border-radius:14px}.modal{position:fixed;inset:0;background:#0008;z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px}.modal-card{background:#fff;border-radius:18px;padding:18px;width:100%;max-width:440px;max-height:90vh;overflow:auto}.tag{display:inline-block;background:#eef5fc;color:#24649b;border-radius:20px;padding:5px 9px;font-size:11px;margin:3px 3px 3px 0}
+@media(min-width:550px){.categories{grid-template-columns:repeat(4,1fr)}.products{grid-template-columns:repeat(3,1fr)}.sections{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
 <header>
  <div class="top">
-  <div style="display:flex;justify-content:flex-end;margin:5px 0 10px">
-<select id="language" onchange="changeLanguage(this.value)" style="padding:8px 12px;border-radius:12px;border:1px solid #ddd;background:white">
-<option value="uz">🇺🇿 O‘zbekcha</option>
-<option value="ru">🇷🇺 Русский</option>
-</select>
-</div>
   <div class="brand"><div class="logo">E</div>Ebozor</div>
-  <button class="location" onclick="openLocation()">📍 <span id="currentLocation">Асака</span> ▾</button>
+  <div class="top-actions">
+   <select id="language" class="language" aria-label="Language"><option value="uz">🇺🇿 O‘zbekcha</option><option value="ru">🇷🇺 Русский</option></select>
+   <button class="location" onclick="openLocation()">📍 <span id="currentLocation">Joylashuv</span> ▾</button>
+  </div>
  </div>
- <div class="search">🔎 <input id="search" placeholder="Что вы ищете?" oninput="renderAll()"></div>
+ <div class="search">🔎 <input id="search" data-i18n-placeholder="searchPlaceholder" placeholder="Nima qidiryapsiz?" oninput="renderAll()"></div>
 </header>
-
 <main>
 <section id="home" class="page active">
- <div class="hero">
-  <h2>Покупай. Продавай. Заказывай.</h2>
-  <p>Всё необходимое — на одной площадке.</p>
-  <button class="whitebtn" onclick="go('market')">Начать покупки →</button>
- </div>
-
- <div class="heading"><h3>Выберите раздел</h3></div>
+ <div class="hero"><h2 data-i18n="heroTitle">Sotib oling. Soting. Buyurtma bering.</h2><p data-i18n="heroText">Kerakli narsalarning barchasi bitta platformada.</p><button class="whitebtn" onclick="go('ads')" data-i18n="startShopping">Xaridni boshlash →</button></div>
+ <div class="heading"><h3 data-i18n="chooseSection">Bo‘limni tanlang</h3></div>
  <div class="sections">
-  <button class="section-card blue" onclick="go('ads')"><span>📋</span><b>Объявления</b><small>От людей</small></button>
-  <button class="section-card green" onclick="go('market')"><span>🏬</span><b>Магазины</b><small>От продавцов</small></button>
-  <button class="section-card orange" onclick="go('china')"><span>📦</span><b>Из Китая</b><small>Под заказ</small></button>
+  <button class="section-card blue" onclick="go('ads')"><span>📋</span><b data-i18n="ads">E’lonlar</b><small data-i18n="fromPeople">Odamlardan</small></button>
+  <button class="section-card green" onclick="go('market')"><span>🏬</span><b data-i18n="shops">Do‘konlar</b><small data-i18n="fromSellers">Sotuvchilardan</small></button>
+  <button class="section-card orange" onclick="go('china')"><span>📦</span><b data-i18n="china">Xitoydan</b><small data-i18n="onOrder">Buyurtma asosida</small></button>
+  <button class="section-card purple" onclick="go('pharmacies')"><span>💊</span><b data-i18n="pharmacies">Dorixonalar</b><small data-i18n="compareMedicine">Dori va narxlarni solishtirish</small></button>
  </div>
- <button class="addbanner" onclick="go('add')"><span class="addicon">＋</span><span><b>Продать свой товар</b><small>Разместить объявление</small></span></button>
-
- <div class="heading"><h3>Все категории</h3></div>
- <div id="categoryGrid" class="categories"></div>
- <div id="subPanel"></div>
-
- <div class="heading"><h3>Свежие объявления</h3><button class="smallbtn" onclick="go('ads')">Все →</button></div>
+ <button class="addbanner" onclick="go('add')"><span class="addicon">＋</span><span><b data-i18n="sellProduct">Mahsulotingizni soting</b><small data-i18n="postAd">E’lon joylashtirish</small></span></button>
+ <div class="heading"><h3 data-i18n="allCategories">Barcha kategoriyalar</h3><button class="smallbtn" onclick="clearCategory()" data-i18n="showAll">Hammasi</button></div>
+ <div id="categoryGrid" class="categories"></div><div id="subPanel"></div>
+ <div class="heading"><h3 data-i18n="freshAds">Yangi e’lonlar</h3><button class="smallbtn" onclick="go('ads')" data-i18n="all">Barchasi →</button></div>
  <div id="homeProducts" class="products"></div>
 </section>
-
 <section id="ads" class="page">
- <div class="heading"><h3>Объявления</h3><button class="smallbtn" onclick="go('add')">＋ Добавить</button></div>
- <p class="muted">Покупайте и продавайте напрямую.</p>
+ <div class="heading"><h3 data-i18n="ads">E’lonlar</h3><button class="smallbtn" onclick="go('add')">＋ <span data-i18n="add">Qo‘shish</span></button></div>
+ <p class="muted" data-i18n="adsIntro">To‘g‘ridan-to‘g‘ri sotib oling va soting.</p>
  <select id="sortOrder" onchange="renderAll()" style="width:100%;padding:14px;margin:12px 0;border:1px solid #ddd;border-radius:12px;background:white;font-size:15px">
-  <option value="new">Новые объявления</option>
-  <option value="cheap">Сначала дешевле</option>
-  <option value="expensive">Сначала дороже</option>
-  <option value="popular">Популярные</option>
-  <option value="rating">Высокий рейтинг</option>
-  <option value="bought">Чаще всего покупают</option>
- </select>
- <div id="adProducts" class="products"></div>
+  <option value="new" data-i18n="sortNew">Yangi e’lonlar</option><option value="cheap" data-i18n="sortCheap">Avval arzonlari</option><option value="expensive" data-i18n="sortExpensive">Avval qimmatlari</option>
+ </select><div id="adProducts" class="products"></div>
 </section>
-<section id="market" class="page">
- <div class="panel"><h2>🏬 Магазины</h2><p class="muted">Товары от магазинов и предпринимателей Узбекистана.</p><button class="primary" onclick="go('add')">Добавить товар</button></div>
- <div id="marketProducts" class="products"></div>
+
+<section id="pharmacyAdd" class="page">
+ <div class="panel"><button class="back" onclick="go('pharmacies')" data-i18n="back">← Orqaga</button><h2 data-i18n="pharmacyRegister">Dorixona ro‘yxati</h2><p class="muted" data-i18n="pharmacyVerifyNotice">Ma’lumotlar tekshiruvdan o‘tmaguncha ommaviy tasdiqlangan deb ko‘rsatilmaydi.</p>
+ <form id="pharmacyForm">
+ <div class="field"><label data-i18n="pharmacyName">Dorixona nomi</label><input id="pharmacyName" required></div>
+ <div class="field"><label data-i18n="phone">Telefon</label><input id="pharmacyPhone" type="tel" placeholder="+998" required></div>
+ <div class="field"><label data-i18n="region">Viloyat</label><select id="pharmacyRegion"></select></div>
+ <div class="field"><label data-i18n="district">Tuman</label><select id="pharmacyDistrict"></select></div>
+ <div class="field"><label data-i18n="address">Manzil</label><input id="pharmacyAddress" required></div>
+ <button class="primary" type="submit" data-i18n="sendReview">Tekshiruvga yuborish</button>
+ </form></div>
+ <div class="panel"><h3 data-i18n="addMedicine">Dori mahsulotini qo‘shish</h3><form id="medicineForm">
+ <div class="field"><label data-i18n="medicineName">Dori nomi</label><input id="medName" required></div>
+ <div class="field"><label data-i18n="manufacturer">Ishlab chiqaruvchi</label><input id="medMaker"></div>
+ <div class="field"><label data-i18n="price">Narxi (so‘m)</label><input id="medPrice" type="number" min="0" required></div>
+ <div class="field"><label data-i18n="availability">Mavjudligi</label><select id="medStock"><option value="yes" data-i18n="inStock">Mavjud</option><option value="no" data-i18n="outStock">Mavjud emas</option></select></div>
+ <button class="primary" type="submit" data-i18n="addMedicine">Dori qo‘shish</button></form></div>
 </section>
-<section id="china" class="page">
- <div class="panel"><h2>🇨🇳 Товары из Китая</h2><p class="muted">Каталог товаров, оптовые и розничные покупки. Цены, поставщиков и доставку подключим отдельно.</p></div>
- <div class="categories">
-  <button class="cat"><span class="emoji">📱</span><b>Электроника</b></button>
-  <button class="cat"><span class="emoji">👕</span><b>Одежда</b></button>
-  <button class="cat"><span class="emoji">👟</span><b>Обувь</b></button>
-  <button class="cat"><span class="emoji">🏠</span><b>Для дома</b></button>
-  <button class="cat"><span class="emoji">🚘</span><b>Автозапчасти</b></button>
-  <button class="cat"><span class="emoji">🧸</span><b>Детские товары</b></button>
-  <button class="cat"><span class="emoji">🔧</span><b>Инструменты</b></button>
-  <button class="cat"><span class="emoji">🏭</span><b>Оборудование</b></button>
- </div>
-</section>
-<section id="add" class="page">
- <div class="panel">
-  <h2>＋ Разместить товар</h2>
-  <p class="muted">Заполните информацию о товаре.</p>
-  <form id="listingForm">
-   <div class="field"><label>Название *</label><input id="title" required placeholder="Например, iPhone 15"></div>
-   <div class="field"><label>Раздел</label><select id="kind"><option>Объявления</option><option>Магазины</option><option>Из Китая</option></select></div>
-   <div class="field"><label>Категория *</label><select id="category"></select></div>
-   <div class="field"><label>Подкатегория</label><select id="subcategory"></select></div>
-   <div class="field"><label>Цена в сумах</label><input id="price" type="number" min="0" placeholder="Например, 1500000"></div>
-   <div class="field"><label>Область</label><select id="region">
-    <option>Андижанская область</option><option>Ташкент</option><option>Ташкентская область</option><option>Ферганская область</option><option>Наманганская область</option><option>Самаркандская область</option><option>Бухарская область</option><option>Кашкадарьинская область</option><option>Сурхандарьинская область</option><option>Джизакская область</option><option>Сырдарьинская область</option><option>Навоийская область</option><option>Хорезмская область</option><option>Республика Каракалпакстан</option>
-   </select></div>
-   <div class="field">
-<label>Район или город</label>
-<select id="district">
-<option value="">Сначала выберите область</option>
-</select>
-</div>
-   <div class="field"><label>Телефон</label><input id="phone" type="tel" placeholder="+998"></div>
-   <div class="field"><label>Описание</label><textarea id="description" placeholder="Расскажите подробнее о товаре"></textarea></div>
-   <input id="photo" type="file" accept="image/*" multiple>
-<p class="muted">Можно добавить до 5 фотографий. Фото будут автоматически сжаты.</p>
-   <button class="primary" type="submit">Опубликовать</button>
-  </form>
- </div>
-</section>
-<section id="favorites" class="page">
- <div class="heading"><h3>♡ Избранное</h3></div><div id="favoriteProducts" class="products"></div>
-</section>
-<section id="orders" class="page">
- <div class="panel"><h2>📦 Мои заказы</h2><p class="muted">История покупок и заказов появится после подключения системы заказов.</p></div>
-</section>
-<section id="profile" class="page">
- <div class="panel">
-  <h2>👤 Мой профиль</h2>
-  <div class="field"><label>Имя и фамилия</label><input id="profileName" placeholder="Ваше имя"></div>
-  <div class="field"><label>Телефон</label><input id="profilePhone" placeholder="+998"></div>
-  <button class="primary" onclick="saveProfile()">Сохранить</button>
- </div>
- <div class="panel"><h3>Мои продажи</h3><p class="muted">Ваши объявления и товары.</p><button class="smallbtn" onclick="go('ads')">Посмотреть объявления →</button></div>
- <div class="panel"><h3>Мои покупки</h3><p class="muted">История покупок будет доступна после подключения заказов.</p></div>
-</section>
+<section id="add" class="page"><div class="panel"><h2 data-i18n="postProduct">＋ Mahsulot joylashtirish</h2><p class="muted" data-i18n="fillProduct">Mahsulot haqida ma’lumot kiriting.</p>
+<form id="listingForm">
+ <div class="field"><label data-i18n="title">Nomi *</label><input id="title" required></div>
+ <div class="field"><label data-i18n="section">Bo‘lim</label><select id="kind"><option value="ads" data-i18n="ads">E’lonlar</option><option value="shop" data-i18n="shops">Do‘konlar</option><option value="china" data-i18n="china">Xitoydan</option></select></div>
+ <div class="field"><label data-i18n="category">Kategoriya *</label><select id="category"></select></div>
+ <div class="field"><label data-i18n="subcategory">Quyi kategoriya</label><select id="subcategory"></select></div>
+ <div class="field"><label data-i18n="price">Narxi (so‘m)</label><input id="price" type="number" min="0"></div>
+ <div class="field"><label data-i18n="region">Viloyat</label><select id="region"></select></div>
+ <div class="field"><label data-i18n="district">Tuman</label><select id="district"></select></div>
+ <div class="field"><label data-i18n="phone">Telefon</label><input id="phone" type="tel" placeholder="+998"></div>
+ <div class="field"><label data-i18n="description">Tavsif</label><textarea id="description"></textarea></div>
+ <div class="field"><label data-i18n="photos">Rasmlar (5 tagacha)</label><input id="photo" type="file" accept="image/*" multiple></div>
+ <p class="muted" data-i18n="photoHelp">Rasmlar avtomatik kichraytiriladi. Har biri 20 MB gacha.</p>
+ <button class="primary" type="submit" data-i18n="publish">E’lonni joylashtirish</button>
+</form></div></section>
+<section id="detail" class="page"><button class="back" onclick="go(previousPage)" data-i18n="back">← Orqaga</button><div id="detailContent"></div></section>
+<section id="favorites" class="page"><div class="heading"><h3 data-i18n="favorites">♡ Saralanganlar</h3></div><div id="favoriteProducts" class="products"></div></section>
+<section id="orders" class="page"><div class="panel"><h2 data-i18n="orders">📦 Buyurtmalarim</h2><p class="muted" data-i18n="ordersIntro">Buyurtmalar tarixi keyinroq ulanadi.</p></div></section>
+<section id="profile" class="page"><div class="panel"><h2 data-i18n="profile">👤 Profilim</h2><div class="field"><label data-i18n="fullName">Ism va familiya</label><input id="profileName"></div><div class="field"><label data-i18n="phone">Telefon</label><input id="profilePhone" placeholder="+998"></div><button class="primary" onclick="saveProfile()" data-i18n="save">Saqlash</button></div><div class="panel"><h3 data-i18n="myListings">Mening e’lonlarim</h3><div id="myProducts" class="products"></div></div></section>
 </main>
 <nav class="bottom">
- <button class="navbtn active" data-id="home" onclick="go('home')"><span>⌂</span>Главная</button>
- <button class="navbtn" data-id="favorites" onclick="go('favorites')"><span>♡</span>Избранное</button>
- <button class="navbtn" data-id="add" onclick="go('add')"><span>⊕</span>Добавить</button>
- <button class="navbtn" data-id="orders" onclick="go('orders')"><span>▣</span>Заказы</button>
- <button class="navbtn" data-id="profile" onclick="go('profile')"><span>♙</span>Профиль</button>
+ <button class="navbtn active" data-id="home" onclick="go('home')"><span>⌂</span><b data-i18n="home">Bosh sahifa</b></button>
+ <button class="navbtn" data-id="favorites" onclick="go('favorites')"><span>♡</span><b data-i18n="favorites">Saralangan</b></button>
+ <button class="navbtn" data-id="add" onclick="go('add')"><span>⊕</span><b data-i18n="add">Qo‘shish</b></button>
+ <button class="navbtn" data-id="orders" onclick="go('orders')"><span>▣</span><b data-i18n="orders">Buyurtmalar</b></button>
+ <button class="navbtn" data-id="profile" onclick="go('profile')"><span>♙</span><b data-i18n="profile">Profil</b></button>
 </nav>
 <script>
-const categories=[
-["🚗","Автомобили и транспорт",["Легковые автомобили","Грузовые автомобили","Автобусы и микроавтобусы","Спецтехника","Погрузчики","Тракторы","Мотоциклы","Скутеры","Электромобили","Автозапчасти","Шины и диски","Автоаксессуары","Прицепы"]],
-["🏠","Недвижимость",["Квартиры","Частные дома","Дачи","Земельные участки","Коммерческие помещения","Офисы","Магазины","Склады","Аренда квартир","Аренда домов","Новостройки"]],
-["📱","Электроника",["Смартфоны","Кнопочные телефоны","Планшеты","Ноутбуки","Компьютеры","Телевизоры","Мониторы","Холодильники","Морозильники","Стиральные машины","Пылесосы","Кондиционеры","Фотоаппараты","Игровые приставки","Наушники","Зарядные устройства"]],
-["👕","Одежда и обувь",["Мужская одежда","Женская одежда","Детская одежда","Мужская обувь","Женская обувь","Детская обувь","Спортивная одежда","Сумки","Рюкзаки","Часы","Украшения","Аксессуары"]],
-["🛋️","Мебель и интерьер",["Диваны","Кресла","Кровати","Шкафы","Столы","Стулья","Кухонная мебель","Офисная мебель","Матрасы","Шторы","Ковры","Освещение","Декор"]],
-["🏗️","Строительство и ремонт",["Кирпич","Цемент","Песок и щебень","Арматура","Металл","Двери","Окна","Краски","Обои","Плитка","Сантехника","Электрика","Инструменты","Строительная техника","Утеплители"]],
-["🏭","Промышленность и оборудование",["Станки","Производственное оборудование","Сварочные аппараты","Генераторы","Насосы","Компрессоры","Электродвигатели","Складское оборудование","Торговое оборудование","Упаковочные машины"]],
-["🚜","Сельское хозяйство",["Тракторы","Комбайны","Сельхозтехника","Сеялки","Оборудование для полива","Семена","Удобрения","Корма","Теплицы","Сельхозинвентарь"]],
-["🐄","Животные",["Крупный рогатый скот","Овцы и козы","Лошади","Домашняя птица","Кролики","Собаки","Кошки","Аквариумные рыбки","Корма и принадлежности"]],
-["🛒","Продукты питания",["Овощи","Фрукты","Мясо","Молочные продукты","Хлеб и выпечка","Сладости","Напитки","Бакалея","Оптовые продукты"]],
-["💼","Работа и бизнес",["Вакансии","Поиск сотрудников","Работа за границей","Удалённая работа","Подработка","Готовый бизнес","Партнёрство","Коммерческие предложения"]],
-["🛠️","Услуги",["Ремонт квартир","Строительные услуги","Электрики","Сантехники","Автосервис","Грузоперевозки","Такси","Курьерская доставка","Уборка","Репетиторы","Фото и видео","Компьютерные услуги"]],
-["🧸","Детские товары",["Коляски","Детские кроватки","Игрушки","Детская мебель","Детское питание","Школьные товары","Автокресла","Детские велосипеды"]],
-["💄","Красота и здоровье",["Косметика","Парфюмерия","Уход за кожей","Уход за волосами","Маникюрные принадлежности","Оборудование для салонов","Спортивные аксессуары"]],
-["⚽","Спорт и отдых",["Велосипеды","Самокаты","Тренажёры","Фитнес-оборудование","Спортивный инвентарь","Туризм","Рыбалка","Кемпинг","Музыкальные инструменты"]],
-["📚","Книги и образование",["Книги","Учебники","Канцелярия","Курсы","Обучение","Компьютерная литература"]],
-["🇨🇳","Товары из Китая",["Электроника","Телефоны и аксессуары","Одежда","Обувь","Мебель","Товары для дома","Детские товары","Автозапчасти","Инструменты","Промышленное оборудование","Оптовые товары","Товары под заказ"]],
-["🏬","Магазины",["Электроника","Одежда","Автомагазины","Мебель","Строительные магазины","Продуктовые магазины","Детские магазины","Оптовые продавцы"]],
-["🎁","Подарки и хобби",["Подарки","Сувениры","Ручная работа","Коллекционирование","Антиквариат","Настольные игры","Товары для творчества"]],
-["📦","Другое",["Разные товары","Бесплатно","Обмен","Отдам даром","Прочее"]]
-];
-let items=JSON.parse(localStorage.getItem("ebozor-items")||"[]");
-let favorites=JSON.parse(localStorage.getItem("ebozor-fav")||"[]");
-let selectedCategory=-1,selectedSub="",activeFilter="Все";
+const SUPABASE_URL="https://tntiqlatopozaobzmfce.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_xZoyylGgaaYUyl-N3N9WvA_jO2G7W9k";
+let ebozorSupabase=null;
+try{if(window.supabase?.createClient)ebozorSupabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY)}catch(e){console.warn("Supabase client not initialized",e)}
 const $=id=>document.getElementById(id);
-function save(){localStorage.setItem("ebozor-items",JSON.stringify(items));localStorage.setItem("ebozor-fav",JSON.stringify(favorites))}
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function go(id){
- document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- $(id).classList.add("active");
- document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.id===id));
- if(id==="favorites")renderFavorites();
- if(id==="ads")renderProducts("adProducts");
- window.scrollTo(0,0);
-}
-let locationData = {
- "Андижанская область":["Андижанский","Асакинский","Балыкчинский","Булакбашинский","Бустонский","Джалакудукский","Избасканский","Улугнорский","Кургантепинский","Мархаматский","Олтинкульский","Пахтаабадский","Ходжаабадский","Шахриханский"],
- "Бухарская область":["Алатский","Бухарский","Вабкентский","Гиждуванский","Жондорский","Каганский","Каракульский","Караулбазарский","Пешкунский","Ромитанский","Шафирканский"],
- "Джизакская область":["Арнасайский","Бахмальский","Галляаральский","Дустликский","Зааминский","Зарбдарский","Зафарабадский","Мирзачульский","Пахтакорский","Фаришский","Шараф-Рашидовский","Янгиабадский"],
- "Кашкадарьинская область":["Гузарский","Дехканабадский","Камашинский","Каршинский","Касанский","Касбинский","Китабский","Миришкорский","Мубарекский","Нишанский","Чиракчинский","Шахрисабзский","Яккабагский"],
- "Навоийская область":["Нурабадский","Тамдынский","Хатырчинский","Учкудукский","Канимехский","Карманинский","Кызылтепинский","Навбахорский"],
- "Наманганская область":["Касансайский","Мингбулакский","Наманганский","Нарынский","Папский","Туракурганский","Уйчинский","Учкурганский","Чартакский","Чустский","Янгикурганский"],
- "Самаркандская область":["Акдарьинский","Булунгурский","Джамбайский","Иштыханский","Каттакурганский","Кушрабадский","Нарпайский","Нурабадский","Пайарыкский","Пастдаргомский","Пахтачинский","Самаркандский","Тайлакский","Ургутский"],
- "Сурхандарьинская область":["Бандиханский","Алтынсайский","Ангорский","Байсунский","Денауский","Джаркурганский","Кумкурганский","Кызырыкский","Музрабадский","Сариасийский","Термезский","Узунский","Шерабадский","Шурчинский"],
- "Сырдарьинская область":["Акалтынский","Баяутский","Гулистанский","Мирзаабадский","Сайхунабадский","Сардобинский","Сырдарьинский","Хавастский"],
- "Ташкентская область":["Аккурганский","Ахангаранский","Бекабадский","Бостанлыкский","Букинский","Зангиатинский","Кибрайский","Куйичирчикский","Паркентский","Пскентский","Ташкентский","Уртачирчикский","Чиназский","Юкоричирчикский","Янгиюльский"],
- "Ферганская область":["Бувайдинский","Алтыарыкский","Багдадский","Бешарыкский","Дангаринский","Кувинский","Куштепинский","Риштанский","Сохский","Ташлакский","Узбекистанский","Учкуприкский","Ферганский","Фуркатский","Язъяванский"],
- "Хорезмская область":["Ургенчский","Кошкупырский","Тупраккалинский","Багатский","Гурленский","Хазараспский","Ханкинский","Хивинский","Шаватский","Янгиарыкский","Янгибазарский"],
- "Республика Каракалпакстан":["Бозатауский","Амударьинский","Берунийский","Канлыкульский","Караузякский","Кегейлийский","Кунградский","Муйнакский","Нукусский","Тахиаташский","Тахтакупырский","Турткульский","Ходжейлийский","Чимбайский","Шуманайский","Элликкалинский"],
- "Ташкент":["Бектемирский","Мирабадский","Мирзо-Улугбекский","Алмазарский","Сергелийский","Учтепинский","Чиланзарский","Шайхантахурский","Юнусабадский","Яккасарайский","Яшнабадский","Янгихаётский"]
-};
-function openLocation(){
- const regions=Object.keys(locationData);
- const overlay=document.createElement("div");
- overlay.id="locationModal";
- overlay.style="position:fixed;inset:0;background:#0008;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px";
- overlay.innerHTML=`
- <div style="background:white;border-radius:20px;padding:22px;width:100%;max-width:420px;color:#172b42">
- <h2>📍 Местоположение</h2>
- <p>Выберите область</p>
- <select id="locRegion" style="width:100%;padding:14px;margin-bottom:12px;border:1px solid #ddd;border-radius:10px">
- <option value="">Область</option>
- ${regions.map(r=>`<option>${r}</option>`).join("")}
- </select>
- <p>Выберите район</p>
- <select id="locDistrict" style="width:100%;padding:14px;margin-bottom:12px;border:1px solid #ddd;border-radius:10px" disabled>
- <option value="">Сначала выберите область</option>
- </select>
- <p>Город или посёлок</p>
- <input id="locCity" placeholder="Например: Асака" style="width:100%;padding:14px;margin-bottom:18px;border:1px solid #ddd;border-radius:10px">
- <button id="locSave" style="width:100%;padding:14px;background:#167bd0;color:white;border:0;border-radius:12px">Сохранить</button>
- <button id="locClose" style="width:100%;padding:12px;margin-top:8px;border:0;background:#eee;border-radius:12px">Отмена</button>
- </div>`;
- document.body.appendChild(overlay);
-
- const region=overlay.querySelector("#locRegion");
- const district=overlay.querySelector("#locDistrict");
-
- region.onchange=()=>{
-  const list=locationData[region.value]||[];
-  district.innerHTML='<option value="">Выберите район</option>'+list.map(d=>`<option>${d}</option>`).join("");
-  district.disabled=!list.length;
- };
- overlay.querySelector("#locSave").onclick=()=>{
-  if(!region.value||!district.value||!overlay.querySelector("#locCity").value.trim()){
-   alert("Выберите область, район и город или посёлок");
-   return;
-  }
-  const city=overlay.querySelector("#locCity").value.trim();
-  const address=region.value+", "+district.value+", "+city;
-  localStorage.setItem("ebozor-location",address);localStorage.setItem("ebozor-location",address);
-localStorage.setItem("ebozor-region",region.value);
-localStorage.setItem("ebozor-district",district.value);
-localStorage.setItem("ebozor-city",city);
-$("currentLocation").textContent=
-  overlay.remove();
- };
- overlay.querySelector("#locClose").onclick=()=>overlay.remove();
-}
-function drawCategories(){
- $("categoryGrid").innerHTML=categories.map((c,i)=>`<button class="cat ${selectedCategory===i?"selected":""}" onclick="selectCategory(${i})"><span class="emoji">${c[0]}</span><b>${c[1]}</b></button>`).join("");
-}
-function selectCategory(i){
- selectedCategory=selectedCategory===i?-1:i;selectedSub="";
- drawCategories();
- if(selectedCategory<0){$("subPanel").innerHTML="";return}
- const c=categories[i];
- $("subPanel").innerHTML=`<div class="subpanel"><h4>${c[0]} ${c[1]}</h4><div class="subgrid">${c[2].map(s=>`<button class="subbtn" onclick="chooseSub(${i},'${esc(s).replace(/'/g,"&#39;")}')">${esc(s)} →</button>`).join("")}</div></div>`;
-}
-function chooseSub(i,s){
- selectedCategory=i;selectedSub=s;activeFilter=s;
- go("ads");renderProducts("adProducts");
-}
-function categoryName(item){return item.category||item.name||"Другое"}
-function titleName(item){return item.title||item.name||"Без названия"}
-function productHTML(item){
- const id=String(item.id);
- const pic=item.photo||item.photos?.[0]||"";
- const photo=pic?`<img src="${pic}" alt="">`:`<div class="placeholder">🛍️</div>`;
- const price=item.price?Number(item.price).toLocaleString("ru-RU")+" сум":"Цена договорная";
- return `<article class="product">${photo}<div class="pinfo"><h4>${esc(titleName(item))}</h4><div class="price">${price}</div><div class="meta">${esc(item.district||item.region||"Узбекистан")} · ${esc(item.subcategory||categoryName(item))}</div><button class="smallbtn" onclick="toggleFav('${id}')">${favorites.includes(id)?"♥ В избранном":"♡ В избранное"}</button></div></article>`;
-}
-function filteredItems(){
-  const q=$("search").value.toLowerCase().trim();
-  const myRegion=(localStorage.getItem("ebozor-region")||"").trim().toLowerCase();
-  const myDistrict=(localStorage.getItem("ebozor-district")||"").trim().toLowerCase();
-
-  const list=items.filter(x=>{
-    const hay=[titleName(x),categoryName(x),x.subcategory,x.description,x.region,x.district].join(" ").toLowerCase();
-    const subOK=!selectedSub||x.subcategory===selectedSub;
-    const filterOK=activeFilter==="Все"||categoryName(x)===activeFilter||x.subcategory===activeFilter;
-    return (!q||hay.includes(q))&&subOK&&filterOK;
-  });
-
-  const mode=$("sortOrder")?.value||"new";
-
-  function locationRank(x){
-    const region=String(x.region||"").trim().toLowerCase();
-    const district=String(x.district||"").trim().toLowerCase();
-
-    if(!myRegion||!myDistrict)return 0;
-    if(region===myRegion&&district===myDistrict)return 0;
-    if(region===myRegion)return 1;
-    return 2;
-  }
-
-  list.sort((a,b)=>{
-    const place=locationRank(a)-locationRank(b);
-    if(place!==0)return place;
-
-    if(mode==="cheap"){
-      return (Number(a.price)||0)-(Number(b.price)||0);
-    }
-    if(mode==="expensive"){
-      return (Number(b.price)||0)-(Number(a.price)||0);
-    }
-    return 0;
-  });
-
-  if(mode==="new"){
-    const groups=[0,1,2];
-    groups.forEach(rank=>{
-      const group=list.filter(x=>locationRank(x)===rank).reverse();
-      let index=0;
-      list.forEach((x,i)=>{
-        if(locationRank(x)===rank)list[i]=group[index++];
-      });
-    });
-  }
-
-  return list;
-}
-function renderProducts(target){
- const list=filteredItems();
- $(target).innerHTML=list.length?list.map(productHTML).join(""):'<div class="empty">🔎<br>Пока нет подходящих объявлений</div>';
-}
-function renderAll(){
- renderProducts("homeProducts");renderProducts("adProducts");renderProducts("marketProducts");
-}
-function renderFavorites(){
- const list=items.filter(x=>favorites.includes(String(x.id)));
- $("favoriteProducts").innerHTML=list.length?list.map(productHTML).join(""):'<div class="empty">♡<br>В избранном пока пусто</div>';
-}
-function toggleFav(id){
- favorites.includes(id)?favorites=favorites.filter(x=>x!==id):favorites.push(id);
- save();renderAll();renderFavorites();
-}
-function fillCategorySelect(){
- $("category").innerHTML=categories.map(c=>`<option>${esc(c[1])}</option>`).join("");
- updateSubSelect();
-}
-function updateListingDistricts(){
- const region=$("region").value;
- const list=locationData[region]||[];
- $("district").innerHTML=
- '<option value="">Выберите район</option>'+
- list.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join("");
-}
-function updateSubSelect(){
- const i=categories.findIndex(c=>c[1]===$("category").value);
- $("subcategory").innerHTML=(categories[i]?.[2]||["Другое"]).map(s=>`<option>${esc(s)}</option>`).join("");
-}
-$("region").addEventListener("change",updateListingDistricts);
-updateListingDistricts();
-$("category").addEventListener("change",updateSubSelect);
-
-$("listingForm").addEventListener("submit", async e=>{
-  e.preventDefault();
-  const files=Array.from($("photo").files || []);
-  if(files.length>5){
-    alert("Можно добавить максимум 5 фотографий");
-    return;
-  }
-  for(const file of files){
-    if(file.size>20*1024*1024){
-      alert("Одна фотография не должна превышать 20 МБ");
-      return;
-    }
-    if(!file.type.startsWith("image/")){
-      alert("Выберите только фотографии");
-      return;
-    }
-  }
-  async function compressPhoto(file){
-    return new Promise((resolve,reject)=>{
-      const reader=new FileReader();
-      reader.onload=()=>{
-        const img=new Image();
-        img.onload=()=>{
-          const max=1280;
-          const scale=Math.min(1,max/Math.max(img.width,img.height));
-          const canvas=document.createElement("canvas");
-          canvas.width=Math.round(img.width*scale);
-          canvas.height=Math.round(img.height*scale);
-
-          const ctx=canvas.getContext("2d");
-          ctx.drawImage(img,0,0,canvas.width,canvas.height);
-
-          resolve(canvas.toDataURL("image/jpeg",0.72));
-        };
-
-        img.onerror=()=>reject(new Error("Ошибка фотографии"));
-        img.src=reader.result;
-      };
-
-      reader.onerror=()=>reject(new Error("Ошибка чтения файла"));
-      reader.readAsDataURL(file);
-    });
-  }
-
-  try{
-    const photos=await Promise.all(files.map(compressPhoto));
-
-    const item={
-      id:String(Date.now()),
-      title:$("title").value.trim(),
-      kind:$("kind").value,
-      category:$("category").value,
-      subcategory:$("subcategory").value,
-      price:$("price").value,
-      region:$("region").value,
-      district:$("district").value.trim(),
-      phone:$("phone").value.trim(),
-      description:$("description").value.trim(),
-      photos:photos,
-      photo:photos[0]||""
-    };
-
-    items.push(item);
-
-    try{
-      save();
-    }catch(err){
-      items.pop();
-      alert("Недостаточно места для сохранения. Удалите старые объявления.");
-      return;
-    }
-
-    e.target.reset();
-    fillCategorySelect();
-    renderAll();
-    renderFavorites();
-
-    alert("Объявление успешно сохранено!");
-
-    go("ads");
-
-  }catch(err){
-    alert("Не удалось обработать фотографии. Попробуйте другие фото.");
-  }
-});
-
-function saveProfile(){
- localStorage.setItem("ebozor-profile-name",$("profileName").value);
- localStorage.setItem("ebozor-profile-phone",$("profilePhone").value);
- alert("Профиль сохранён на этом устройстве");
-}
-$("profileName").value=localStorage.getItem("ebozor-profile-name")||"";
-$("profilePhone").value=localStorage.getItem("ebozor-profile-phone")||"";
-fillCategorySelect();drawCategories();renderAll();
-if(window.Telegram?.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand()}
 const translations={
-ru:{
-"Выберите раздел":"Bo‘limni tanlang",
-"Все категории":"Barcha kategoriyalar",
-"Покупай. Продавай. Заказывай.":"Sotib oling. Soting. Buyurtma bering.",
-"Всё необходимое — на одной площадке.":"Barcha kerakli narsalar — bitta platformada.",
-"Начать покупки ➜":"Xaridni boshlash ➜",
-"Объявления":"E'lonlar",
-"Магазины":"Do‘konlar",
-"Из Китая":"Xitoydan",
-"Продать свой товар":"Mahsulotingizni soting",
-"Разместить объявление":"E'lon joylashtirish",
-"Что вы ищете?":"Nima qidiryapsiz?"
-},
 uz:{
-"Bo‘limni tanlang":"Выберите раздел",
-"Barcha kategoriyalar":"Все категории",
-"Sotib oling. Soting. Buyurtma bering.":"Покупай. Продавай. Заказывай.",
-"Barcha kerakli narsalar — bitta platformada.":"Всё необходимое — на одной площадке.",
-"Xaridni boshlash →":"Начать покупки →",
-"E'lonlar":"Объявления",
-"Do‘konlar":"Магазины",
-"Xitoydan":"Из Китая",
-"Mahsulotingizni soting":"Продать свой товар",
-"E'lon joylashtirish":"Разместить объявление",
-"Nima qidiryapsiz?":"Что вы ищете?"
-}
+searchPlaceholder:"Nima qidiryapsiz?",heroTitle:"Sotib oling. Soting. Buyurtma bering.",heroText:"Kerakli narsalarning barchasi bitta platformada.",startShopping:"Xaridni boshlash →",chooseSection:"Bo‘limni tanlang",ads:"E’lonlar",fromPeople:"Odamlardan",shops:"Do‘konlar",fromSellers:"Sotuvchilardan",china:"Xitoydan",onOrder:"Buyurtma asosida",pharmacies:"Dorixonalar",compareMedicine:"Dori va narxlarni solishtirish",sellProduct:"Mahsulotingizni soting",postAd:"E’lon joylashtirish",allCategories:"Barcha kategoriyalar",showAll:"Hammasi",freshAds:"Yangi e’lonlar",all:"Barchasi →",add:"Qo‘shish",adsIntro:"To‘g‘ridan-to‘g‘ri sotib oling va soting.",sortNew:"Yangi e’lonlar",sortCheap:"Avval arzonlari",sortExpensive:"Avval qimmatlari",shopsIntro:"O‘zbekiston do‘konlari va tadbirkorlarining mahsulotlari.",addProduct:"Mahsulot qo‘shish",chinaTitle:"🇨🇳 Xitoydan mahsulotlar",chinaIntro:"Buyurtma asosida ulgurji va chakana mahsulotlar.",pharmacyIntro:"Dori vositalarini qidiring va dorixonalardagi narxlarni solishtiring.",medicineSearch:"Dori nomi",medicinePlaceholder:"Masalan, paratsetamol",pharmacyRegister:"Dorixona sifatida ro‘yxatdan o‘tish",pharmacyNotice:"Narx va mavjudlik dorixona tomonidan yangilanadi. Dori qabul qilishdan oldin mutaxassis bilan maslahatlashing.",back:"← Orqaga",pharmacyVerifyNotice:"Ma’lumotlar tekshiruvdan o‘tmaguncha tasdiqlangan deb ko‘rsatilmaydi.",pharmacyName:"Dorixona nomi",phone:"Telefon",region:"Viloyat",district:"Tuman",address:"Manzil",sendReview:"Tekshiruvga yuborish",addMedicine:"Dori mahsulotini qo‘shish",medicineName:"Dori nomi",manufacturer:"Ishlab chiqaruvchi",price:"Narxi (so‘m)",availability:"Mavjudligi",inStock:"Mavjud",outStock:"Mavjud emas",postProduct:"＋ Mahsulot joylashtirish",fillProduct:"Mahsulot haqida ma’lumot kiriting.",title:"Nomi *",section:"Bo‘lim",category:"Kategoriya *",subcategory:"Quyi kategoriya",description:"Tavsif",photos:"Rasmlar (5 tagacha)",photoHelp:"Rasmlar avtomatik kichraytiriladi. Har biri 20 MB gacha.",publish:"E’lonni joylashtirish",favorites:"Saralanganlar",orders:"Buyurtmalar",ordersIntro:"Buyurtmalar tarixi keyinroq ulanadi.",profile:"Profil",fullName:"Ism va familiya",save:"Saqlash",myListings:"Mening e’lonlarim",home:"Bosh sahifa",empty:"Hozircha mahsulot topilmadi",negotiable:"Kelishiladi",favorite:"♡ Saralash",unfavorite:"♥ Saralangan",call:"Qo‘ng‘iroq qilish",noPharmacy:"Dorixonalar va ularning mahsulotlari hali qo‘shilmagan.",pharmacyPending:"Tekshiruv kutilmoqda",location:"Joylashuv",chooseRegion:"Viloyatni tanlang",chooseDistrict:"Tumanni tanlang",city:"Shahar yoki mahalla",saveLocation:"Saqlash",cancel:"Bekor qilish",chooseLocationAlert:"Viloyat va tumanni tanlang.",published:"E’lon qurilmada saqlandi.",saved:"Saqlandi",noPhoto:"Rasm yo‘q",medicineDisclaimer:"Bu ma’lumot tashxis yoki davolash tavsiyasi emas."
+},
+ru:{
+searchPlaceholder:"Что вы ищете?",heroTitle:"Покупайте. Продавайте. Заказывайте.",heroText:"Всё необходимое на одной площадке.",startShopping:"Начать покупки →",chooseSection:"Выберите раздел",ads:"Объявления",fromPeople:"От людей",shops:"Магазины",fromSellers:"От продавцов",china:"Из Китая",onOrder:"Под заказ",pharmacies:"Аптеки",compareMedicine:"Поиск лекарств и сравнение цен",sellProduct:"Продать свой товар",postAd:"Разместить объявление",allCategories:"Все категории",showAll:"Показать все",freshAds:"Свежие объявления",all:"Все →",add:"Добавить",adsIntro:"Покупайте и продавайте напрямую.",sortNew:"Новые объявления",sortCheap:"Сначала дешевле",sortExpensive:"Сначала дороже",shopsIntro:"Товары магазинов и предпринимателей Узбекистана.",addProduct:"Добавить товар",chinaTitle:"🇨🇳 Товары из Китая",chinaIntro:"Оптовые и розничные товары под заказ.",pharmacyIntro:"Ищите лекарства и сравнивайте цены в аптеках.",medicineSearch:"Название лекарства",medicinePlaceholder:"Например, парацетамол",pharmacyRegister:"Регистрация аптеки",pharmacyNotice:"Цены и наличие обновляет аптека. Перед приёмом лекарства проконсультируйтесь со специалистом.",back:"← Назад",pharmacyVerifyNotice:"Данные не будут отмечены как проверенные до прохождения проверки.",pharmacyName:"Название аптеки",phone:"Телефон",region:"Область",district:"Район",address:"Адрес",sendReview:"Отправить на проверку",addMedicine:"Добавить лекарство",medicineName:"Название лекарства",manufacturer:"Производитель",price:"Цена (сум)",availability:"Наличие",inStock:"В наличии",outStock:"Нет в наличии",postProduct:"＋ Разместить товар",fillProduct:"Укажите информацию о товаре.",title:"Название *",section:"Раздел",category:"Категория *",subcategory:"Подкатегория",description:"Описание",photos:"Фотографии (до 5)",photoHelp:"Фотографии будут уменьшены автоматически. До 20 МБ каждая.",publish:"Опубликовать объявление",favorites:"Избранное",orders:"Заказы",ordersIntro:"История заказов появится после подключения системы заказов.",profile:"Профиль",fullName:"Имя и фамилия",save:"Сохранить",myListings:"Мои объявления",home:"Главная",empty:"Пока товары не найдены",negotiable:"Договорная",favorite:"♡ В избранное",unfavorite:"♥ В избранном",call:"Позвонить",noPharmacy:"Аптеки и их товары пока не добавлены.",pharmacyPending:"Ожидает проверки",location:"Местоположение",chooseRegion:"Выберите область",chooseDistrict:"Выберите район",city:"Город или махалля",saveLocation:"Сохранить",cancel:"Отмена",chooseLocationAlert:"Выберите область и район.",published:"Объявление сохранено на этом устройстве.",saved:"Сохранено",noPhoto:"Нет фото",medicineDisclaimer:"Эта информация не является диагнозом или рекомендацией по лечению."}
 };
-function changeLanguage(lang){
-const dict=lang==="ru"?Object.fromEntries(Object.entries(translations.uz).map(([ru,uz])=>[uz,ru])):translations.uz;
-document.querySelectorAll("h2,h3,p,button").forEach(el=>{
-const key=el.textContent.trim();
-if(dict[key])el.textContent=dict[key];
-});
-localStorage.setItem("ebozor-language",lang);
+let currentLang=localStorage.getItem("ebozor-language")||"uz";
+function t(key){return translations[currentLang]?.[key]||translations.uz[key]||key}
+function applyLanguage(lang){
+ currentLang=lang==="ru"?"ru":"uz";localStorage.setItem("ebozor-language",currentLang);document.documentElement.lang=currentLang;
+ document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(translations[currentLang][key])el.textContent=translations[currentLang][key]});
+ document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{const key=el.dataset.i18nPlaceholder;if(translations[currentLang][key])el.placeholder=translations[currentLang][key]});
+ $("language").value=currentLang;renderAll();renderFavorites();renderPharmacies();
 }
-const savedLanguage=localStorage.getItem("ebozor-language")||"uz";
-document.getElementById("language").value=savedLanguage;
-changeLanguage(savedLanguage);
+$("language").addEventListener("change",e=>applyLanguage(e.target.value));
+const categories=[
+["🚗","transport","Автомобили и транспорт","Transport va avtomobillar",["Легковые автомобили","Грузовые автомобили","Автобусы и микроавтобусы","Спецтехника","Тракторы","Мотоциклы","Скутеры","Электромобили","Автозапчасти","Шины и диски"]],
+["🏠","property","Недвижимость","Ko‘chmas mulk",["Квартиры","Частные дома","Дачи","Земельные участки","Коммерческие помещения","Офисы","Аренда квартир","Новостройки"]],
+["📱","electronics","Электроника","Elektronika",["Смартфоны","Телефоны","Планшеты","Ноутбуки","Компьютеры","Телевизоры","Холодильники","Стиральные машины","Кондиционеры","Наушники"]],
+["👕","clothes","Одежда и обувь","Kiyim va poyabzal",["Мужская одежда","Женская одежда","Детская одежда","Мужская обувь","Женская обувь","Сумки","Часы","Украшения"]],
+["🛋️","furniture","Мебель и интерьер","Mebel va interyer",["Диваны","Кровати","Шкафы","Столы","Стулья","Кухонная мебель","Матрасы","Ковры","Освещение"]],
+["🏗️","construction","Строительство и ремонт","Qurilish va ta’mirlash",["Кирпич","Цемент","Песок и щебень","Арматура","Двери","Окна","Краски","Плитка","Сантехника","Инструменты"]],
+["🏭","equipment","Промышленность и оборудование","Sanoat va uskunalar",["Станки","Производственное оборудование","Генераторы","Насосы","Компрессоры","Торговое оборудование"]],
+["🚜","agriculture","Сельское хозяйство","Qishloq xo‘jaligi",["Тракторы","Комбайны","Сельхозтехника","Семена","Удобрения","Корма","Теплицы"]],
+["🐄","animals","Животные","Hayvonlar",["Крупный рогатый скот","Овцы и козы","Лошади","Домашняя птица","Собаки","Кошки","Корма"]],
+["🛒","food","Продукты питания","Oziq-ovqat",["Овощи","Фрукты","Мясо","Молочные продукты","Хлеб и выпечка","Напитки","Бакалея"]],
+["💼","business","Работа и бизнес","Ish va biznes",["Вакансии","Поиск сотрудников","Удалённая работа","Подработка","Готовый бизнес","Партнёрство"]],
+["🛠️","services","Услуги","Xizmatlar",["Ремонт квартир","Строительные услуги","Электрики","Сантехники","Автосервис","Грузоперевозки","Такси","Курьерская доставка"]],
+["🧸","kids","Детские товары","Bolalar mahsulotlari",["Коляски","Игрушки","Детская мебель","Школьные товары","Автокресла"]],
+["💄","beauty","Красота и здоровье","Go‘zallik va salomatlik",["Косметика","Парфюмерия","Уход за кожей","Уход за волосами","Оборудование для салонов"]],
+["⚽","sport","Спорт и отдых","Sport va dam olish",["Велосипеды","Самокаты","Тренажёры","Туризм","Рыбалка","Кемпинг"]],
+["📚","books","Книги и образование","Kitoblar va ta’lim",["Книги","Учебники","Канцелярия","Курсы","Обучение"]],
+["🎁","gifts","Подарки и хобби","Sovg‘alar va xobbi",["Подарки","Сувениры","Ручная работа","Антиквариат","Настольные игры"]],
+["📦","other","Другое","Boshqa",["Разные товары","Бесплатно","Обмен","Отдам даром"]]
+];
+
+const regions={
+"Андижанская область":["Андижанский","Асакинский","Балыкчинский","Булакбашинский","Бустонский","Джалакудукский","Избасканский","Улугнорский","Кургантепинский","Мархаматский","Олтинкульский","Пахтаабадский","Ходжаабадский","Шахриханский"],
+"Бухарская область":["Алатский","Бухарский","Вабкентский","Гиждуванский","Жондорский","Каганский","Каракульский","Караулбазарский","Пешкунский","Ромитанский","Шафирканский"],
+"Джизакская область":["Арнасайский","Бахмальский","Галляаральский","Дустликский","Зааминский","Зарбдарский","Мирзачульский","Пахтакорский","Фаришский","Шараф-Рашидовский"],
+"Кашкадарьинская область":["Гузарский","Дехканабадский","Камашинский","Каршинский","Касанский","Касбинский","Китабский","Миришкорский","Мубарекский","Нишанский","Чиракчинский","Шахрисабзский","Яккабагский"],
+"Навоийская область":["Канимехский","Кармана","Кызылтепинский","Навбахорский","Нуратинский","Тамдынский","Учкудукский","Хатырчинский"],
+"Наманганская область":["Касансайский","Мингбулакский","Наманганский","Нарынский","Папский","Туракурганский","Уйчинский","Учкурганский","Чартакский","Чустский","Янгикурганский"],
+"Самаркандская область":["Акдарьинский","Булунгурский","Джамбайский","Иштыханский","Каттакурганский","Нарпайский","Нурабадский","Пайарыкский","Пастдаргомский","Пахтачийский","Самаркандский","Тайлакский","Ургутский"],
+"Сурхандарьинская область":["Алтынсайский","Ангорский","Байсунский","Денауский","Джаркурганский","Кумкурганский","Музрабадский","Сариасийский","Термезский","Узунский","Шерабадский","Шурчинский"],
+"Сырдарьинская область":["Акалтынский","Баяутский","Гулистанский","Мирзаабадский","Сайхунабадский","Сардобский","Сырдарьинский","Хавастский"],
+"Ташкентская область":["Аккурганский","Ахангаранский","Бекабадский","Бостанлыкский","Бука","Зангиатинский","Кибрайский","Куйичирчикский","Паркентский","Пскентский","Ташкентский","Уртачирчикский","Чиназский","Юкоричирчикский","Янгиюльский"],
+"Ферганская область":["Алтыарыкский","Багдадский","Бешарыкский","Бувайдинский","Дангаринский","Кувинский","Куштепинский","Риштанский","Сохский","Ташлакский","Учкуприкский","Ферганский","Фуркатский","Язъяванский"],
+"Хорезмская область":["Багатский","Гурленский","Кошкупырский","Ургенчский","Хазараспский","Ханкинский","Хивинский","Шаватский","Янгиарыкский","Янгибазарский"],
+"Республика Каракалпакстан":["Амударьинский","Берунийский","Кегейлийский","Канлыкульский","Кунградский","Муйнакский","Нукусский","Тахтакупырский","Турткульский","Ходжейлийский","Чимбайский","Шуманайский"]
+};
+let items=JSON.parse(localStorage.getItem("ebozor-items")||"[]");
+let favorites=JSON.parse(localStorage.getItem("ebozor-favorites")||"[]");
+let pharmacies=JSON.parse(localStorage.getItem("ebozor-pharmacies")||"[]");
+let medicines=JSON.parse(localStorage.getItem("ebozor-medicines")||"[]");
+let selectedCategory=-1,selectedSub="",activeFilter="Все",previousPage="home";
+function save(){localStorage.setItem("ebozor-items",JSON.stringify(items));localStorage.setItem("ebozor-favorites",JSON.stringify(favorites))}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function titleName(x){return x.title||x.name||"Без названия"}
+function categoryName(x){const c=categories.find(c=>c[2]===x.category||c[3]===x.category);return c?(currentLang==="ru"?c[2]:c[3]):(x.category||"")}
+function go(id){if(id==="detail"){}else previousPage=id;document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.id===id));if(id==="favorites")renderFavorites();if(id==="profile")renderMyProducts();if(id==="pharmacies")renderPharmacies();window.scrollTo(0,0)}
+function regionSelect(id){$(id).innerHTML=Object.keys(regions).map(r=>`<option value="${esc(r)}">${esc(r)}</option>`).join("")}
+function fillDistrict(regionId,districtId){const r=$(regionId).value;$(districtId).innerHTML=(regions[r]||[]).map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join("")}
+function openLocation(){const overlay=document.createElement("div");overlay.className="modal";overlay.innerHTML=`<div class="modal-card"><h3>${t("location")}</h3><div class="field"><label>${t("region")}</label><select id="locRegion"></select></div><div class="field"><label>${t("district")}</label><select id="locDistrict"></select></div><div class="field"><label>${t("city")}</label><input id="locCity"></div><button class="primary" id="locSave">${t("saveLocation")}</button><button class="smallbtn" id="locClose">${t("cancel")}</button></div>`;document.body.appendChild(overlay);regionSelect("locRegion");$("locRegion").value=localStorage.getItem("ebozor-region")||Object.keys(regions)[0];fillDistrict("locRegion","locDistrict");$("locDistrict").value=localStorage.getItem("ebozor-district")||"";$("locCity").value=localStorage.getItem("ebozor-city")||"";$("locRegion").onchange=()=>fillDistrict("locRegion","locDistrict");$("locSave").onclick=()=>{const r=$("locRegion").value,d=$("locDistrict").value,c=$("locCity").value.trim();if(!r||!d){alert(t("chooseLocationAlert"));return}localStorage.setItem("ebozor-region",r);localStorage.setItem("ebozor-district",d);localStorage.setItem("ebozor-city",c);$("currentLocation").textContent=c||d;overlay.remove();renderAll()};$("locClose").onclick=()=>overlay.remove()}
+function rankLocation(x){const mr=(localStorage.getItem("ebozor-region")||"").trim().toLowerCase(),md=(localStorage.getItem("ebozor-district")||"").trim().toLowerCase(),r=String(x.region||"").trim().toLowerCase(),d=String(x.district||"").trim().toLowerCase();if(mr&&md&&r===mr&&d===md)return 0;if(mr&&r===mr)return 1;return 2}
+function filteredItems(kind){const q=$("search").value.trim().toLowerCase(),mode=$("sortOrder")?.value||"new";let list=items.filter(x=>{const type=x.kind||"ads";if(kind&&type!==kind)return false;const hay=[titleName(x),categoryName(x),x.subcategory,x.description,x.region,x.district].join(" ").toLowerCase();return(!q||hay.includes(q))&&(!selectedSub||x.subcategory===selectedSub)&&(activeFilter==="Все"||categoryName(x)===activeFilter||x.subcategory===activeFilter)});list.sort((a,b)=>{const loc=rankLocation(a)-rankLocation(b);if(loc)return loc;if(mode==="cheap")return(Number(a.price)||0)-(Number(b.price)||0);if(mode==="expensive")return(Number(b.price)||0)-(Number(a.price)||0);return(Number(b.createdAt||b.id)||0)-(Number(a.createdAt||a.id)||0)});return list}
+function productHTML(item){const id=String(item.id),pic=item.photo||item.photos?.[0]||"",price=item.price?Number(item.price).toLocaleString(currentLang==="ru"?"ru-RU":"uz-UZ")+" сум":t("negotiable");return `<article class="product" onclick="openDetail('${esc(id)}')">${pic?`<img src="${pic}" alt="">`:`<div class="placeholder">🛍️</div>`}<div class="pinfo"><h4>${esc(titleName(item))}</h4><div class="price">${price}</div><div class="meta">${esc(item.district||item.region||"Uzbekistan")} · ${esc(item.subcategory||categoryName(item))}</div><button class="smallbtn" onclick="event.stopPropagation();toggleFav('${esc(id)}')">${favorites.includes(id)?t("unfavorite"):t("favorite")}</button></div></article>`}
+function renderProducts(target,kind){const list=filteredItems(kind);$(target).innerHTML=list.length?list.map(productHTML).join(""):`<div class="empty">🔎<br>${t("empty")}</div>`}
+function renderAll(){renderProducts("homeProducts");renderProducts("adProducts","ads");renderProducts("marketProducts","shop");renderProducts("chinaProducts","china")}
+function renderFavorites(){const list=items.filter(x=>favorites.includes(String(x.id)));$("favoriteProducts").innerHTML=list.length?list.map(productHTML).join(""):`<div class="empty">${t("empty")}</div>`}
+function renderMyProducts(){const list=items.filter(x=>x.ownerId==="local-demo");$("myProducts").innerHTML=list.length?list.map(productHTML).join(""):`<p class="muted">${t("empty")}</p>`}
+function toggleFav(id){favorites.includes(id)?favorites=favorites.filter(x=>x!==id):favorites.push(id);save();renderAll();renderFavorites()}
+function openDetail(id){const item=items.find(x=>String(x.id)===String(id));if(!item)return;previousPage=document.querySelector(".page.active")?.id||"home";const pic=item.photo||item.photos?.[0]||"";$("detailContent").innerHTML=`<div class="panel">${pic?`<img class="detail-photo" src="${pic}">`:`<div class="placeholder">🛍️</div>`}<h2>${esc(titleName(item))}</h2><div class="price">${item.price?Number(item.price).toLocaleString()+" сум":t("negotiable")}</div><p class="muted">${esc(item.region||"")} · ${esc(item.district||"")}</p><p>${esc(item.description||"")}</p><p class="muted">${esc(categoryName(item))} · ${esc(item.subcategory||"")}</p>${item.phone?`<a class="primary" style="display:block;text-align:center;text-decoration:none" href="tel:${esc(item.phone)}">${t("call")}: ${esc(item.phone)}</a>`:""}</div>`;go("detail")}
+function drawCategories(){$("categoryGrid").innerHTML=categories.map((c,i)=>`<button class="cat ${selectedCategory===i?"selected":""}" onclick="selectCategory(${i})"><span class="emoji">${c[0]}</span><b>${currentLang==="ru"?c[2]:c[3]}</b></button>`).join("")}
+function selectCategory(i){selectedCategory=selectedCategory===i?-1:i;selectedSub="";drawCategories();if(selectedCategory<0){$("subPanel").innerHTML="";return}const c=categories[i];$("subPanel").innerHTML=`<div class="subpanel"><h4>${c[0]} ${currentLang==="ru"?c[2]:c[3]}</h4><div class="subgrid">${c[4].map(s=>`<button class="subbtn" onclick="chooseSub('${esc(s)}')">${esc(s)} →</button>`).join("")}</div></div>`}
+function chooseSub(s){selectedSub=s;activeFilter=s;go("ads");renderProducts("adProducts","ads")}
+function clearCategory(){selectedCategory=-1;selectedSub="";activeFilter="Все";$("subPanel").innerHTML="";drawCategories();renderAll()}
+function fillCategorySelect(){const lang=currentLang;$("category").innerHTML=categories.map(c=>`<option value="${esc(c[2])}">${esc(lang==="ru"?c[2]:c[3])}</option>`).join("");updateSubSelect()}
+function updateSubSelect(){const i=categories.findIndex(c=>c[2]===$("category").value||c[3]===$("category").value);$("subcategory").innerHTML=(categories[i]?.[4]||["Другое"]).map(s=>`<option>${esc(s)}</option>`).join("")}
+function compressPhoto(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const scale=Math.min(1,1280/Math.max(img.width,img.height)),canvas=document.createElement("canvas");canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL("image/jpeg",.72))};img.onerror=reject;img.src=reader.result};reader.onerror=reject;reader.readAsDataURL(file)})}
+$("listingForm").addEventListener("submit",async e=>{e.preventDefault();const files=Array.from($("photo").files||[]);if(files.length>5){alert(currentLang==="ru"?"Можно добавить максимум 5 фото":"Ko‘pi bilan 5 ta rasm qo‘shish mumkin");return}if(files.some(f=>f.size>20*1024*1024||!f.type.startsWith("image/"))){alert("Rasm faylini tekshiring (20 MB gacha)");return}try{const photos=await Promise.all(files.map(compressPhoto));const item={id:String(Date.now()),createdAt:Date.now(),ownerId:"local-demo",title:$("title").value.trim(),kind:$("kind").value,category:$("category").value,subcategory:$("subcategory").value,price:$("price").value,region:$("region").value,district:$("district").value,phone:$("phone").value.trim(),description:$("description").value.trim(),photos,photo:photos[0]||""};items.push(item);try{save()}catch(err){items.pop();alert("Saqlash uchun qurilmada joy yetarli emas");return}e.target.reset();fillCategorySelect();renderAll();alert(t("published"));go(item.kind==="shop"?"market":item.kind==="china"?"china":"ads")}catch(err){alert("Rasmni qayta ishlashda xatolik yuz berdi")}})
+function saveProfile(){localStorage.setItem("ebozor-profile-name",$("profileName").value);localStorage.setItem("ebozor-profile-phone",$("profilePhone").value);alert(t("saved"))}
+function renderPharmacies(){const q=($("medicineSearch")?.value||"").trim().toLowerCase();const list=medicines.filter(m=>!q||[m.name,m.manufacturer,m.pharmacyName].join(" ").toLowerCase().includes(q)).sort((a,b)=>rankLocation(a)-rankLocation(b)||Number(a.price)-Number(b.price));$("pharmacyProducts").innerHTML=list.length?list.map(m=>`<article class="product"><div class="pinfo"><h4>💊 ${esc(m.name)}</h4><div class="price">${Number(m.price).toLocaleString()} сум</div><div class="meta">${esc(m.pharmacyName)} · ${esc(m.district||m.region||"")}</div><div class="meta">${esc(m.manufacturer||"")}</div><span class="tag">${m.stock==="yes"?t("inStock"):t("outStock")}</span><span class="tag">${t("pharmacyPending")}</span></div></article>`).join(""):`<div class="empty">💊<br>${t("noPharmacy")}</div>`}
+$("pharmacyForm").addEventListener("submit",e=>{e.preventDefault();const p={id:String(Date.now()),name:$("pharmacyName").value.trim(),phone:$("pharmacyPhone").value.trim(),region:$("pharmacyRegion").value,district:$("pharmacyDistrict").value,address:$("pharmacyAddress").value.trim(),status:"pending"};pharmacies.push(p);localStorage.setItem("ebozor-pharmacies",JSON.stringify(pharmacies));localStorage.setItem("ebozor-current-pharmacy",p.id);alert(t("pharmacyPending"));e.target.reset()});
+$("medicineForm").addEventListener("submit",e=>{e.preventDefault();const pid=localStorage.getItem("ebozor-current-pharmacy");const p=pharmacies.find(x=>x.id===pid);if(!p){alert(currentLang==="ru"?"Сначала заполните форму регистрации аптеки на этом устройстве.":"Avval dorixona ro‘yxatidan o‘ting.");return}medicines.push({id:String(Date.now()),name:$("medName").value.trim(),manufacturer:$("medMaker").value.trim(),price:$("medPrice").value,stock:$("medStock").value,pharmacyName:p.name,region:p.region,district:p.district});localStorage.setItem("ebozor-medicines",JSON.stringify(medicines));e.target.reset();renderPharmacies();alert(t("saved"))});
+function init(){regionSelect("region");regionSelect("pharmacyRegion");fillDistrict("region","district");fillDistrict("pharmacyRegion","pharmacyDistrict");$("region").addEventListener("change",()=>fillDistrict("region","district"));$("pharmacyRegion").addEventListener("change",()=>fillDistrict("pharmacyRegion","pharmacyDistrict"));$("category").addEventListener("change",updateSubSelect);$("profileName").value=localStorage.getItem("ebozor-profile-name")||"";$("profilePhone").value=localStorage.getItem("ebozor-profile-phone")||"";const r=localStorage.getItem("ebozor-region"),d=localStorage.getItem("ebozor-district"),c=localStorage.getItem("ebozor-city");$("currentLocation").textContent=c||d||t("location");fillCategorySelect();drawCategories();applyLanguage(currentLang);renderAll();renderPharmacies();if(window.Telegram?.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand()}}
+init();
 </script>
 </body>
 </html>
