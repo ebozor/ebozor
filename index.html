@@ -7,6 +7,15 @@
 <title>Ebozor</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const EBOZOR_SUPABASE_URL = "https://tntiqlatopozaobzmfce.supabase.co";
+const EBOZOR_SUPABASE_KEY = "sb_publishable_xZoyylGgaaYUyl-N3N9WvA_jO2G7W9k";
+
+const ebozorSupabase = window.supabase.createClient(
+  EBOZOR_SUPABASE_URL,
+  EBOZOR_SUPABASE_KEY
+);
+</script>
 <style>
 :root{--blue:#167bd0;--ink:#172b42;--muted:#788697;--bg:#f4f7fb;--line:#e8edf3}
 *{box-sizing:border-box}
