@@ -84,6 +84,12 @@ main{max-width:700px;margin:auto;padding:14px}
 <body>
 <header>
  <div class="top">
+  <div style="display:flex;justify-content:flex-end;margin:5px 0 10px">
+<select id="language" onchange="changeLanguage(this.value)" style="padding:8px 12px;border-radius:12px;border:1px solid #ddd;background:white">
+<option value="uz">🇺🇿 O‘zbekcha</option>
+<option value="ru">🇷🇺 Русский</option>
+</select>
+</div>
   <div class="brand"><div class="logo">E</div>Ebozor</div>
   <button class="location" onclick="openLocation()">📍 <span id="currentLocation">Асака</span> ▾</button>
  </div>
@@ -498,6 +504,33 @@ $("profileName").value=localStorage.getItem("ebozor-profile-name")||"";
 $("profilePhone").value=localStorage.getItem("ebozor-profile-phone")||"";
 fillCategorySelect();drawCategories();renderAll();
 if(window.Telegram?.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand()}
+const translations={
+uz:{
+"Выберите раздел":"Bo‘limni tanlang",
+"Все категории":"Barcha kategoriyalar",
+"Покупай. Продавай. Заказывай.":"Sotib oling. Soting. Buyurtma bering.",
+"Всё необходимое — на одной площадке.":"Barcha kerakli narsalar — bitta platformada.",
+"Начать покупки ➜":"Xaridni boshlash ➜",
+"Объявления":"E'lonlar",
+"Магазины":"Do‘konlar",
+"Из Китая":"Xitoydan",
+"Продать свой товар":"Mahsulotingizni soting",
+"Разместить объявление":"E'lon joylashtirish",
+"Что вы ищете?":"Nima qidiryapsiz?"
+},
+ru:{}
+};
+function changeLanguage(lang){
+const dict=lang==="ru"?Object.fromEntries(Object.entries(translations.uz).map(([ru,uz])=>[uz,ru])):translations.uz;
+document.querySelectorAll("h2,h3,p,button").forEach(el=>{
+const key=el.textContent.trim();
+if(dict[key])el.textContent=dict[key];
+});
+localStorage.setItem("ebozor-language",lang);
+}
+const savedLanguage=localStorage.getItem("ebozor-language")||"uz";
+document.getElementById("language").value=savedLanguage;
+changeLanguage(savedLanguage);
 </script>
 </body>
 </html>
