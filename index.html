@@ -479,16 +479,62 @@ function renderCategoryProducts(){
 }
 function openSpecial(type){selectedType=type;selectedCategory="";byId("homeTitle").textContent=t(type);renderHome();showPage("home")}
 function renderHome(){
+
  const query=byId("search").value.trim().toLowerCase();
- let list=items.filter(x=>x.status!=="Приостановлено"&&(!selectedType||x.type===selectedType)&&(!query||(x.name+" "+x.description+" "+x.region+" "+x.district).toLowerCase().includes(query)));
+
+ // Получаем выбранную область и район
+ const selectedRegion=readData("ebozor-location-region","");
+ const selectedDistrict=readData("ebozor-location-district","");
+
+ let list=items.filter(x=>{
+
+  // Скрываем приостановленные объявления
+  if(x.status==="Приостановлено")return false;
+
+  // Фильтр раздела
+  if(selectedType && x.type!==selectedType)return false;
+
+  // Фильтр области
+  if(selectedRegion && x.region!==selectedRegion)return false;
+
+  // Фильтр района
+  if(selectedDistrict && x.district!==selectedDistrict)return false;
+
+  // Поиск
+  if(query){
+   const text=(
+    x.name+" "+
+    x.description+" "+
+    x.region+" "+
+    x.district+" "+
+    x.category+" "+
+    x.subcategory
+   ).toLowerCase();
+
+   if(!text.includes(query))return false;
+  }
+
+  return true;
+ });
+
  const sort=byId("sort").value;
+
  if(sort==="cheap")list.sort((a,b)=>a.price-b.price);
  if(sort==="expensive")list.sort((a,b)=>b.price-a.price);
  if(sort==="popular")list.sort((a,b)=>(b.views||0)-(a.views||0));
  if(sort==="new")list.sort((a,b)=>b.created-a.created);
+
  const box=byId("homeProducts");
- box.innerHTML=list.length?"":`<div class="empty">${safe(t("Объявлений пока нет."))}<br>Станьте первым продавцом Ebozor!</div>`;
- list.forEach(x=>box.insertAdjacentHTML("beforeend",productCard(x)));
+
+ box.innerHTML=list.length
+  ?""
+  :`<div class="empty">
+    В выбранном районе пока нет объявлений.
+   </div>`;
+
+ list.forEach(x=>{
+  box.insertAdjacentHTML("beforeend",productCard(x));
+ });
 }
 function productCard(x){
  const photo=x.photos?.[0]||"";
