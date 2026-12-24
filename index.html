@@ -297,14 +297,40 @@ renderHome();
 }
 
 function renderLanguage(){
+const currentPage=document.querySelector(".page.active")?.id || "home";
+
 renderStatic();
 renderCats();
 renderSelects();
-if(selectedCategory)openCategory(selectedCategory);
+
+if(selectedCategory){
+$("categoryTitle").textContent=tr(selectedCategory);
+
+const c=CATS.find(x=>x[0]===selectedCategory);
+$("subcategoryList").innerHTML=c
+ ? c[2].map(s=>`<button class="subcat ${selectedSub===s?"active":""}" data-sub="${esc(s)}">${esc(tr(s))}</button>`).join("")
+ : "";
+
+$("subcategoryList").querySelectorAll("[data-sub]").forEach(b=>{
+b.addEventListener("click",()=>{
+selectedSub=b.dataset.sub;
+$("subcategoryList").querySelectorAll("button").forEach(x=>{
+x.classList.toggle("active",x===b);
+});
+renderCategory();
+});
+});
+
+renderCategory();
+}
+
 renderHome();
 renderFavorites();
 renderProfile();
+
 $("locationLabel").textContent=tr(load("ebozor-location","Асака"));
+
+showPage(currentPage);
 }
 
 function publish(){
