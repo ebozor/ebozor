@@ -471,11 +471,32 @@ function chooseSubcategory(name,button){
  button.classList.add("active");renderCategoryProducts();
 }
 function renderCategoryProducts(){
- let list=items.filter(x=>x.category===selectedCategory&&x.status!=="Приостановлено");
- if(selectedSubcategory)list=list.filter(x=>x.subcategory===selectedSubcategory);
+
+ const selectedRegion=readData("ebozor-location-region","");
+ const selectedDistrict=readData("ebozor-location-district","");
+
+ let list=items.filter(x=>
+  x.category===selectedCategory &&
+  x.status!=="Приостановлено" &&
+  (!selectedRegion || x.region===selectedRegion) &&
+  (!selectedDistrict || x.district===selectedDistrict)
+ );
+
+ if(selectedSubcategory){
+  list=list.filter(x=>x.subcategory===selectedSubcategory);
+ }
+
  const box=byId("categoryProducts");
- box.innerHTML=list.length?"":`<div class="empty">${safe(t("В этой категории пока нет объявлений."))}</div>`;
- list.forEach(x=>box.insertAdjacentHTML("beforeend",productCard(x)));
+
+ box.innerHTML=list.length
+  ?""
+  :`<div class="empty">
+    В выбранном районе пока нет объявлений.
+   </div>`;
+
+ list.forEach(x=>{
+  box.insertAdjacentHTML("beforeend",productCard(x));
+ });
 }
 function openSpecial(type){selectedType=type;selectedCategory="";byId("homeTitle").textContent=t(type);renderHome();showPage("home")}
 function renderHome(){
