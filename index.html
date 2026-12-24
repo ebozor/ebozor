@@ -182,6 +182,19 @@ function fillLocationDistrict(selected=""){
     el.disabled=true;
     return;
   }
+  
+function matchesLocation(x){
+  const region=load("ebozor-location-region","ALL");
+  const district=load("ebozor-location-district","");
+
+  if(region==="ALL") return true;
+
+  if(x.region!==region) return false;
+
+  if(district && x.district!==district) return false;
+
+  return true;
+}
 
   el.innerHTML=
     `<option value="">${esc(tr("Вся область"))}</option>`+
@@ -292,8 +305,17 @@ function openCategory(name){
 }
 
 function renderCategory(){
-  let list=items.filter(x=>x.category===selectedCategory&&x.status!=="Приостановлено"&&(!selectedSub||x.subcategory===selectedSub));
-  $("categoryProducts").innerHTML=list.length?list.map(renderCard).join(""):`<div class="empty">${esc(tr("В этой категории пока нет объявлений."))}</div>`;
+  let list=items.filter(x=>
+    x.category===selectedCategory &&
+    x.status!=="Приостановлено" &&
+    matchesLocation(x) &&
+    (!selectedSub||x.subcategory===selectedSub)
+  );
+
+  $("categoryProducts").innerHTML=list.length
+    ?list.map(renderCard).join("")
+    :`<div class="empty">${esc(tr("В этой категории пока нет объявлений."))}</div>`;
+
   wireCards($("categoryProducts"));
 }
 
@@ -307,8 +329,15 @@ function toggleFav(id){
 }
 
 function renderFavorites(){
-  const list=items.filter(x=>favorites.includes(x.id));
-  $("favoriteProducts").innerHTML=list.length?list.map(renderCard).join(""):`<div class="empty">${esc(tr("В избранном пока пусто."))}</div>`;
+  const list=items.filter(x=>
+    favorites.includes(x.id) &&
+    matchesLocation(x)
+  );
+
+  $("favoriteProducts").innerHTML=list.length
+    ?list.map(renderCard).join("")
+    :`<div class="empty">${esc(tr("В избранном пока пусто."))}</div>`;
+
   wireCards($("favoriteProducts"));
 }
 
