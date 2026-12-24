@@ -70,9 +70,12 @@ main{max-width:760px;margin:auto}.page{display:none}.page.active{display:block}.
 </main>
 <nav class="bottom"><button class="nav active" data-page="home"><b>⌂</b><span data-i18n="Главная">Главная</span></button><button class="nav" data-page="favorites"><b>♡</b><span data-i18n="Избранное">Избранное</span></button><button class="nav" data-page="add"><b>＋</b><span data-i18n="Добавить">Добавить</span></button><button class="nav" data-page="orders"><b>▤</b><span data-i18n="Заказы">Заказы</span></button><button class="nav" data-page="profile"><b>♙</b><span data-i18n="Профиль">Профиль</span></button></nav>
 <div class="modalbg" id="locationModal"><div class="modal"><button class="close" id="closeLocation">×</button><h2 data-i18n="Местоположение">Местоположение</h2><div class="field"><label data-i18n="Область">Область</label><select id="locationRegion"></select></div><div class="field"><label data-i18n="Район или город">Район или город</label><select id="locationDistrict" disabled></select></div><button class="primary" id="saveLocation" data-i18n="Сохранить">Сохранить</button></div></div>
+
 <script>
 "use strict";
+
 const DICT={
+"Весь Узбекистан":"Butun O'zbekiston","Вся область":"Butun viloyat",
 "Главная":"Bosh sahifa","Избранное":"Saralanganlar","Добавить":"E'lon berish","Заказы":"Buyurtmalar","Профиль":"Profil",
 "Магазины":"Do'konlar","Аптеки":"Dorixonalar","Из Китая":"Xitoydan","Категории Ebozor":"Ebozor kategoriyalari","Все категории ›":"Barcha kategoriyalar ›","Все категории":"Barcha kategoriyalar",
 "Новые объявления":"Yangi e'lonlar","Покупай. Продавай. Заказывай.":"Sotib oling. Soting. Buyurtma bering.","Находи нужные товары и размещай свои объявления по всему Узбекистану.":"Kerakli mahsulotlarni toping va O'zbekiston bo'ylab e'lon joylashtiring.",
@@ -152,309 +155,351 @@ let selectedCategory="",selectedSub="",special="";
 
 function tr(value){return lang==="UZ"?(DICT[value]||value):value}
 function save(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch(e){alert("Не удалось сохранить данные. Возможно, закончилось место в памяти телефона.");return false}}
-function load(key,fallback){return localStorage.getItem(key)||fallback}
+function load(key,fallback){
+  const value=localStorage.getItem(key);
+  if(value===null)return fallback;
+  try{return JSON.parse(value)}catch(e){return value}
+}
 
 function fillSelect(id,values,placeholder){
-const el=$(id);
-el.innerHTML=`<option value="">${esc(tr(placeholder))}</option>`+values.map(v=>`<option value="${esc(v)}">${esc(tr(v))}</option>`).join("");
+  const el=$(id);
+  el.innerHTML=`<option value="">${esc(tr(placeholder))}</option>`+values.map(v=>`<option value="${esc(v)}">${esc(tr(v))}</option>`).join("");
 }
 
 function fillDistrict(regionId,districtId,selected=""){
-const region=$(regionId).value,el=$(districtId);
-fillSelect(districtId,DISTRICTS[region]||[],"Выберите район или город");
-el.disabled=!region;
-if(selected&&[...el.options].some(o=>o.value===selected))el.value=selected;
+  const region=$(regionId).value,el=$(districtId);
+  fillSelect(districtId,DISTRICTS[region]||[],"Выберите район или город");
+  el.disabled=!region;
+  if(selected&&[...el.options].some(o=>o.value===selected))el.value=selected;
+}
+
+function fillLocationDistrict(selected=""){
+  const region=$("locationRegion").value;
+  const el=$("locationDistrict");
+
+  if(region==="ALL" || !region){
+    el.innerHTML=`<option value="">—</option>`;
+    el.disabled=true;
+    return;
+  }
+
+  el.innerHTML=
+    `<option value="">${esc(tr("Вся область"))}</option>`+
+    (DISTRICTS[region]||[])
+      .map(v=>`<option value="${esc(v)}">${esc(tr(v))}</option>`)
+      .join("");
+
+  el.disabled=false;
+
+  if(selected && [...el.options].some(o=>o.value===selected)){
+    el.value=selected;
+  }else{
+    el.value="";
+  }
 }
 
 function renderCats(){
-const html=CATS.map(c=>`<button class="category" data-cat="${esc(c[0])}"><span class="emoji">${c[1]}</span><span>${esc(tr(c[0]))}</span></button>`).join("");
-$("homeCategories").innerHTML=html;
-$("allCategoriesGrid").innerHTML=html;
-document.querySelectorAll("[data-cat]").forEach(b=>b.addEventListener("click",()=>openCategory(b.dataset.cat)));
+  const html=CATS.map(c=>`<button class="category" data-cat="${esc(c[0])}"><span class="emoji">${c[1]}</span><span>${esc(tr(c[0]))}</span></button>`).join("");
+  $("homeCategories").innerHTML=html;
+  $("allCategoriesGrid").innerHTML=html;
+  document.querySelectorAll("[data-cat]").forEach(b=>b.addEventListener("click",()=>openCategory(b.dataset.cat)));
 }
 
 function renderSelects(){
-fillSelect("adCategory",CATS.map(c=>c[0]),"Выберите категорию");
-fillSelect("adRegion",REGIONS,"Выберите область");
-fillSelect("userRegion",REGIONS,"Выберите область");
-fillSelect("locationRegion",REGIONS,"Выберите область");
-updateSubSelect();
+  fillSelect("adCategory",CATS.map(c=>c[0]),"Выберите категорию");
+  fillSelect("adRegion",REGIONS,"Выберите область");
+  fillSelect("userRegion",REGIONS,"Выберите область");
+
+  $("locationRegion").innerHTML=
+    `<option value="ALL">${esc(tr("Весь Узбекистан"))}</option>`+
+    REGIONS.map(v=>`<option value="${esc(v)}">${esc(tr(v))}</option>`).join("");
+
+  $("locationRegion").value=load("ebozor-location-region","ALL");
+  updateSubSelect();
 }
 
 function updateSubSelect(){
-const c=CATS.find(x=>x[0]===$("adCategory").value);
-fillSelect("adSubcategory",c?c[2]:[],"Не выбрана");
+  const c=CATS.find(x=>x[0]===$("adCategory").value);
+  fillSelect("adSubcategory",c?c[2]:[],"Не выбрана");
 }
 
 function renderStatic(){
-document.querySelectorAll("[data-i18n]").forEach(el=>{
-const key=el.dataset.i18n;
-el.textContent=tr(key);
-});
-document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{
-const key=el.dataset.i18nPlaceholder;
-el.placeholder=key==="searchPlaceholder"?(lang==="UZ"?"🔎 Mahsulot va e'lonlarni qidirish":"🔎 Поиск товаров и объявлений"):tr(key);
-});
-$("langButton").textContent=lang==="RU"?"UZ":"RU";
-document.documentElement.lang=lang==="UZ"?"uz":"ru";
+  document.querySelectorAll("[data-i18n]").forEach(el=>{
+    const key=el.dataset.i18n;
+    el.textContent=tr(key);
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{
+    const key=el.dataset.i18nPlaceholder;
+    el.placeholder=key==="searchPlaceholder"?(lang==="UZ"?"🔎 Mahsulot va e'lonlarni qidirish":"🔎 Поиск товаров и объявлений"):tr(key);
+  });
+  $("langButton").textContent=lang==="RU"?"UZ":"RU";
+  document.documentElement.lang=lang==="UZ"?"uz":"ru";
 }
 
 function renderCard(x){
-return `<article class="product">
-<img src="${x.photos?.[0]||""}" alt="" ${x.photos?.[0]?"":"hidden"}>
-<div class="productbody">
-<div class="productname">${esc(x.name)}</div>
-<div class="price">${Number(x.price).toLocaleString("ru-RU")} сум</div>
-<div class="meta">📍 ${esc(tr(x.region))} · ${esc(tr(x.district))}</div>
-<div class="productactions">
-<button data-fav="${esc(x.id)}">${favorites.includes(x.id)?"❤️":"♡"}</button>
-<button data-detail="${esc(x.id)}">${esc(tr("Подробнее"))}</button>
-</div></div></article>`;
+  return `<article class="product">
+  <img src="${x.photos?.[0]||""}" alt="" ${x.photos?.[0]?"":"hidden"}>
+  <div class="productbody">
+  <div class="productname">${esc(x.name)}</div>
+  <div class="price">${Number(x.price).toLocaleString("ru-RU")} сум</div>
+  <div class="meta">📍 ${esc(tr(x.region))} · ${esc(tr(x.district))}</div>
+  <div class="productactions">
+  <button data-fav="${esc(x.id)}">${favorites.includes(x.id)?"❤️":"♡"}</button>
+  <button data-detail="${esc(x.id)}">${esc(tr("Подробнее"))}</button>
+  </div></div></article>`;
 }
 
 function wireCards(root){
-root.querySelectorAll("[data-fav]").forEach(b=>b.addEventListener("click",()=>toggleFav(b.dataset.fav)));
-root.querySelectorAll("[data-detail]").forEach(b=>b.addEventListener("click",()=>detail(b.dataset.detail)));
+  root.querySelectorAll("[data-fav]").forEach(b=>b.addEventListener("click",()=>toggleFav(b.dataset.fav)));
+  root.querySelectorAll("[data-detail]").forEach(b=>b.addEventListener("click",()=>detail(b.dataset.detail)));
 }
 
 function renderHome(){
-let q=$("search").value.toLowerCase().trim();
-let list=items.filter(x=>x.status!=="Приостановлено"&&(!special||x.type===special)&&(!q||[x.name,x.description,x.category,x.subcategory,x.region,x.district].join(" ").toLowerCase().includes(q)));
-const sort=$("sort").value;
-if(sort==="cheap")list.sort((a,b)=>a.price-b.price);
-if(sort==="expensive")list.sort((a,b)=>b.price-a.price);
-if(sort==="new")list.sort((a,b)=>b.created-a.created);
-$("homeProducts").innerHTML=list.length?list.map(renderCard).join(""):`<div class="empty">${esc(tr("Объявлений пока нет."))}</div>`;
-wireCards($("homeProducts"));
+  let q=$("search").value.toLowerCase().trim();
+  const region=load("ebozor-location-region","ALL");
+  const district=load("ebozor-location-district","");
+
+  let list=items.filter(x=>
+    x.status!=="Приостановлено" &&
+    (!special||x.type===special) &&
+    (region==="ALL"||x.region===region) &&
+    (!district||x.district===district) &&
+    (!q||[x.name,x.description,x.category,x.subcategory,x.region,x.district].join(" ").toLowerCase().includes(q))
+  );
+
+  const sort=$("sort").value;
+  if(sort==="cheap")list.sort((a,b)=>a.price-b.price);
+  if(sort==="expensive")list.sort((a,b)=>b.price-a.price);
+  if(sort==="new")list.sort((a,b)=>b.created-a.created);
+
+  $("homeProducts").innerHTML=list.length?list.map(renderCard).join(""):`<div class="empty">${esc(tr("Объявлений пока нет."))}</div>`;
+  wireCards($("homeProducts"));
 }
 
 function openCategory(name){
-selectedCategory=name;
-selectedSub="";
-$("categoryTitle").textContent=tr(name);
-const c=CATS.find(x=>x[0]===name);
-$("subcategoryList").innerHTML=c?c[2].map(s=>`<button class="subcat" data-sub="${esc(s)}">${esc(tr(s))}</button>`).join(""):"";
-$("subcategoryList").querySelectorAll("[data-sub]").forEach(b=>b.addEventListener("click",()=>{
-selectedSub=b.dataset.sub;
-$("subcategoryList").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));
-renderCategory();
-}));
-renderCategory();
-showPage("categoryPage");
+  selectedCategory=name;
+  selectedSub="";
+  $("categoryTitle").textContent=tr(name);
+  const c=CATS.find(x=>x[0]===name);
+  $("subcategoryList").innerHTML=c?c[2].map(s=>`<button class="subcat" data-sub="${esc(s)}">${esc(tr(s))}</button>`).join(""):"";
+  $("subcategoryList").querySelectorAll("[data-sub]").forEach(b=>b.addEventListener("click",()=>{
+    selectedSub=b.dataset.sub;
+    $("subcategoryList").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));
+    renderCategory();
+  }));
+  renderCategory();
+  showPage("categoryPage");
 }
 
 function renderCategory(){
-let list=items.filter(x=>x.category===selectedCategory&&x.status!=="Приостановлено"&&(!selectedSub||x.subcategory===selectedSub));
-$("categoryProducts").innerHTML=list.length?list.map(renderCard).join(""):`<div class="empty">${esc(tr("В этой категории пока нет объявлений."))}</div>`;
-wireCards($("categoryProducts"));
+  let list=items.filter(x=>x.category===selectedCategory&&x.status!=="Приостановлено"&&(!selectedSub||x.subcategory===selectedSub));
+  $("categoryProducts").innerHTML=list.length?list.map(renderCard).join(""):`<div class="empty">${esc(tr("В этой категории пока нет объявлений."))}</div>`;
+  wireCards($("categoryProducts"));
 }
 
 function toggleFav(id){
-favorites=favorites.includes(id)?favorites.filter(x=>x!==id):favorites.concat(id);
-save("ebozor-favorites",favorites);
-renderHome();
-renderFavorites();
-renderProfile();
-if($("categoryPage").classList.contains("active"))renderCategory();
+  favorites=favorites.includes(id)?favorites.filter(x=>x!==id):favorites.concat(id);
+  save("ebozor-favorites",favorites);
+  renderHome();
+  renderFavorites();
+  renderProfile();
+  if($("categoryPage").classList.contains("active"))renderCategory();
 }
 
 function renderFavorites(){
-const list=items.filter(x=>favorites.includes(x.id));
-$("favoriteProducts").innerHTML=list.length?list.map(renderCard).join(""):`<div class="empty">${esc(tr("В избранном пока пусто."))}</div>`;
-wireCards($("favoriteProducts"));
+  const list=items.filter(x=>favorites.includes(x.id));
+  $("favoriteProducts").innerHTML=list.length?list.map(renderCard).join(""):`<div class="empty">${esc(tr("В избранном пока пусто."))}</div>`;
+  wireCards($("favoriteProducts"));
 }
 
 function detail(id){
-const x=items.find(a=>a.id===id);
-if(!x)return;
-$("detailBox").innerHTML=`${(x.photos||[]).map(p=>`<img class="product" style="width:100%;height:auto" src="${p}" alt="">`).join("")}
-<h2>${esc(x.name)}</h2>
-<div class="price">${Number(x.price).toLocaleString("ru-RU")} сум</div>
-<p>${esc(x.description)}</p>
-<p class="muted">${esc(tr(x.category))} · ${esc(tr(x.subcategory||""))}<br>${esc(tr(x.region))}, ${esc(tr(x.district))}<br>${esc(x.phone)}</p>`;
-showPage("detail");
+  const x=items.find(a=>a.id===id);
+  if(!x)return;
+  $("detailBox").innerHTML=`${(x.photos||[]).map(p=>`<img class="product" style="width:100%;height:auto" src="${p}" alt="">`).join("")}
+  <h2>${esc(x.name)}</h2>
+  <div class="price">${Number(x.price).toLocaleString("ru-RU")} сум</div>
+  <p>${esc(x.description)}</p>
+  <p class="muted">${esc(tr(x.category))} · ${esc(tr(x.subcategory||""))}<br>${esc(tr(x.region))}, ${esc(tr(x.district))}<br>${esc(x.phone)}</p>`;
+  showPage("detail");
 }
 
 function showPage(id){
-document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));
-document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
-if(id==="favorites")renderFavorites();
-if(id==="profile")renderProfile();
-window.scrollTo(0,0);
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));
+  document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+  if(id==="favorites")renderFavorites();
+  if(id==="profile")renderProfile();
+  window.scrollTo(0,0);
 }
 
 function renderProfile(){
-const mine=items.filter(x=>profile&&x.owner===profile.phone);
-$("statAds").textContent=mine.length;
-$("statFavs").textContent=favorites.length;
-$("myAds").innerHTML=mine.length?mine.map(x=>`<div class="row"><b>${esc(x.name)}</b><p class="muted">${Number(x.price).toLocaleString("ru-RU")} сум</p><button class="secondary" data-delete="${esc(x.id)}">${esc(tr("Удалить"))}</button></div>`).join(""):`<div class="empty">${esc(tr("У вас пока нет объявлений."))}</div>`;
-$("myAds").querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>{
-items=items.filter(x=>x.id!==b.dataset.delete);
-save("ebozor-items",items);
-renderProfile();
-renderHome();
-}));
+  const mine=items.filter(x=>profile&&x.owner===profile.phone);
+  $("statAds").textContent=mine.length;
+  $("statFavs").textContent=favorites.length;
+  $("myAds").innerHTML=mine.length?mine.map(x=>`<div class="row"><b>${esc(x.name)}</b><p class="muted">${Number(x.price).toLocaleString("ru-RU")} сум</p><button class="secondary" data-delete="${esc(x.id)}">${esc(tr("Удалить"))}</button></div>`).join(""):`<div class="empty">${esc(tr("У вас пока нет объявлений."))}</div>`;
+  $("myAds").querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>{
+    items=items.filter(x=>x.id!==b.dataset.delete);
+    save("ebozor-items",items);
+    renderProfile();
+    renderHome();
+  }));
 }
 
 function renderLanguage(){
-const currentPage=document.querySelector(".page.active")?.id || "home";
+  const currentPage=document.querySelector(".page.active")?.id || "home";
+  renderStatic();
+  renderCats();
+  renderSelects();
 
-renderStatic();
-renderCats();
-renderSelects();
+  if(selectedCategory){
+    $("categoryTitle").textContent=tr(selectedCategory);
+    const c=CATS.find(x=>x[0]===selectedCategory);
+    $("subcategoryList").innerHTML=c?c[2].map(s=>`<button class="subcat ${selectedSub===s?"active":""}" data-sub="${esc(s)}">${esc(tr(s))}</button>`).join(""):"";
+    $("subcategoryList").querySelectorAll("[data-sub]").forEach(b=>{
+      b.addEventListener("click",()=>{
+        selectedSub=b.dataset.sub;
+        $("subcategoryList").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));
+        renderCategory();
+      });
+    });
+    renderCategory();
+  }
 
-if(selectedCategory){
-$("categoryTitle").textContent=tr(selectedCategory);
-
-const c=CATS.find(x=>x[0]===selectedCategory);
-$("subcategoryList").innerHTML=c
- ? c[2].map(s=>`<button class="subcat ${selectedSub===s?"active":""}" data-sub="${esc(s)}">${esc(tr(s))}</button>`).join("")
- : "";
-
-$("subcategoryList").querySelectorAll("[data-sub]").forEach(b=>{
-b.addEventListener("click",()=>{
-selectedSub=b.dataset.sub;
-$("subcategoryList").querySelectorAll("button").forEach(x=>{
-x.classList.toggle("active",x===b);
-});
-renderCategory();
-});
-});
-
-renderCategory();
-}
-
-renderHome();
-renderFavorites();
-renderProfile();
-
-$("locationLabel").textContent=tr(load("ebozor-location","Асака"));
-
-showPage(currentPage);
+  renderHome();
+  renderFavorites();
+  renderProfile();
+  $("locationLabel").textContent=tr(load("ebozor-location","Асака"));
+  showPage(currentPage);
 }
 
 function publish(){
-const name=$("adName").value.trim(),price=Number($("adPrice").value),region=$("adRegion").value,district=$("adDistrict").value;
-if(!name||!price||!region||!district){
-alert(tr("Заполните название, цену, область и район."));
-return;
-}
-const files=[...$("adPhotos").files].slice(0,5);
-Promise.all(files.map(file=>compress(file))).then(photos=>{
-const x={
-id:"e"+Date.now(),name,price,
-category:$("adCategory").value,
-subcategory:$("adSubcategory").value,
-description:$("adDescription").value,
-region,district,phone:$("adPhone").value,
-owner:profile?.phone||"",
-type:$("adType").value,
-photos:photos.filter(Boolean),
-created:Date.now(),status:"Активно"
-};
-items.unshift(x);
-if(save("ebozor-items",items)){
-renderHome();
-showPage("home");
-alert(tr("Объявление сохранено на этом устройстве."));
-}
-});
+  const name=$("adName").value.trim(),price=Number($("adPrice").value),region=$("adRegion").value,district=$("adDistrict").value;
+  if(!name||!price||!region||!district){
+    alert(tr("Заполните название, цену, область и район."));
+    return;
+  }
+  const files=[...$("adPhotos").files].slice(0,5);
+  Promise.all(files.map(file=>compress(file))).then(photos=>{
+    const x={
+      id:"e"+Date.now(),name,price,
+      category:$("adCategory").value,
+      subcategory:$("adSubcategory").value,
+      description:$("adDescription").value,
+      region,district,phone:$("adPhone").value,
+      owner:profile?.phone||"",
+      type:$("adType").value,
+      photos:photos.filter(Boolean),
+      created:Date.now(),status:"Активно"
+    };
+    items.unshift(x);
+    if(save("ebozor-items",items)){
+      renderHome();
+      showPage("home");
+      alert(tr("Объявление сохранено на этом устройстве."));
+    }
+  });
 }
 
 function compress(file){
-return new Promise(resolve=>{
-const r=new FileReader();
-r.onload=()=>{
-const im=new Image();
-im.onload=()=>{
-const c=document.createElement("canvas"),scale=Math.min(1,1100/im.width,1100/im.height);
-c.width=Math.round(im.width*scale);
-c.height=Math.round(im.height*scale);
-c.getContext("2d").drawImage(im,0,0,c.width,c.height);
-resolve(c.toDataURL("image/jpeg",.68));
-};
-im.onerror=()=>resolve("");
-im.src=r.result;
-};
-r.onerror=()=>resolve("");
-r.readAsDataURL(file);
-});
+  return new Promise(resolve=>{
+    const r=new FileReader();
+    r.onload=()=>{
+      const im=new Image();
+      im.onload=()=>{
+        const c=document.createElement("canvas"),scale=Math.min(1,1100/im.width,1100/im.height);
+        c.width=Math.round(im.width*scale);
+        c.height=Math.round(im.height*scale);
+        c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+        resolve(c.toDataURL("image/jpeg",.68));
+      };
+      im.onerror=()=>resolve("");
+      im.src=r.result;
+    };
+    r.onerror=()=>resolve("");
+    r.readAsDataURL(file);
+  });
 }
 
 function saveProfile(){
-const first=$("firstName").value.trim(),last=$("lastName").value.trim(),phone=$("userPhone").value.trim(),region=$("userRegion").value,district=$("userDistrict").value;
-if(!first||!last||!phone||!region||!district){
-alert(tr("Заполните имя, фамилию, телефон, область и район."));
-return;
-}
-profile={first,last,phone,region,district};
-if(save("ebozor-profile",profile)){
-renderProfile();
-alert(tr("Профиль сохранён!"));
-}
+  const first=$("firstName").value.trim(),last=$("lastName").value.trim(),phone=$("userPhone").value.trim(),region=$("userRegion").value,district=$("userDistrict").value;
+  if(!first||!last||!phone||!region||!district){
+    alert(tr("Заполните имя, фамилию, телефон, область и район."));
+    return;
+  }
+  profile={first,last,phone,region,district};
+  if(save("ebozor-profile",profile)){
+    renderProfile();
+    alert(tr("Профиль сохранён!"));
+  }
 }
 
 function locationOpen(){
-const region=load("ebozor-location-region","Андижанская область"),district=load("ebozor-location-district","Асака");
-$("locationRegion").value=region;
-fillDistrict("locationRegion","locationDistrict",district);
-$("locationModal").classList.add("open");
+  const region=load("ebozor-location-region","ALL");
+  const district=load("ebozor-location-district","");
+  $("locationRegion").value=region;
+  fillLocationDistrict(district);
+  $("locationModal").classList.add("open");
 }
 
 function locationSave(){
-const r=$("locationRegion").value,d=$("locationDistrict").value;
-if(!r||!d){
-alert(tr("Выберите район или город"));
-return;
-}
-save("ebozor-location-region",r);
-save("ebozor-location-district",d);
-save("ebozor-location",d);
-$("locationLabel").textContent=tr(d);
-$("locationModal").classList.remove("open");
-renderHome();
+  const r=$("locationRegion").value;
+  const d=$("locationDistrict").value;
+
+  if(!r){
+    alert(tr("Выберите область"));
+    return;
+  }
+
+  save("ebozor-location-region",r);
+  save("ebozor-location-district",d);
+
+  const label=r==="ALL"?"Весь Узбекистан":(d||r);
+  save("ebozor-location",label);
+
+  $("locationLabel").textContent=tr(label);
+  $("locationModal").classList.remove("open");
+  renderHome();
 }
 
 function bind(){
-document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
-document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.go)));
-document.querySelectorAll("[data-special]").forEach(b=>b.addEventListener("click",()=>{
-special=b.dataset.special;
-$("search").value="";
-showPage("home");
-renderHome();
-}));
-$("allCatsButton").onclick=()=>showPage("allCategories");
-$("heroAdd").onclick=()=>showPage("add");
-$("langButton").onclick=()=>{
-lang=lang==="RU"?"UZ":"RU";
-localStorage.setItem("ebozor-lang",lang);
-renderLanguage();
-};
-$("search").addEventListener("input",renderHome);
-$("sort").addEventListener("change",renderHome);
-$("adCategory").addEventListener("change",updateSubSelect);
-$("adRegion").addEventListener("change",()=>fillDistrict("adRegion","adDistrict"));
-$("userRegion").addEventListener("change",()=>fillDistrict("userRegion","userDistrict"));
-$("locationRegion").addEventListener("change",()=>fillDistrict("locationRegion","locationDistrict"));
-$("publishButton").onclick=publish;
-$("saveProfileButton").onclick=saveProfile;
-$("locationButton").onclick=locationOpen;
-$("closeLocation").onclick=()=>$("locationModal").classList.remove("open");
-$("saveLocation").onclick=locationSave;
+  document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+  document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.go)));
+  document.querySelectorAll("[data-special]").forEach(b=>b.addEventListener("click",()=>{
+    special=b.dataset.special;
+    $("search").value="";
+    showPage("home");
+    renderHome();
+  }));
+  $("allCatsButton").onclick=()=>showPage("allCategories");
+  $("heroAdd").onclick=()=>showPage("add");
+  $("langButton").onclick=()=>{
+    lang=lang==="RU"?"UZ":"RU";
+    localStorage.setItem("ebozor-lang",lang);
+    renderLanguage();
+  };
+  $("search").addEventListener("input",renderHome);
+  $("sort").addEventListener("change",renderHome);
+  $("adCategory").addEventListener("change",updateSubSelect);
+  $("adRegion").addEventListener("change",()=>fillDistrict("adRegion","adDistrict"));
+  $("userRegion").addEventListener("change",()=>fillDistrict("userRegion","userDistrict"));
+  $("locationRegion").addEventListener("change",()=>fillLocationDistrict(""));
+  $("publishButton").onclick=publish;
+  $("saveProfileButton").onclick=saveProfile;
+  $("locationButton").onclick=locationOpen;
+  $("closeLocation").onclick=()=>$("locationModal").classList.remove("open");
+  $("saveLocation").onclick=locationSave;
 }
 
 function init(){
-renderSelects();
-renderCats();
-fillDistrict("adRegion","adDistrict");
-fillDistrict("userRegion","userDistrict");
-fillDistrict("locationRegion","locationDistrict");
-bind();
-renderHome();
-renderFavorites();
-renderProfile();
-$("locationLabel").textContent=tr(load("ebozor-location","Асака"));
+  renderSelects();
+  renderCats();
+  fillDistrict("adRegion","adDistrict");
+  fillDistrict("userRegion","userDistrict");
+  fillLocationDistrict(load("ebozor-location-district",""));
+  bind();
+  renderHome();
+  renderFavorites();
+  renderProfile();
+  $("locationLabel").textContent=tr(load("ebozor-location","Асака"));
 }
 
 init();
