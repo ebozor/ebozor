@@ -223,15 +223,20 @@ function matchesLocation(x){
 }
 
 function renderCats(){
-  const html=CATS.map(c=>`<button class="category" data-cat="${esc(c[0])}"><span class="emoji">${c[1]}</span><span>${esc(tr(c[0]))}</span></button>`).join("");
+  const html=CATS.map(c=>`<button type="button" class="category" data-cat="${esc(c[0])}">
+    <span class="emoji">${c[1]}</span>
+    <span>${esc(tr(c[0]))}</span>
+  </button>`).join("");
+
   $("homeCategories").innerHTML=html;
   $("allCategoriesGrid").innerHTML=html;
+
   document.querySelectorAll("[data-cat]").forEach(b=>{
-  b.onclick=()=>{
-    alert("Выбрана категория: "+b.dataset.cat);
-    openCategory(b.dataset.cat);
-  };
-});
+    b.onclick=function(e){
+      e.preventDefault();
+      openCategory(this.dataset.cat);
+    };
+  });
 }
 
 function renderSelects(){
