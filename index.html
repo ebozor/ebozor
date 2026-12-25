@@ -226,7 +226,12 @@ function renderCats(){
   const html=CATS.map(c=>`<button class="category" data-cat="${esc(c[0])}"><span class="emoji">${c[1]}</span><span>${esc(tr(c[0]))}</span></button>`).join("");
   $("homeCategories").innerHTML=html;
   $("allCategoriesGrid").innerHTML=html;
-  document.querySelectorAll("[data-cat]").forEach(b=>b.addEventListener("click",()=>openCategory(b.dataset.cat)));
+  document.querySelectorAll("[data-cat]").forEach(b=>{
+  b.onclick=()=>{
+    alert("Выбрана категория: "+b.dataset.cat);
+    openCategory(b.dataset.cat);
+  };
+});
 }
 
 function renderSelects(){
