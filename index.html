@@ -56,6 +56,15 @@ main{max-width:760px;margin:auto}.page{display:none}.page.active{display:block}.
 <div class="field"><label data-i18n="Название товара">Название товара</label><input id="adName" placeholder="Например, телефон Samsung"></div>
 <div class="field"><label data-i18n="Категория">Категория</label><select id="adCategory"></select></div>
 <div class="field"><label data-i18n="Подкатегория">Подкатегория</label><select id="adSubcategory"></select></div>
+<div class="field" id="brandField" hidden>
+  <label data-i18n="Марка">Марка</label>
+  <input id="adBrand" type="text" placeholder="Например, Chevrolet или Apple">
+</div>
+
+<div class="field" id="modelField" hidden>
+  <label data-i18n="Модель">Модель</label>
+  <input id="adModel" type="text" placeholder="Например, Cobalt или iPhone 17">
+</div>
 <div class="field"><label data-i18n="Цена (сум)">Цена (сум)</label><input id="adPrice" type="number" min="0"></div>
 <div class="field"><label data-i18n="Описание">Описание</label><textarea id="adDescription"></textarea></div>
 <div class="field"><label data-i18n="Область">Область</label><select id="adRegion"></select></div>
@@ -76,6 +85,8 @@ main{max-width:760px;margin:auto}.page{display:none}.page.active{display:block}.
 
 const DICT={
 "Весь Узбекистан":"Butun O'zbekiston","Вся область":"Butun viloyat",
+"Марка":"Marka",
+"Модель":"Model",
 "Главная":"Bosh sahifa","Избранное":"Saralanganlar","Добавить":"E'lon berish","Заказы":"Buyurtmalar","Профиль":"Profil",
 "Магазины":"Do'konlar","Аптеки":"Dorixonalar","Из Китая":"Xitoydan","Категории Ebozor":"Ebozor kategoriyalari","Все категории ›":"Barcha kategoriyalar ›","Все категории":"Barcha kategoriyalar",
 "Новые объявления":"Yangi e'lonlar","Покупай. Продавай. Заказывай.":"Sotib oling. Soting. Buyurtma bering.","Находи нужные товары и размещай свои объявления по всему Узбекистану.":"Kerakli mahsulotlarni toping va O'zbekiston bo'ylab e'lon joylashtiring.",
@@ -233,7 +244,33 @@ function renderSelects(){
 
 function updateSubSelect(){
   const c=CATS.find(x=>x[0]===$("adCategory").value);
-  fillSelect("adSubcategory",c?c[2]:[],"Не выбрана");
+
+  fillSelect(
+    "adSubcategory",
+    c?c[2]:[],
+    "Не выбрана"
+  );
+
+  updateBrandFields();
+}
+
+function updateBrandFields(){
+  const category=$("adCategory").value;
+  const subcategory=$("adSubcategory").value;
+
+  const isCar=category==="Автомобили" &&
+    subcategory==="Легковые автомобили";
+
+  const isPhone=category==="Электроника" &&
+    subcategory==="Смартфоны";
+
+  $("brandField").hidden=!(isCar||isPhone);
+  $("modelField").hidden=!(isCar||isPhone);
+
+  if(!isCar&&!isPhone){
+    $("adBrand").value="";
+    $("adModel").value="";
+  }
 }
 
 function renderStatic(){
@@ -250,10 +287,15 @@ function renderStatic(){
 }
 
 function renderCard(x){
+  const brandModel=x.brand||x.model
+    ?`<div class="meta">🏷️ ${esc(x.brand||"")} ${esc(x.model||"")}</div>`
+    :"";
+
   return `<article class="product">
   <img src="${x.photos?.[0]||""}" alt="" ${x.photos?.[0]?"":"hidden"}>
   <div class="productbody">
   <div class="productname">${esc(x.name)}</div>
+  ${brandModel}
   <div class="price">${Number(x.price).toLocaleString("ru-RU")} сум</div>
   <div class="meta">📍 ${esc(tr(x.region))} · ${esc(tr(x.district))}</div>
   <div class="productactions">
@@ -344,11 +386,18 @@ function renderFavorites(){
 function detail(id){
   const x=items.find(a=>a.id===id);
   if(!x)return;
-  $("detailBox").innerHTML=`${(x.photos||[]).map(p=>`<img class="product" style="width:100%;height:auto" src="${p}" alt="">`).join("")}
+
+  $("detailBox").innerHTML=`
+  ${(x.photos||[]).map(p=>`<img class="product" style="width:100%;height:auto" src="${p}" alt="">`).join("")}
   <h2>${esc(x.name)}</h2>
   <div class="price">${Number(x.price).toLocaleString("ru-RU")} сум</div>
+  ${x.brand?`<p><b>Марка:</b> ${esc(x.brand)}</p>`:""}
+  ${x.model?`<p><b>Модель:</b> ${esc(x.model)}</p>`:""}
   <p>${esc(x.description)}</p>
-  <p class="muted">${esc(tr(x.category))} · ${esc(tr(x.subcategory||""))}<br>${esc(tr(x.region))}, ${esc(tr(x.district))}<br>${esc(x.phone)}</p>`;
+  <p class="muted">${esc(tr(x.category))} · ${esc(tr(x.subcategory||""))}<br>
+  ${esc(tr(x.region))}, ${esc(tr(x.district))}<br>
+  ${esc(x.phone)}</p>`;
+
   showPage("detail");
 }
 
@@ -412,6 +461,8 @@ function publish(){
       id:"e"+Date.now(),name,price,
       category:$("adCategory").value,
       subcategory:$("adSubcategory").value,
+      brand:$("adBrand").value.trim(),
+      model:$("adModel").value.trim(),
       description:$("adDescription").value,
       region,district,phone:$("adPhone").value,
       owner:profile?.phone||"",
@@ -508,6 +559,7 @@ function bind(){
   $("search").addEventListener("input",renderHome);
   $("sort").addEventListener("change",renderHome);
   $("adCategory").addEventListener("change",updateSubSelect);
+  $("adSubcategory").addEventListener("change",updateBrandFields);
   $("adRegion").addEventListener("change",()=>fillDistrict("adRegion","adDistrict"));
   $("userRegion").addEventListener("change",()=>fillDistrict("userRegion","userDistrict"));
   $("locationRegion").addEventListener("change",()=>fillLocationDistrict(""));
