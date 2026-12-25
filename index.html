@@ -184,7 +184,6 @@ function fillDistrict(regionId,districtId,selected=""){
   if(selected&&[...el.options].some(o=>o.value===selected))el.value=selected;
 }
 
-
 function fillLocationDistrict(selected=""){
   const region=$("locationRegion").value;
   const el=$("locationDistrict");
@@ -194,33 +193,6 @@ function fillLocationDistrict(selected=""){
     el.disabled=true;
     return;
   }
-
-  el.innerHTML=
-    `<option value="">${esc(tr("Вся область"))}</option>`+
-    (DISTRICTS[region]||[])
-      .map(v=>`<option value="${esc(v)}">${esc(tr(v))}</option>`)
-      .join("");
-
-  el.disabled=false;
-
-  if(selected && [...el.options].some(o=>o.value===selected)){
-    el.value=selected;
-  }else{
-    el.value="";
-  }
-}
-
-function matchesLocation(x){
-  const region=load("ebozor-location-region","ALL");
-  const district=load("ebozor-location-district","");
-
-  if(region==="ALL") return true;
-  if(x.region!==region) return false;
-  if(district && x.district!==district) return false;
-
-  return true;
-}
-
   
 function matchesLocation(x){
   const region=load("ebozor-location-region","ALL");
