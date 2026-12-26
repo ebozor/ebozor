@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="uz">
 <head>
@@ -404,6 +403,7 @@ function showPage(id){
  pageNow=id;
  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));
  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+ if(id!=="addPage"&&editingId){editingId=null;document.getElementById("publishButton").textContent=tr("publish")}
  if(id==="favoritesPage")renderFavorites();
  if(id==="profilePage")renderProfile();
  if(id==="homePage")renderHome();
@@ -460,7 +460,8 @@ function updateExtraFields(){
   ${fieldInput(tr("year"),"specYear","number","2022")}
   ${fieldInput(tr("mileage"),"specMileage","number","50000")}</div>`;
  }else if(i===2){
-  let brands=brandsBySub[sub]||["Samsung","Apple","Xiaomi","Huawei","Lenovo","HP","LG","Sony","Artel","Other"];
+  let subUz=C[i][j+3][0],subRu=C[i][j+3][1];
+  let brands=brandsBySub[subUz]||brandsBySub[subRu]||["Samsung","Apple","Xiaomi","Huawei","Lenovo","HP","LG","Sony","Artel","Other"];
   html=`<div class="spec-box"><h3>📱 ${lang==="uz"?"Mahsulot xususiyatlari":"Характеристики товара"}</h3>
   ${fieldSelect(tr("brand"),"specBrand",brands)}
   ${fieldInput(tr("model"),"specModel","text",tr("model"))}
@@ -518,124 +519,60 @@ function compress(file){
   reader.onerror=()=>resolve("");reader.readAsDataURL(file);
  });
 }
-
-
-
-let savingProduct = false;
-
 async function publishProduct(){
- if(savingProduct) return;
- savingProduct = true;
-
- const btn = document.getElementById("publishButton");
- btn.disabled = true;
-
- try {
-  const price = Number(document.getElementById("productPrice").value);
-  const region = document.getElementById("addRegion").value;
-  const city = document.getElementById("addCity").value;
-  const phone = document.getElementById("productPhone").value.trim();
-  const description = document.getElementById("productDescription").value.trim();
-
-  const i = Number(document.getElementById("addCategory").value);
-  const j = Number(document.getElementById("addSubcategory").value);
-  const specs = collectSpecs();
-
-  if(!price || price < 0 || !region || !city || !phone){
-   toast(tr("required"));
-   return;
+ let price=Number(document.getElementById("productPrice").value);
+ let region=document.getElementById("addRegion").value,city=document.getElementById("addCity").value;
+ let phone=document.getElementById("productPhone").value.trim();
+ let description=document.getElementById("productDescription").value.trim();
+ let i=Number(document.getElementById("addCategory").value),j=Number(document.getElementById("addSubcategory").value);
+ let specs=collectSpecs();
+ if(!price||price<0||!region||!city||!phone){toast(tr("required"));return}
+ if(editingId){
+  let p=items.find(x=>x.id===editingId);
+  if(p){
+   p.name=autoTitle(i,j,specs);p.price=price;p.region=region;p.city=city;p.phone=phone;
+   p.description=description;p.condition=document.getElementById("productCondition").value;
+   p.category=i;p.subcategory=j;p.specs=specs;
+   save("ebozor-items",items);
   }
-
-  const oldIndex = editingId
-   ? items.findIndex(x => String(x.id) === String(editingId))
-   : -1;
-
-  if(editingId && oldIndex === -1){
-   toast("Объявление не найдено. Обновите страницу.");
-   return;
-  }
-
-  const oldProduct = oldIndex >= 0 ? items[oldIndex] : null;
-
-  const files = [
-   ...document.getElementById("productPhotos").files
-  ].filter(f => f.type.startsWith("image/")).slice(0,5);
-
-  // Eski rasmlar saqlanadi, yangi rasmlar tanlansa almashtiriladi.
-  let photos = oldProduct
-   ? [...(oldProduct.photos || [])]
-   : [];
-
-  if(files.length){
-   photos = [];
-   for(const file of files){
-    const data = await compress(file);
-    if(data) photos.push(data);
-   }
-  }
-
-  const product = {
-   ...(oldProduct || {}),
-   id: oldProduct ? oldProduct.id :
-    "eb" + Date.now() + Math.random().toString(16).slice(2,7),
-
-   name: autoTitle(i,j,specs),
-   price,
-   region,
-   city,
-   phone,
-   description,
-   condition: document.getElementById("productCondition").value,
-   category: i,
-   subcategory: j,
-   specs,
-   photos,
-
-   created: oldProduct ? oldProduct.created : Date.now(),
-   views: oldProduct ? (oldProduct.views || 0) : 0,
-   owner: oldProduct ? oldProduct.owner : (profile.phone || phone),
-   status: oldProduct ? oldProduct.status : "active"
-  };
-
-  // Muhim: tahrirlashda yangi e'lon qo'shilmaydi.
-  const nextItems = [...items];
-
-  if(oldProduct){
-   nextItems[oldIndex] = product;
-  }else{
-   nextItems.unshift(product);
-  }
-
-  // Avval saqlaymiz, keyin asosiy massivni yangilaymiz.
-  save("ebozor-items", nextItems);
-  items = nextItems;
-
-  editingId = null;
-
-  document.getElementById("productPrice").value = "";
-  document.getElementById("productPhone").value = "";
-  document.getElementById("productDescription").value = "";
-  document.getElementById("productPhotos").value = "";
-
-  btn.textContent = tr("publish");
-
-  renderHome();
-  renderAllListings();
-  renderProfile();
-
-  toast(oldProduct ? tr("editSaved") : tr("published"));
-
-  showPage("profilePage");
-
- }catch(error){
-  console.error("Ebozor save error:", error);
-  toast("Saqlashda xatolik. Qayta urinib ko‘ring.");
- }finally{
-  savingProduct = false;
-  btn.disabled = false;
+  editingId=null;
+  document.getElementById("publishButton").textContent=tr("publish");
+  toast(tr("editSaved"));renderProfile();renderHome();renderAllListings();renderFavorites();showPage("profilePage");
+  return;
  }
+ let files=[...document.getElementById("productPhotos").files].filter(f=>f.type.startsWith("image/")).slice(0,5);
+ let photos=[];
+ for(let f of files){let data=await compress(f);if(data)photos.push(data)}
+ let p={
+ id:"eb"+Date.now()+Math.random().toString(16).slice(2,7),
+ name:autoTitle(i,j,specs),price,region,city,phone,description,
+ condition:document.getElementById("productCondition").value,
+ category:i,subcategory:j,specs,photos,created:Date.now(),views:0,
+ owner:profile.phone||phone,status:"active"
+ };
+ items.unshift(p);
+ try{save("ebozor-items",items)}catch(e){toast(lang==="uz"?"Xotira to‘ldi. Rasmlar sonini kamaytiring.":"Недостаточно памяти. Уменьшите количество фотографий.");return}
+ document.getElementById("productPrice").value="";
+ document.getElementById("productPhone").value="";
+ document.getElementById("productDescription").value="";
+ document.getElementById("productPhotos").value="";
+ toast(tr("published"));renderHome();openCategory(i);
 }
-
+function productCard(p,owner=false){
+ let image=p.photos&&p.photos[0]?p.photos[0]:"";
+ let title=p.name||"";
+ let isFav=favorites.includes(p.id);
+ return `<article class="product">
+ ${image?`<img class="product-photo" src="${image}" alt="" onclick="openDetail('${p.id}')">`:`<div class="product-photo" style="display:grid;place-items:center;font-size:40px" onclick="openDetail('${p.id}')">🛍️</div>`}
+ <button class="heart" onclick="toggleFavorite('${p.id}')">${isFav?"♥":"♡"}</button>
+ <div class="product-info">
+ <div class="product-price">${Number(p.price).toLocaleString("ru-RU")} so‘m</div>
+ <div class="product-name" onclick="openDetail('${p.id}')">${esc(title)}</div>
+ <div class="product-meta">📍 ${esc(p.city)}, ${esc(lang==="uz"?(R.find(r=>r[0]===p.region)?.[0]||p.region):(R.find(r=>r[0]===p.region)?.[1]||p.region))}</div>
+ <div class="product-meta">${new Date(p.created).toLocaleDateString(lang==="uz"?"uz-UZ":"ru-RU")} · ${p.views||0} ${tr("viewsLabel").toLowerCase()}</div>
+ ${owner?`<div class="product-buttons"><button class="mini-btn" onclick="editProduct('${p.id}')">✏️ ${tr("edit")}</button><button class="mini-btn" onclick="toggleStatus('${p.id}')">${p.status==="hidden"?tr("activate"):tr("hide")}</button></div><div class="product-buttons"><button class="mini-btn" onclick="markSold('${p.id}')">${tr("markSold")}</button><button class="mini-btn" onclick="deleteProduct('${p.id}')">🗑 ${tr("delete")}</button></div>`:""}
+ </div></article>`;
+}
 function renderAllListings(){
  let q=(document.getElementById("searchInput").value||"").trim().toLowerCase();
  let reg=document.getElementById("regionFilter").value,city=document.getElementById("cityFilter").value;
@@ -667,6 +604,10 @@ function renderFavorites(){
 function toggleFavorite(id){
  favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];
  save("ebozor-fav",favorites);renderHome();renderFavorites();renderAllListings();
+ if(pageNow==="detailPage"&&detailId===id){
+  let btn=document.querySelector("#detailContent .secondary");
+  if(btn)btn.textContent=(favorites.includes(id)?"♥":"♡")+" "+tr("favorites");
+ }
 }
 function saveProfile(){
  profile={first:document.getElementById("profileFirst").value.trim(),last:document.getElementById("profileLast").value.trim(),phone:document.getElementById("profilePhone").value.trim()};
@@ -695,11 +636,13 @@ function renderMyProducts(){
 }
 function toggleStatus(id){
  let p=items.find(x=>x.id===id);if(!p)return;
- p.status=p.status==="hidden"?"active":"hidden";save("ebozor-items",items);renderProfile();renderHome();toast(tr("saved"));
+ p.status=p.status==="hidden"?"active":"hidden";save("ebozor-items",items);
+ renderProfile();renderHome();renderAllListings();renderFavorites();toast(tr("saved"));
 }
 function markSold(id){
  let p=items.find(x=>x.id===id);if(!p)return;
- p.status="sold";save("ebozor-items",items);renderProfile();renderHome();toast(tr("saved"));
+ p.status="sold";save("ebozor-items",items);
+ renderProfile();renderHome();renderAllListings();renderFavorites();toast(tr("saved"));
 }
 function deleteProduct(id){
  if(!confirm(tr("confirmDelete")))return;
@@ -726,6 +669,7 @@ function openDetail(id){
  let p=items.find(x=>x.id===id);if(!p)return;
  p.views=(p.views||0)+1;save("ebozor-items",items);detailId=id;backPage=pageNow;
  let img=p.photos?.[0]||"";
+ let isFav=favorites.includes(p.id);
  let specLines=Object.entries(p.specs||{}).filter(x=>x[1]).map(([k,v])=>`<div class="detail-line">${esc(specLabel(k))}: ${esc(v)}</div>`).join("");
  let locationName=lang==="uz"?p.region:(R.find(r=>r[0]===p.region)?.[1]||p.region);
  document.getElementById("detailContent").innerHTML=`
@@ -739,7 +683,7 @@ function openDetail(id){
  <div class="detail-line">${esc(p.description||"")}</div>
  <div class="detail-line">${tr("viewsLabel")}: ${p.views||0}</div>
  <button class="primary" style="margin-top:14px" onclick="revealPhone('${p.id}')">${tr("showPhone")}</button>
- <button class="secondary" style="width:100%;margin-top:9px" onclick="toggleFavorite('${p.id}')">♡ ${tr("favorites")}</button>`;
+ <button class="secondary" style="width:100%;margin-top:9px" onclick="toggleFavorite('${p.id}')">${isFav?"♥":"♡"} ${tr("favorites")}</button>`;
  showPage("detailPage");
 }
 function specLabel(k){
@@ -767,33 +711,11 @@ function renderEverything(){
 }
 function init(){
  let savedLang=localStorage.getItem("ebozor-language");
-
- if(savedLang==="ru"||savedLang==="uz"){
-  lang=savedLang;
- }
-
- if(!Array.isArray(items)) items=[];
- if(!Array.isArray(favorites)) favorites=[];
-
- let tg=window.Telegram?.WebApp;
- if(tg){
-  tg.ready();
-  tg.expand();
- }
-
- applyLanguage();
- renderQuick();
- renderCategories();
- initLocations();
- updateSubcategories();
-
- renderHome();
- renderAllListings();
- renderFavorites();
-
- if(profile.first||profile.phone){
-  renderProfile();
- }
+ if(savedLang==="ru"||savedLang==="uz")lang=savedLang;
+ let tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand()}
+ applyLanguage();renderQuick();renderCategories();initLocations();updateSubcategories();
+ renderHome();renderAllListings();renderFavorites();
+ if(profile.first||profile.phone)renderProfile();
 }
 init();
 </script>
