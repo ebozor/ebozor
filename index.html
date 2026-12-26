@@ -668,12 +668,16 @@ function editProduct(id){
 function openDetail(id){
  let p=items.find(x=>x.id===id);if(!p)return;
  p.views=(p.views||0)+1;save("ebozor-items",items);detailId=id;backPage=pageNow;
- let img=p.photos?.[0]||"";
+ let photos=p.photos||[];
  let isFav=favorites.includes(p.id);
  let specLines=Object.entries(p.specs||{}).filter(x=>x[1]).map(([k,v])=>`<div class="detail-line">${esc(specLabel(k))}: ${esc(v)}</div>`).join("");
  let locationName=lang==="uz"?p.region:(R.find(r=>r[0]===p.region)?.[1]||p.region);
+ let gallery=photos.length
+  ?`<img class="detail-photo" id="dPhoto" src="${photos[0]}" alt="">`+
+   (photos.length>1?`<div style="display:flex;gap:8px;overflow-x:auto;padding:9px 2px 0;scrollbar-width:none">${photos.map((src,i)=>`<img class="d-thumb" data-i="${i}" src="${src}" onclick="setDetailPhoto('${p.id}',${i})" style="width:64px;height:64px;object-fit:cover;border-radius:10px;flex:0 0 auto;border:2px solid ${i===0?"var(--blue)":"transparent"};cursor:pointer">`).join("")}</div>`:"")
+  :`<div class="detail-photo" style="height:200px;display:grid;place-items:center;font-size:50px">🛍️</div>`;
  document.getElementById("detailContent").innerHTML=`
- ${img?`<img class="detail-photo" src="${img}" alt="">`:`<div class="detail-photo" style="height:200px;display:grid;place-items:center;font-size:50px">🛍️</div>`}
+ ${gallery}
  <div class="detail-price">${Number(p.price).toLocaleString("ru-RU")} so‘m</div>
  <h2>${esc(p.name)}</h2>
  <span class="status">${p.condition==="new"?tr("new"):tr("used")}</span>
@@ -685,6 +689,11 @@ function openDetail(id){
  <button class="primary" style="margin-top:14px" onclick="revealPhone('${p.id}')">${tr("showPhone")}</button>
  <button class="secondary" style="width:100%;margin-top:9px" onclick="toggleFavorite('${p.id}')">${isFav?"♥":"♡"} ${tr("favorites")}</button>`;
  showPage("detailPage");
+}
+function setDetailPhoto(id,i){
+ let p=items.find(x=>x.id===id);if(!p||!p.photos||!p.photos[i])return;
+ document.getElementById("dPhoto").src=p.photos[i];
+ document.querySelectorAll("#detailContent .d-thumb").forEach(t=>t.style.borderColor=t.dataset.i===String(i)?"var(--blue)":"transparent");
 }
 function specLabel(k){
  let map={specBrand:tr("brand"),specModel:tr("model"),specYear:tr("year"),specMileage:tr("mileage"),specMemory:tr("memory"),specColor:tr("color"),specRooms:tr("rooms"),specArea:tr("area"),specSize:tr("size"),specAge:lang==="uz"?"Yoshi":"Возраст"};
