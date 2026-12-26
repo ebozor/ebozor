@@ -7,9 +7,8 @@
 <title>Ebozor — O‘zbekiston onlayn bozori</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--blue:#1765e8;--blue2:#0875f5;--pale:#edf3ff;--ink:#172033;--muted:#8b95a7;--line:#e7ebf2;--bg:#f4f6fb;--white:#fff;--green:#159b65;--red:#d94b4b}
+:root{--blue:#1765e8;--pale:#edf3ff;--ink:#172033;--muted:#8b95a7;--line:#e7ebf2;--bg:#f4f6fb;--green:#159b65;--red:#d94b4b}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
@@ -17,39 +16,39 @@ header{position:sticky;top:0;z-index:30;background:#fff;padding:14px 16px 12px;b
 .brandline{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .brand{display:flex;align-items:center;gap:12px}
 .brand-icon{width:58px;height:58px;border-radius:17px;background:var(--blue);display:grid;place-items:center;font-size:31px}
-.brand-name{font-size:28px;font-weight:900;letter-spacing:-1px;line-height:1.05}
+.brand-name{font-size:28px;font-weight:900;letter-spacing:-1px}
 .brand-sub{font-size:12px;color:var(--muted);margin-top:5px}
-.lang-btn{border:1px solid var(--line);background:#f5f7fc;color:var(--blue);border-radius:30px;padding:12px 17px;font-weight:850;white-space:nowrap}
+.lang-btn{border:1px solid var(--line);background:#f5f7fc;color:var(--blue);border-radius:30px;padding:12px 17px;font-weight:800;white-space:nowrap}
 .searchbar{margin-top:14px;display:flex;align-items:center;gap:9px;background:#f2f4f9;border:1px solid #e6eaf2;border-radius:18px;height:58px;padding:0 14px}
 .searchbar input{border:0;outline:0;background:transparent;min-width:0;flex:1;font-size:15px}
 .searchbar button{border:0;background:none;font-size:22px}
 main{max-width:850px;margin:auto;padding:14px}
 .page{display:none}.page.active{display:block}
 .quick-sections{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:3px 0 17px}
-.quick{background:#fff;border:1px solid var(--line);border-radius:17px;min-height:104px;padding:12px 4px 10px;text-align:center;color:var(--ink);font-weight:800;font-size:12px;line-height:1.25}
+.quick{background:#fff;border:1px solid var(--line);border-radius:17px;min-height:104px;padding:12px 4px 10px;text-align:center;font-weight:800;font-size:12px}
 .quick .emoji{display:block;font-size:30px;margin-bottom:8px}
-.quick.active{background:var(--blue);color:#fff;border-color:var(--blue)}
-.hero{min-height:220px;border-radius:25px;background:linear-gradient(115deg,#0754d9,#1686f5);color:#fff;padding:23px 20px;display:flex;align-items:center;justify-content:space-between;gap:8px;overflow:hidden;margin-bottom:22px}
+.quick.active{background:var(--blue);color:#fff}
+.hero{min-height:220px;border-radius:25px;background:linear-gradient(115deg,#0754d9,#1686f5);color:#fff;padding:23px 20px;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:22px}
 .hero-copy{max-width:72%}
 .hero h1{font-size:25px;line-height:1.2;margin:0 0 13px;font-weight:900}
-.hero p{font-size:14px;line-height:1.4;margin:0 0 20px;color:#e4efff}
-.hero-art{font-size:66px;flex:0 0 auto}
+.hero p{font-size:14px;margin:0 0 20px;color:#e4efff}
+.hero-art{font-size:66px}
 .hero-btn{border:0;border-radius:17px;background:#fff;color:var(--blue);padding:13px 17px;font-weight:900;font-size:15px}
 .section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 2px 13px}
 .section-head h2{font-size:20px;margin:0;font-weight:900}
-.text-link{border:0;background:none;color:var(--blue);font-weight:850;white-space:nowrap}
+.text-link{border:0;background:none;color:var(--blue);font-weight:800;white-space:nowrap}
 .category-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
-.category-card{background:#fff;border:1px solid var(--line);border-radius:17px;min-height:126px;padding:13px 4px 10px;text-align:center;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px}
+.category-card{background:#fff;border:1px solid var(--line);border-radius:17px;min-height:126px;padding:13px 4px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
 .category-card .emoji{font-size:31px}
 .category-card .name{font-size:11px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
-.sub-scroll{display:flex;gap:8px;overflow-x:auto;white-space:nowrap;padding:3px 0 13px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.sub-scroll{display:flex;gap:8px;overflow-x:auto;white-space:nowrap;padding:3px 0 13px;scrollbar-width:none}
 .sub-scroll::-webkit-scrollbar{display:none}
 .sub-chip{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:30px;padding:11px 17px;color:#3981ed;font-weight:800;font-size:13px}
-.sub-chip.selected{background:var(--blue);color:#fff;border-color:var(--blue)}
+.sub-chip.selected{background:var(--blue);color:#fff}
 .page-title{font-size:22px;font-weight:900;margin:8px 0 17px}
-.back{border:0;background:none;color:var(--blue);font-size:17px;font-weight:850;padding:8px 0 20px}
+.back{border:0;background:none;color:var(--blue);font-size:17px;font-weight:800;padding:8px 0 20px}
 .filter-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:7px 0 15px}
-.filter-row select{width:100%;min-width:0;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 9px;font-size:12px;color:var(--ink)}
+.filter-row select{width:100%;min-width:0;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 9px;font-size:12px}
 .filter-row .wide{grid-column:1/-1}
 .products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
 .product{position:relative;background:#fff;border:1px solid var(--line);border-radius:17px;overflow:hidden;min-width:0}
@@ -64,23 +63,22 @@ main{max-width:850px;margin:auto;padding:14px}
 .empty{grid-column:1/-1;background:#fff;border-radius:16px;padding:30px 15px;text-align:center;color:var(--muted);font-size:14px}
 .form-card,.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:13px}
 .field{margin-bottom:14px}
-.field label{display:block;font-size:14px;font-weight:850;margin-bottom:8px}
-.field input,.field select,.field textarea{width:100%;min-width:0;border:1px solid #dfe5ef;border-radius:13px;padding:14px;background:#fff;color:var(--ink);outline:none;font-size:15px}
+.field label{display:block;font-size:14px;font-weight:800;margin-bottom:8px}
+.field input,.field select,.field textarea{width:100%;min-width:0;border:1px solid #dfe5ef;border-radius:13px;padding:14px;background:#fff;outline:none;font-size:15px}
 .field textarea{min-height:95px;resize:vertical}
 .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue)}
 .field small{display:block;color:var(--muted);font-size:11px;margin-top:5px}
 .two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .primary{width:100%;border:0;border-radius:14px;background:var(--blue);color:#fff;padding:15px;font-weight:900;font-size:15px}
-.secondary{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:11px;font-weight:750}
-.danger{border:1px solid #f3d4d4;background:#fff5f5;color:var(--red);border-radius:11px;padding:9px;font-weight:750}
+.secondary{border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px;font-weight:750}
 .location-box{background:#f3f6fd;border-radius:16px;padding:14px;margin:14px 0}
 .location-box h3,.spec-box h3{font-size:16px;color:var(--blue);margin:0 0 14px}
 .spec-box{background:#f3f6fd;border-radius:16px;padding:14px;margin:14px 0}
-.bottom-nav{position:fixed;z-index:50;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:space-around;background:rgba(255,255,255,.98);border-top:1px solid var(--line);padding:8px 3px calc(8px + env(safe-area-inset-bottom))}
-.nav-item{flex:1;min-width:0;border:0;background:none;color:#929bad;text-align:center;font-size:10px;padding:3px 0;font-weight:700}
+.bottom-nav{position:fixed;z-index:50;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:rgba(255,255,255,.98);border-top:1px solid var(--line);padding:8px 3px calc(8px + env(safe-area-inset-bottom))}
+.nav-item{flex:1;border:0;background:none;color:#929bad;text-align:center;font-size:10px;padding:3px 0;font-weight:700}
 .nav-item .ico{display:block;font-size:22px;margin-bottom:4px}
 .nav-item.active{color:var(--blue)}
-.nav-item.add .ico{width:56px;height:56px;display:grid;place-items:center;border-radius:50%;background:var(--blue);color:#fff;font-size:32px;margin:-25px auto 4px;box-shadow:0 4px 12px #1765e833}
+.nav-item.add .ico{width:56px;height:56px;display:grid;place-items:center;border-radius:50%;background:var(--blue);color:#fff;font-size:32px;margin:-25px auto 4px}
 .profile-top{display:flex;align-items:center;gap:13px;padding:14px;background:#fff;border-radius:17px;margin-bottom:14px}
 .avatar{width:62px;height:62px;display:grid;place-items:center;background:var(--pale);color:var(--blue);border-radius:50%;font-size:27px;font-weight:900}
 .profile-name{font-size:18px;font-weight:900}
@@ -91,15 +89,18 @@ main{max-width:850px;margin:auto;padding:14px}
 .stat span{font-size:10px;color:var(--muted)}
 .tabs{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:12px 0}
 .tab{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:22px;padding:10px 13px;font-size:12px;font-weight:800}
-.tab.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.tab.active{background:var(--blue);color:#fff}
 .detail-photo{width:100%;max-height:350px;object-fit:contain;background:#f0f2f7;border-radius:16px}
 .detail-price{font-size:25px;color:#d94747;font-weight:900;margin:15px 0 8px}
 .detail-line{padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}
-.status{display:inline-block;padding:5px 9px;border-radius:20px;background:#eaf7f0;color:var(--green);font-size:11px;font-weight:850}
-.status.hidden{background:#fff2e7;color:#bd7627}
+.status{display:inline-block;padding:5px 9px;border-radius:20px;background:#eaf7f0;color:var(--green);font-size:11px;font-weight:800}
 .toast{position:fixed;z-index:90;bottom:100px;left:50%;transform:translateX(-50%);background:#172033;color:#fff;padding:12px 17px;border-radius:12px;font-size:13px;display:none;max-width:90%;text-align:center}
-@media(min-width:620px){main{padding:20px}.category-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.products{grid-template-columns:repeat(3,minmax(0,1fr))}.filter-row{grid-template-columns:repeat(3,1fr)}.filter-row .wide{grid-column:auto}}
-@media(max-width:360px){.category-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.category-card .name{font-size:10px}.brand-name{font-size:24px}.hero h1{font-size:21px}}
+.adm-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}
+.adm-actions{display:flex;gap:6px;margin-top:6px}
+.adm-ok{flex:1;border:0;border-radius:9px;background:var(--green);color:#fff;padding:9px;font-weight:800}
+.adm-no{flex:1;border:1px solid #f3d4d4;border-radius:9px;background:#fff5f5;color:var(--red);padding:9px;font-weight:800}
+@media(min-width:620px){main{padding:20px}.products{grid-template-columns:repeat(3,minmax(0,1fr))}.filter-row{grid-template-columns:repeat(3,1fr)}.filter-row .wide{grid-column:auto}}
+@media(max-width:360px){.category-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.brand-name{font-size:24px}.hero h1{font-size:21px}}
 </style>
 </head>
 <body>
@@ -107,17 +108,16 @@ main{max-width:850px;margin:auto;padding:14px}
  <div class="brandline">
   <div class="brand">
    <div class="brand-icon">🛍️</div>
-   <div><div class="brand-name">Ebozor</div><div class="brand-sub" id="brandSub">O‘zbekiston onlayn bozori</div></div>
+   <div><div class="brand-name" onclick="adminTap()">Ebozor</div><div class="brand-sub" id="brandSub">O‘zbekiston onlayn bozori</div></div>
   </div>
   <button class="lang-btn" id="langButton" onclick="toggleLanguage()">UZ / RU</button>
  </div>
  <div class="searchbar">
   <span>🔎</span>
   <input id="searchInput" placeholder="Mahsulot, xizmat yoki e’lon qidiring..." oninput="renderAllListings()">
-  <button onclick="voiceSearch()" title="Voice search">🎙️</button>
+  <button onclick="voiceSearch()">🎙️</button>
  </div>
 </header>
-
 <main>
 <section class="page active" id="homePage">
  <div class="quick-sections" id="quickSections"></div>
@@ -134,7 +134,6 @@ main{max-width:850px;margin:auto;padding:14px}
  <div class="section-head"><h2 id="freshTitle">Yangi e’lonlar</h2><button class="text-link" onclick="openCategory(-1)" id="allFresh">Barchasi ›</button></div>
  <div class="products" id="homeProducts"></div>
 </section>
-
 <section class="page" id="catalogPage">
  <button class="back" onclick="showPage('homePage')" id="backCatalog">← Orqaga</button>
  <div class="page-title" id="catalogTitle">Barcha e’lonlar</div>
@@ -147,7 +146,6 @@ main{max-width:850px;margin:auto;padding:14px}
  </div>
  <div class="products" id="catalogProducts"></div>
 </section>
-
 <section class="page" id="addPage">
  <button class="back" onclick="showPage('homePage')" id="backAdd">← Orqaga</button>
  <div class="page-title" id="addTitle">E’lon joylashtirish</div>
@@ -156,7 +154,7 @@ main{max-width:850px;margin:auto;padding:14px}
   <div class="field"><label id="fCategory">Kategoriya</label><select id="addCategory" onchange="updateSubcategories()"></select></div>
   <div class="field"><label id="fSubcategory">Kichik kategoriya</label><select id="addSubcategory" onchange="updateExtraFields()"></select></div>
   <div id="extraFields"></div>
-  <div class="field"><label id="fPrice">Narxi (so‘m)</label><input id="productPrice" type="number" min="0" placeholder="Narx"></div>
+  <div class="field"><label id="fPrice">Narxi (so‘m)</label><input id="productPrice" type="number" min="0"></div>
   <div class="field"><label id="fCondition">Holati</label><select id="productCondition"></select></div>
   <div class="location-box">
    <h3 id="locationTitle">📍 Joylashuv</h3>
@@ -166,26 +164,23 @@ main{max-width:850px;margin:auto;padding:14px}
    </div>
   </div>
   <div class="field"><label id="fPhone">Telefon</label><input id="productPhone" type="tel" placeholder="+998"></div>
-  <div class="field"><label id="fDescription">Tavsif</label><textarea id="productDescription" maxlength="2000" placeholder="Mahsulot haqida qo‘shimcha ma’lumot"></textarea></div>
+  <div class="field"><label id="fDescription">Tavsif</label><textarea id="productDescription" maxlength="2000"></textarea></div>
   <div class="field"><label id="fPhotos">Rasmlar (5 tagacha)</label><input id="productPhotos" type="file" accept="image/*" multiple><small id="photoHint">Har bir rasm avtomatik kichraytiriladi.</small></div>
   <button class="primary" onclick="publishProduct()" id="publishButton">E’lonni joylashtirish</button>
  </div>
 </section>
-
 <section class="page" id="favoritesPage">
  <div class="page-title" id="favoritesTitle">Sevimlilar</div>
  <div class="products" id="favoriteProducts"></div>
 </section>
-
 <section class="page" id="ordersPage">
  <div class="page-title" id="ordersTitle">Buyurtmalar</div>
  <div class="panel" id="ordersMessage"></div>
 </section>
-
 <section class="page" id="profilePage">
  <div class="page-title" id="profileTitle">Profil</div>
  <div class="profile-top">
-  <div class="avatar" id="avatar">👤</div>
+  <div class="avatar">👤</div>
   <div><div class="profile-name" id="profileDisplayName">Foydalanuvchi</div><div class="profile-phone" id="profileDisplayPhone">Telefon raqami</div></div>
  </div>
  <div class="stats">
@@ -196,21 +191,22 @@ main{max-width:850px;margin:auto;padding:14px}
  <div class="form-card">
   <div class="section-head"><h2 id="walletTitle">Hamyon</h2></div>
   <div style="font-size:24px;font-weight:900;color:var(--blue)" id="walletBalance">0 so‘m</div>
+  <div id="walletPending" style="font-size:13px;color:#bd7627;font-weight:750;margin-top:6px"></div>
   <div class="two-col" style="margin-top:12px">
-   <button class="secondary" onclick="topUpWallet(10000)">+10 000</button>
-   <button class="secondary" onclick="topUpWallet(50000)">+50 000</button>
+   <button class="secondary" onclick="requestTopUp(10000)">+10 000</button>
+   <button class="secondary" onclick="requestTopUp(50000)">+50 000</button>
   </div>
   <div class="two-col" style="margin-top:8px">
-   <button class="secondary" onclick="topUpWallet(100000)">+100 000</button>
-   <button class="secondary" onclick="topUpWallet(500000)">+500 000</button>
+   <button class="secondary" onclick="requestTopUp(100000)">+100 000</button>
+   <button class="secondary" onclick="requestTopUp(500000)">+500 000</button>
   </div>
   <small style="color:var(--muted);display:block;margin-top:9px" id="walletNote"></small>
   <div id="walletHistory" style="margin-top:6px"></div>
  </div>
  <div class="form-card">
   <div class="section-head"><h2 id="personalDataTitle">Shaxsiy ma’lumotlar</h2></div>
-  <div class="field"><label id="fFirstName">Ism</label><input id="profileFirst" autocomplete="given-name"></div>
-  <div class="field"><label id="fLastName">Familiya</label><input id="profileLast" autocomplete="family-name"></div>
+  <div class="field"><label id="fFirstName">Ism</label><input id="profileFirst"></div>
+  <div class="field"><label id="fLastName">Familiya</label><input id="profileLast"></div>
   <div class="field"><label id="fProfilePhone">Telefon</label><input id="profilePhone" type="tel" placeholder="+998"></div>
   <button class="primary" onclick="saveProfile()" id="saveProfileButton">Saqlash</button>
  </div>
@@ -228,13 +224,34 @@ main{max-width:850px;margin:auto;padding:14px}
   <div class="detail-line">📦 <span id="myOrders">Mening buyurtmalarim</span></div>
  </div>
 </section>
-
+<section class="page" id="adminPage">
+ <button class="back" onclick="showPage('homePage')">← Orqaga</button>
+ <div class="page-title" id="admTitle">🛠️ Admin panel</div>
+ <div class="stats">
+  <div class="stat"><strong id="admUsersN">0</strong><span id="admUsersL">Foydalanuvchilar</span></div>
+  <div class="stat"><strong id="admBalN">0</strong><span id="admBalL">Umumiy balans</span></div>
+  <div class="stat"><strong id="admReqN">0</strong><span id="admReqL">Kutilayotgan</span></div>
+ </div>
+ <div class="form-card">
+  <div class="section-head"><h2 id="admReqTitle">To‘lov so‘rovlari</h2></div>
+  <div id="admRequests"></div>
+ </div>
+ <div class="form-card">
+  <div class="section-head"><h2 id="admUsersTitle">Foydalanuvchilar va hamyonlar</h2></div>
+  <div id="admUsersList"></div>
+ </div>
+ <div class="form-card">
+  <div class="section-head"><h2 id="admSetTitle">Sozlamalar</h2></div>
+  <div class="field"><label id="admPayLabel">Paynet / karta (xaridor ko‘radi)</label><input id="admPayInfo"></div>
+  <div class="field"><label id="admCodeLabel">Admin kod</label><input id="admCodeInput"></div>
+  <button class="primary" onclick="saveAdminSettings()" id="admSaveBtn">Saqlash</button>
+ </div>
+</section>
 <section class="page" id="detailPage">
  <button class="back" onclick="goBack()" id="backDetail">← Orqaga</button>
  <div id="detailContent"></div>
 </section>
 </main>
-
 <nav class="bottom-nav">
  <button class="nav-item active" data-page="homePage" onclick="showPage('homePage')"><span class="ico">⌂</span><span id="navHome">Bosh sahifa</span></button>
  <button class="nav-item" data-page="favoritesPage" onclick="showPage('favoritesPage')"><span class="ico">♡</span><span id="navFavorites">Sevimlilar</span></button>
@@ -243,7 +260,6 @@ main{max-width:850px;margin:auto;padding:14px}
  <button class="nav-item" data-page="profilePage" onclick="showPage('profilePage')"><span class="ico">♙</span><span id="navProfile">Profil</span></button>
 </nav>
 <div class="toast" id="toast"></div>
-
 <script>
 const C=[
 ["🚗","Transport","Транспорт",["Yengil avtomobillar","Легковые автомобили"],["Yuk mashinalari","Грузовые автомобили"],["Avtobus va mikroavtobuslar","Автобусы и микроавтобусы"],["Mototsikllar","Мотоциклы"],["Moped va skuterlar","Мопеды и скутеры"],["Elektromobillar","Электромобили"],["Maxsus texnika","Спецтехника"],["Traktorlar","Тракторы"],["Yuklagichlar","Погрузчики"],["Tirkamalar","Прицепы"],["Avto ehtiyot qismlar","Автозапчасти"],["Shina va disklar","Шины и диски"],["Avtoaksessuarlar","Автоаксессуары"],["Suv transporti","Водный транспорт"]],
@@ -264,7 +280,7 @@ const C=[
 ["🔧","Xizmatlar","Услуги",["Kvartira ta’miri","Ремонт квартир"],["Qurilish","Строительство"],["Elektrik","Электрики"],["Santexnik","Сантехники"],["Avtoservis","Автосервис"],["Yuk tashish","Грузоперевозки"],["Tozalash","Уборка"],["Texnika ta’miri","Ремонт техники"],["Kompyuter xizmatlari","Компьютерные услуги"],["Foto va video","Фото и видео"],["Go‘zallik","Красота"],["Ta’lim","Образование"]],
 ["🚚","Tashish va yetkazib berish","Перевозки и доставка",["Yuk tashish","Грузоперевозки"],["Shaharlararo","Междугородние перевозки"],["Yetkazib berish","Доставка"],["Kuryerlar","Курьеры"],["Ko‘chirish","Переезды"],["Yuk taksi","Грузовое такси"],["Logistika","Логистика"]],
 ["⚽","Sport va dam olish","Спорт и отдых",["Velosipedlar","Велосипеды"],["Trenajyorlar","Тренажёры"],["Sport anjomlari","Спортинвентарь"],["Turizm","Туризм"],["Palatkalar","Палатки"],["Baliq ovlash","Рыбалка"],["Sport kiyimlari","Спортивная одежда"],["Sport oziq-ovqati","Спортивное питание"]],
-["🎮","O‘yin va ko‘ngilochar","Игры и развлечения",["Pristavkalar","Приставки"],["Video o‘yinlar","Видеоигры"],["Kompyuter o‘yinlari","Компьютерные игры"],["Stol o‘yinlari","Настольные игры"],["Konstruktorlar","Конструкторы"],["Musiqa asboblari","Музыкальные инструменты"],["Karaoke","Караоке"],["Chiptalar","Билеты"]],
+["🎮","O‘yin va ko‘ngilochar","Игры и развлечения",["Pristavkalar","Приставки"],["Video o‘yinlar","Видеоигры"],["Kompyuter o‘yinлari","Компьютерные игры"],["Stol o‘yinlari","Настольные игры"],["Konstruktorlar","Конструкторы"],["Musiqa asboblari","Музыкальные инструменты"],["Karaoke","Караоке"],["Chiptalar","Билеты"]],
 ["🎹","Musiqa asboblari","Музыкальные инструменты",["Pianino","Пианино"],["Sintezatorlar","Синтезаторы"],["Gitara","Гитары"],["Dutor va milliy asboblar","Дутар и национальные инструменты"],["Barabanlar","Барабаны"],["Skripkalar","Скрипки"],["Ovoz uskunalari","Звуковое оборудование"]],
 ["💄","Go‘zallik va parvarish","Красота и уход",["Kosmetika","Косметика"],["Parfyumeriya","Парфюмерия"],["Parvarish","Уход"],["Fenlar","Фены"],["Soch olish mashinkalari","Машинки для стрижки"],["Manikyur","Маникюр"],["Salon uskunalari","Оборудование салонов"]],
 ["💊","Dorixona va tibbiy tovarlar","Аптеки и медицинские товары",["Dori vositalari","Лекарства"],["Vitaminlar","Витамины"],["Tibbiy uskunalar","Медоборудование"],["Tonometrlar","Тонометры"],["Termometrlar","Термометры"],["Tibbiy mebel","Медицинская мебель"],["Parvarish","Уход"],["Ortopediya","Ортопедия"]],
@@ -277,7 +293,6 @@ const C=[
 ["🏺","Kolleksiya va antiqa","Коллекционирование и антиквариат",["Tangalar","Монеты"],["Markalar","Марки"],["Antik mebel","Антикварная мебель"],["Kartinalar","Картины"],["Kolleksiya buyumlari","Коллекционные вещи"],["Suvenirlar","Сувениры"],["Milliy buyumlar","Национальные изделия"]],
 ["📦","Boshqa tovarlar","Прочее",["Boshqa ruxsat etilgan mahsulotlar","Другие разрешённые товары"]]
 ];
-
 const R=[
 ["Qoraqalpog‘iston Respublikasi","Республика Каракалпакстан",["Nukus","Xo‘jayli","To‘rtko‘l","Beruniy","Chimboy","Taxiatosh","Qo‘ng‘irot","Mo‘ynoq","Ellikqal’a","Kegeyli","Qorao‘zak","Shumanay","Amudaryo","Qonliko‘l","Bo‘zatov"]],
 ["Andijon viloyati","Андижанская область",["Andijon","Asaka","Xonobod","Shahrixon","Marhamat","Paxtaobod","Qo‘rg‘ontepa","Oltinko‘l","Baliqchi","Bo‘z","Buloqboshi","Izboskan","Jalaquduq","Xo‘jaobod","Qo‘rg‘ontepa","Ulug‘nor"]],
@@ -294,14 +309,13 @@ const R=[
 ["Farg‘ona viloyati","Ферганская область",["Farg‘ona","Marg‘ilon","Qo‘qon","Quvasoy","Rishton","Beshariq","Bag‘dod","Buvayda","Dang‘ara","Furqat","Oltiariq","O‘zbekiston","Qo‘shtepa","Toshloq","Uchko‘prik","Yozyovon"]],
 ["Xorazm viloyati","Хорезмская область",["Urganch","Xiva","Hazorasp","Shovot","Gurlan","Bog‘ot","Yangiariq","Yangibozor","Qo‘shko‘pir","Tuproqqal’a","Xonqa"]]
 ];
-
 const T={
 uz:{
 brandSub:"O‘zbekiston onlayn bozori",search:"Mahsulot, xizmat yoki e’lon qidiring...",
 quick:["E’lonlar","Do‘konlar","Xitoydan","Dorixonalar"],
 hero:"Ebozor’da xarid qiling, soting va toping!",heroText:"O‘zbekiston bo‘ylab qulay onlayn bozor",heroButton:"E’lon joylash ›",
 categories:"Kategoriyalar",all:"Barchasi ›",fresh:"Yangi e’lonlar",back:"Orqaga",allAds:"Barcha e’lonlar",
-allSub:"Barchasi",regionAll:"Barcha viloyatlar",cityAll:"Barcha shaharlar",sort:"Saralash",
+allSub:"Barchasi",regionAll:"Barcha viloyatlar",cityAll:"Barcha shaharlar",
 sortNew:"Avval yangilari",sortOld:"Avval eskilari",sortCheap:"Avval arzonlari",sortExpensive:"Avval qimmatlari",sortPopular:"Mashhurlari",sortViews:"Ko‘p ko‘rilganlar",
 conditionAll:"Barcha holatlar",new:"Yangi",used:"Ishlatilgan",category:"Kategoriya",subcategory:"Kichik kategoriya",
 price:"Narxi (so‘m)",condition:"Holati",location:"📍 Joylashuv",region:"Viloyat",city:"Shahar",phone:"Telefon",
@@ -317,16 +331,27 @@ hide:"Yashirish",activate:"Faollashtirish",markSold:"Sotildi",edit:"Tahrirlash",
 confirmDelete:"E’lonni o‘chirishni tasdiqlaysizmi?",showPhone:"Telefonni ko‘rsatish",viewsLabel:"Ko‘rishlar",
 brand:"Marka",model:"Model",year:"Ishlab chiqarilgan yil",mileage:"Yurgan masofa (km)",memory:"Xotira",
 color:"Rang",rooms:"Xonalar soni",area:"Maydon (m²)",size:"O‘lcham",other:"Boshqa",
-name:"Nomi",noOrders:"Hozircha buyurtmalar yo‘q",voiceUnsupported:"Ovozli qidiruv bu brauzerda ishlamaydi.",
-editSaved:"O‘zgarishlar saqlandi.",statusActive:"Faol",statusHidden:"Yashirilgan",statusSold:"Sotilgan",
-wallet:"Hamyon",balance:"Balans",topupNote:"Demo: real to‘lovlar keyinroq ulanadi",freeInfo:"Birinchi 3 faol e’lon bepul. Keyin har biri 10 000 so‘m.",needFunds:"Balansda yetarli mablag‘ yo‘q. Hamyonni to‘ldiring.",paidExtra:"E’lon uchun 10 000 so‘m yechildi.",topupOk:"Hamyon to‘ldirildi (demo)",history:"Operatsiyalar tarixi",goWallet:"Hamyon sahifasiga o‘tishmi?",noOps:"Hozircha operatsiyalar yo‘q"
+noOrders:"Hozircha buyurtmalar yo‘q",voiceUnsupported:"Ovozli qidiruv bu brauzerda ishlamaydi.",
+editSaved:"O‘zgarishlar saqlandi.",
+wallet:"Hamyon",balance:"Balans",freeInfo:"Birinchi 3 faol e’lon bepul. Keyin har biri 10 000 so‘m.",
+needFunds:"Balansda yetarli mablag‘ yo‘q. Hamyonni to‘ldiring.",paidExtra:"E’lon uchun 10 000 so‘m yechildi.",
+goWallet:"Hamyon sahifasiga o‘tishmi?",noOps:"Hozircha operatsiyalar yo‘q",
+topupNote:"To‘lov sharti: summani adminga o‘tkazing, so‘rov tasdiqlangach hamyon to‘ldiriladi.",
+reqSent:"So‘rov yuborildi! Summani o‘tkazing:",thenWait:"Tasdiqlangach hamyon to‘ldiriladi.",
+pendingLbl:"Kutilayotgan to‘lovlar:",admTitle:"🛠️ Admin panel",admBal:"Umumiy balans",admReq:"Kutilayotgan",
+admReqTitle:"To‘lov so‘rovlari",admUsersTitle:"Foydalanuvchilar va hamyonlar",
+admSetTitle:"Sozlamalar",admPayLabel:"Paynet / karta (xaridor ko‘radi)",admCodeLabel:"Admin kod",
+admNoReq:"So‘rov yo‘q",admApprove:"✓ Qabul",admReject:"✗ Rad",admPaid:"To‘langan",admRejected:"Rad etilgan",
+admUserEmpty:"Foydalanuvchilar yo‘q",admSaveBtn:"Saqlash",admApproved:"To‘lov qabul qilindi, balans to‘ldirildi.",
+admRejectedMsg:"So‘rov rad etildi.",admWrongCode:"Kod xato",admEnterCode:"Admin kodni kiriting:",
+checkPh:"Paynet chek raqamini kiriting",needCheck:"Chek raqamini kiriting — adminga tekshirish uchun",checkLbl:"Chek"
 },
 ru:{
 brandSub:"Онлайн-базар Узбекистана",search:"Ищите товар, услугу или объявление...",
 quick:["Объявления","Магазины","Из Китая","Аптеки"],
 hero:"Покупайте, продавайте и находите на Ebozor!",heroText:"Удобный онлайн-базар по всему Узбекистану",heroButton:"Разместить объявление ›",
 categories:"Категории",all:"Все ›",fresh:"Свежие объявления",back:"Назад",allAds:"Все объявления",
-allSub:"Все",regionAll:"Все области",cityAll:"Все города",sort:"Сортировка",
+allSub:"Все",regionAll:"Все области",cityAll:"Все города",
 sortNew:"Сначала новые",sortOld:"Сначала старые",sortCheap:"Сначала дешёвые",sortExpensive:"Сначала дорогие",sortPopular:"Популярные",sortViews:"Больше просмотров",
 conditionAll:"Любое состояние",new:"Новый",used:"Б/у",category:"Категория",subcategory:"Подкатегория",
 price:"Цена (сум)",condition:"Состояние",location:"📍 Местоположение",region:"Область",city:"Город",phone:"Телефон",
@@ -342,12 +367,22 @@ hide:"Скрыть",activate:"Активировать",markSold:"Продано
 confirmDelete:"Подтвердить удаление объявления?",showPhone:"Показать телефон",viewsLabel:"Просмотры",
 brand:"Марка",model:"Модель",year:"Год выпуска",mileage:"Пробег (км)",memory:"Память",
 color:"Цвет",rooms:"Количество комнат",area:"Площадь (м²)",size:"Размер",other:"Другое",
-name:"Название",noOrders:"Пока нет заказов",voiceUnsupported:"Голосовой поиск не поддерживается этим браузером.",
-editSaved:"Изменения сохранены.",statusActive:"Активно",statusHidden:"Скрыто",statusSold:"Продано",
-wallet:"Кошелёк",balance:"Баланс",topupNote:"Демо: реальные платежи подключим позже",freeInfo:"Первые 3 активных объявления — бесплатно. Дальше каждое — 10 000 сум.",needFunds:"На балансе недостаточно средств. Пополните кошелёк.",paidExtra:"Списано 10 000 сум за объявление.",topupOk:"Кошелёк пополнен (демо)",history:"История операций",goWallet:"Перейти в кошелёк?",noOps:"Операций пока нет"
+noOrders:"Пока нет заказов",voiceUnsupported:"Голосовой поиск не поддерживается этим браузером.",
+editSaved:"Изменения сохранены.",
+wallet:"Кошелёк",balance:"Баланс",freeInfo:"Первые 3 активных объявления — бесплатно. Дальше каждое — 10 000 сум.",
+needFunds:"На балансе недостаточно средств. Пополните кошелёк.",paidExtra:"Списано 10 000 сум за объявление.",
+goWallet:"Перейти в кошелёк?",noOps:"Операций пока нет",
+topupNote:"Как пополнить: переведите сумму админу, после подтверждения заявки кошелёк пополнится.",
+reqSent:"Заявка отправлена! Переведите сумму:",thenWait:"После подтверждения кошелёк пополнится.",
+pendingLbl:"Ожидают подтверждения:",admTitle:"🛠️ Админ-панель",admBal:"Общий баланс",admReq:"Ожидают",
+admReqTitle:"Заявки на пополнение",admUsersTitle:"Пользователи и кошельки",
+admSetTitle:"Настройки",admPayLabel:"Paynet / карта (видит покупатель)",admCodeLabel:"Код админа",
+admNoReq:"Заявок нет",admApprove:"✓ Принять",admReject:"✗ Отклонить",admPaid:"Оплачено",admRejected:"Отклонено",
+admUserEmpty:"Пользователей нет",admSaveBtn:"Сохранить",admApproved:"Платёж принят, баланс пополнен.",
+admRejectedMsg:"Заявка отклонена.",admWrongCode:"Неверный код",admEnterCode:"Введите код админа:",
+checkPh:"Введите номер чека Paynet",needCheck:"Введите номер чека — админ сверит перевод",checkLbl:"Чек"
 }
 };
-
 const carModels={
 "Chevrolet":["Cobalt","Damas","Lacetti","Nexia 3","Spark","Malibu","Tracker","Onix","Captiva","Equinox","Tahoe"],
 "Daewoo":["Nexia","Matiz","Tico"],"Hyundai":["Accent","Elantra","Sonata","Tucson","Santa Fe"],
@@ -364,11 +399,13 @@ const brandsBySub={
 "Televizorlar":["Samsung","LG","Sony","Artel","TCL","Hisense","Other"],
 "Телевизоры":["Samsung","LG","Sony","Artel","TCL","Hisense","Other"]
 };
-
 let lang="uz",pageNow="homePage",backPage="homePage",activeCategory=-1,activeSub="all",profileTab="active",editingId=null;
 let items=read("ebozor-items",[]),favorites=read("ebozor-fav",[]),profile=read("ebozor-profile",{});
 let detailId=null;
-let wallet=read("ebozor-wallet",{balance:0,history:[]});
+let adminOk=false,adminTaps=0;
+let adm=read("ebozor-admin",{code:"2026",pay:"+998 90 123 45 67 (Paynet)"});
+let wallets=read("ebozor-wallets",{});
+let topups=read("ebozor-topups",[]);
 const FREE_LIMIT=3,EXTRA_COST=10000;
 function read(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
 function save(k,v){localStorage.setItem(k,JSON.stringify(v))}
@@ -376,22 +413,61 @@ function tr(k){return T[lang][k]??k}
 function catName(i){return lang==="uz"?C[i][1]:C[i][2]}
 function subName(i,j){return lang==="uz"?C[i][j+3][0]:C[i][j+3][1]}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function toast(msg){let el=document.getElementById("toast");el.textContent=msg;el.style.display="block";clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.display="none",2400)}
+function fmt(n){return Number(n||0).toLocaleString("ru-RU")}
+function toast(msg){let el=document.getElementById("toast");el.textContent=msg;el.style.display="block";clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.display="none",2600)}
 function toggleLanguage(){lang=lang==="uz"?"ru":"uz";localStorage.setItem("ebozor-language",lang);applyLanguage();renderEverything()}
+function myPhone(){return (profile.phone||"").trim()||"guest"}
+function userWallet(phone){
+ if(!phone)phone="guest";
+ if(!wallets[phone])wallets[phone]={balance:0,history:[]};
+ return wallets[phone];
+}
+function pendingCount(phone){return topups.filter(r=>r.phone===phone&&r.status==="pending").length}
+function requestTopUp(amount){
+ if(!(profile.phone||"").trim()){toast(lang==="uz"?"Avval profilga telefon raqamini kiriting.":"Сначала укажите телефон в профиле.");showPage("profilePage");return}
+ let check=prompt(tr("checkPh"),"");
+ if(check===null)return;
+ check=check.trim();
+ if(!check){toast(tr("needCheck"));return}
+ topups.unshift({id:"rq"+Date.now()+Math.random().toString(16).slice(2,6),phone:myPhone(),name:[profile.first,profile.last].filter(Boolean).join(" "),amount,check,status:"pending",d:Date.now()});
+ save("ebozor-topups",topups);
+ renderWalletUI();
+ toast(tr("reqSent")+" "+adm.pay+". "+tr("thenWait"));
+}
+function approveTopUp(id){
+ let r=topups.find(x=>x.id===id);if(!r||r.status!=="pending")return;
+ let w=userWallet(r.phone);
+ w.balance+=r.amount;
+ w.history.push({t:lang==="uz"?"Hisob to‘ldirildi (admin tasdiqladi)":"Пополнение (подтверждено админом)",a:r.amount,d:Date.now()});
+ r.status="paid";r.paid=Date.now();
+ save("ebozor-topups",topups);save("ebozor-wallets",wallets);
+ renderAdmin();renderWalletUI();toast(tr("admApproved"));
+}
+function rejectTopUp(id){
+ let r=topups.find(x=>x.id===id);if(!r)return;
+ r.status="rejected";save("ebozor-topups",topups);
+ renderAdmin();toast(tr("admRejectedMsg"));
+}
+function adminCredit(phone,amount){
+ let w=userWallet(phone);
+ w.balance+=amount;
+ w.history.push({t:lang==="uz"?"Admin to‘ldirdi":"Пополнение админом",a:amount,d:Date.now()});
+ save("ebozor-wallets",wallets);renderAdmin();toast("✓");
+}
 function applyLanguage(){
  document.documentElement.lang=lang;
  const map={
  brandSub:"brandSub",heroTitle:"hero",heroText:"heroText",heroButton:"heroButton",categoriesTitle:"categories",
-freshTitle:"fresh",
-allCategories:"all",
-allFresh:"all",
+freshTitle:"fresh",allCategories:"all",allFresh:"all",
  backCatalog:"back",backAdd:"back",backDetail:"back",addTitle:"add",fCategory:"category",fSubcategory:"subcategory",
  fPrice:"price",fCondition:"condition",locationTitle:"location",fRegion:"region",fCity:"city",fPhone:"phone",
  fDescription:"description",fPhotos:"photos",photoHint:"photoHint",publishButton:"publish",favoritesTitle:"favorites",
  ordersTitle:"orders",profileTitle:"profile",fFirstName:"first",fLastName:"last",fProfilePhone:"phone",
  saveProfileButton:"save",personalDataTitle:"personal",myAdsTitle:"myAds",tabActive:"active",tabHidden:"hidden",
  tabSold:"sold",accountSectionsTitle:"account",myPurchases:"purchases",mySales:"sales",myOrders:"myOrders",
- navHome:"home",navFavorites:"navFav",navAdd:"navAdd",navOrders:"navOrders",navProfile:"navProfile"
+ navHome:"home",navFavorites:"navFav",navAdd:"navAdd",navOrders:"navOrders",navProfile:"navProfile",
+ admTitle:"admTitle",admReqTitle:"admReqTitle",admUsersTitle:"admUsersTitle",admSetTitle:"admSetTitle",
+ admPayLabel:"admPayLabel",admCodeLabel:"admCodeLabel",admSaveBtn:"admSaveBtn"
  };
  Object.entries(map).forEach(([id,key])=>{let el=document.getElementById(id);if(el)el.textContent=(id.startsWith("back")?"← "+tr(key):tr(key))});
  document.getElementById("searchInput").placeholder=tr("search");
@@ -421,6 +497,7 @@ function renderCategories(){
  document.getElementById("addCategory").innerHTML=C.map((c,i)=>`<option value="${i}">${esc(catName(i))}</option>`).join("");
 }
 function showPage(id){
+ if(id==="adminPage"&&!adminOk){adminTap();return}
  pageNow=id;
  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));
  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
@@ -430,6 +507,7 @@ function showPage(id){
  if(id==="homePage")renderHome();
  if(id==="ordersPage")document.getElementById("ordersMessage").textContent=tr("noOrders");
  if(id==="addPage"){let box=document.getElementById("freeInfoBox");if(box)box.textContent=tr("freeInfo")}
+ if(id==="adminPage")renderAdmin();
  window.scrollTo(0,0);
 }
 function openCategory(i){
@@ -474,7 +552,7 @@ function updateSubcategories(){
 }
 function updateExtraFields(){
  let i=Number(document.getElementById("addCategory").value),j=Number(document.getElementById("addSubcategory").value);
- let sub=subName(i,j),html="";
+ let html="";
  if(i===0&&j===0){
   html=`<div class="spec-box"><h3>🚗 ${lang==="uz"?"Avtomobil xususiyatlari":"Характеристики автомобиля"}</h3>
   ${fieldSelect(tr("brand"),"specBrand",Object.keys(carModels))}
@@ -564,7 +642,7 @@ async function publishProduct(){
  }
  let mineOwner=profile.phone||phone;
  let needsPay=items.filter(x=>x.owner===mineOwner&&x.status==="active").length>=FREE_LIMIT;
- if(needsPay&&wallet.balance<EXTRA_COST){
+ if(needsPay&&userWallet(mineOwner).balance<EXTRA_COST){
   if(confirm(tr("needFunds")+"\n"+tr("goWallet"))){showPage("profilePage")}
   return;
  }
@@ -581,9 +659,10 @@ async function publishProduct(){
  items.unshift(p);
  try{save("ebozor-items",items)}catch(e){toast(lang==="uz"?"Xotira to‘ldi. Rasmlar sonini kamaytiring.":"Недостаточно памяти. Уменьшите количество фотографий.");items.shift();return}
  if(needsPay){
-  wallet.balance-=EXTRA_COST;
-  wallet.history.push({t:tr("paidExtra"),a:-EXTRA_COST,d:Date.now()});
-  save("ebozor-wallet",wallet);
+  let w=userWallet(mineOwner);
+  w.balance-=EXTRA_COST;
+  w.history.push({t:tr("paidExtra"),a:-EXTRA_COST,d:Date.now()});
+  save("ebozor-wallets",wallets);
   toast(tr("paidExtra"));
  }else{
   toast(tr("published"));
@@ -596,14 +675,13 @@ async function publishProduct(){
 }
 function productCard(p,owner=false){
  let image=p.photos&&p.photos[0]?p.photos[0]:"";
- let title=p.name||"";
  let isFav=favorites.includes(p.id);
  return `<article class="product">
  ${image?`<img class="product-photo" src="${image}" alt="" onclick="openDetail('${p.id}')">`:`<div class="product-photo" style="display:grid;place-items:center;font-size:40px" onclick="openDetail('${p.id}')">🛍️</div>`}
  <button class="heart" onclick="toggleFavorite('${p.id}')">${isFav?"♥":"♡"}</button>
  <div class="product-info">
  <div class="product-price">${Number(p.price).toLocaleString("ru-RU")} so‘m</div>
- <div class="product-name" onclick="openDetail('${p.id}')">${esc(title)}</div>
+ <div class="product-name" onclick="openDetail('${p.id}')">${esc(p.name)}</div>
  <div class="product-meta">📍 ${esc(p.city)}, ${esc(lang==="uz"?(R.find(r=>r[0]===p.region)?.[0]||p.region):(R.find(r=>r[0]===p.region)?.[1]||p.region))}</div>
  <div class="product-meta">${new Date(p.created).toLocaleDateString(lang==="uz"?"uz-UZ":"ru-RU")} · ${p.views||0} ${tr("viewsLabel").toLowerCase()}</div>
  ${owner?`<div class="product-buttons"><button class="mini-btn" onclick="editProduct('${p.id}')">✏️ ${tr("edit")}</button><button class="mini-btn" onclick="toggleStatus('${p.id}')">${p.status==="hidden"?tr("activate"):tr("hide")}</button></div><div class="product-buttons"><button class="mini-btn" onclick="markSold('${p.id}')">${tr("markSold")}</button><button class="mini-btn" onclick="deleteProduct('${p.id}')">🗑 ${tr("delete")}</button></div>`:""}
@@ -646,7 +724,11 @@ function toggleFavorite(id){
  }
 }
 function saveProfile(){
+ let oldPhone=myPhone();
  profile={first:document.getElementById("profileFirst").value.trim(),last:document.getElementById("profileLast").value.trim(),phone:document.getElementById("profilePhone").value.trim()};
+ if(oldPhone!=="guest"&&oldPhone!==myPhone()&&wallets[oldPhone]&&!wallets[myPhone()]){
+  wallets[myPhone()]=wallets[oldPhone];delete wallets[oldPhone];save("ebozor-wallets",wallets);
+ }
  save("ebozor-profile",profile);toast(tr("saved"));renderProfile();
 }
 function setProfileTab(tab){
@@ -741,28 +823,86 @@ function voiceSearch(){
  rec.onresult=e=>{document.getElementById("searchInput").value=e.results[0][0].transcript;openCategory(-1);renderAllListings()};
  rec.start();
 }
-function topUpWallet(amount){
- wallet.balance+=amount;
- wallet.history.push({t:lang==="uz"?"Hisob to‘ldirildi (demo)":"Пополнение (демо)",a:amount,d:Date.now()});
- save("ebozor-wallet",wallet);renderWalletUI();toast(tr("topupOk"));
-}
 function renderWalletUI(){
+ let w=userWallet(myPhone());
  let b=document.getElementById("walletBalance");
- if(b)b.textContent=Number(wallet.balance).toLocaleString("ru-RU")+" so‘m";
- let n=document.getElementById("walletNote");
- if(n)n.textContent=tr("topupNote");
+ if(b)b.textContent=fmt(w.balance)+" so‘m";
+ let pd=document.getElementById("walletPending");
+ if(pd){
+  let n=pendingCount(myPhone());
+  pd.textContent=n?tr("pendingLbl")+" "+n:"";
+ }
+ let nEl=document.getElementById("walletNote");
+ if(nEl)nEl.textContent=tr("topupNote")+" "+adm.pay;
  let h=document.getElementById("walletHistory");
- if(h)h.innerHTML=wallet.history.slice().reverse().slice(0,8).map(x=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px"><span>${esc(x.t)}</span><span style="font-weight:800;color:${x.a>0?"var(--green)":"var(--red)"};white-space:nowrap">${x.a>0?"+":""}${Number(x.a).toLocaleString("ru-RU")}</span></div>`).join("")||`<div style="color:var(--muted);font-size:12px;padding:6px 0">${tr("noOps")}</div>`;
+ if(h)h.innerHTML=w.history.slice().reverse().slice(0,8).map(x=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px"><span>${esc(x.t)}</span><span style="font-weight:800;color:${x.a>0?"var(--green)":"var(--red)"};white-space:nowrap">${x.a>0?"+":""}${fmt(x.a)}</span></div>`).join("")||`<div style="color:var(--muted);font-size:12px;padding:6px 0">${tr("noOps")}</div>`;
+}
+function adminTap(){
+ adminTaps++;
+ if(adminTaps>=5){
+  adminTaps=0;
+  let code=prompt(tr("admEnterCode"));
+  if(code===null)return;
+  if(code===adm.code){adminOk=true;showPage("adminPage")}
+  else toast(tr("admWrongCode"));
+ }
+}
+function saveAdminSettings(){
+ adm.pay=document.getElementById("admPayInfo").value.trim()||adm.pay;
+ let nc=document.getElementById("admCodeInput").value.trim();
+ if(nc)adm.code=nc;
+ save("ebozor-admin",adm);
+ toast(tr("saved"));renderWalletUI();
+}
+function renderAdmin(){
+ if(!adminOk)return;
+ document.getElementById("admPayInfo").value=adm.pay;
+ document.getElementById("admCodeInput").value=adm.code;
+ let phones=Object.keys(wallets).filter(k=>k&&k!=="guest");
+ let total=phones.reduce((s,k)=>s+(wallets[k].balance||0),0);
+ let pend=topups.filter(r=>r.status==="pending").length;
+ document.getElementById("admUsersN").textContent=phones.length;
+ document.getElementById("admBalN").textContent=fmt(total);
+ document.getElementById("admReqN").textContent=pend;
+ let reqBox=document.getElementById("admRequests");
+ let list=topups.slice(0,20);
+ reqBox.innerHTML=list.length?list.map(r=>`
+ <div class="adm-row">
+  <div><b>${esc(r.phone)}</b>${r.name?" · "+esc(r.name):""}<div style="color:var(--muted);font-size:12px;margin-top:3px">${new Date(r.d).toLocaleString("ru-RU")} · <b style="color:${r.status==="pending"?"#bd7627":(r.status==="paid"?"var(--green)":"var(--red)")}">${r.status==="pending"?fmt(r.amount)+" so‘m":(r.status==="paid"?tr("admPaid"):tr("admRejected"))}</b></div><div style="color:var(--blue);font-size:12px;font-weight:750;margin-top:2px">🧾 ${tr("checkLbl")}: ${esc(r.check||"—")}</div></div>
+  <div style="font-weight:900;white-space:nowrap">${r.status==="pending"?fmt(r.amount)+" so‘m":""}</div>
+ </div>
+ ${r.status==="pending"?`<div class="adm-actions"><button class="adm-ok" onclick="approveTopUp('${r.id}')">${tr("admApprove")}</button><button class="adm-no" onclick="rejectTopUp('${r.id}')">${tr("admReject")}</button></div>`:""}
+ `).join(""):`<div style="color:var(--muted);font-size:12px;padding:6px 0">${tr("admNoReq")}</div>`;
+ let uBox=document.getElementById("admUsersList");
+ uBox.innerHTML=phones.length?phones.map(k=>`
+ <div class="adm-row">
+  <div><b>${esc(k)}</b><div style="color:var(--muted);font-size:12px;margin-top:3px">${tr("balance")}: <b>${fmt(wallets[k].balance||0)} so‘m</b></div></div>
+  <div style="display:flex;gap:5px">
+   <button class="mini-btn" onclick="adminCredit('${k}',10000)">+10к</button>
+   <button class="mini-btn" onclick="adminCredit('${k}',50000)">+50к</button>
+   <button class="mini-btn" onclick="adminCredit('${k}',100000)">+100к</button>
+  </div>
+ </div>`).join(""):`<div style="color:var(--muted);font-size:12px;padding:6px 0">${tr("admUserEmpty")}</div>`;
 }
 function renderEverything(){
  renderQuick();renderCategories();applyLanguage();initLocations();updateSubcategories();
  renderSubcategories();renderHome();renderAllListings();renderFavorites();
  if(pageNow==="profilePage")renderProfile();
+ if(pageNow==="adminPage"&&adminOk)renderAdmin();
 }
 function init(){
  let savedLang=localStorage.getItem("ebozor-language");
  if(savedLang==="ru"||savedLang==="uz")lang=savedLang;
  let tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand()}
+ let old=read("ebozor-wallet",null);
+ if(old&&(old.balance||0)>0){
+  let w=userWallet(myPhone());
+  w.balance+=old.balance||0;
+  w.history=(old.history||[]).concat(w.history||[]);
+  save("ebozor-wallets",wallets);
+  localStorage.removeItem("ebozor-wallet");
+ }
+ userWallet(myPhone());save("ebozor-wallets",wallets);
  applyLanguage();renderQuick();renderCategories();initLocations();updateSubcategories();
  renderHome();renderAllListings();renderFavorites();
  if(profile.first||profile.phone)renderProfile();
