@@ -630,54 +630,21 @@ function deleteProduct(id){
  save("ebozor-items",items);save("ebozor-fav",favorites);
  renderProfile();renderHome();renderAllListings();renderFavorites();
 }
-
-function editProduct(id) {
-  const p = items.find(x => x.id === id);
-  if (!p) return;
-
-  editingId = id;
-
-  const setVal = (elId, val) => {
-    const el = document.getElementById(elId);
-    if (el) el.value = val ?? "";
-  };
-
-  setVal("productTitle", p.title || p.name);
-  setVal("productName", p.title || p.name);
-  setVal("addCategory", p.category);
-  if (typeof updateSubcategories === "function") updateSubcategories();
-
-  setVal("addSubcategory", p.subcategory);
-  if (typeof updateExtraFields === "function") updateExtraFields();
-
-  Object.entries(p.specs || {}).forEach(([key, val]) => setVal(key, val));
-
-  setVal("productPrice", p.price);
-  setVal("productCondition", p.condition);
-  setVal("addRegion", p.region);
-  if (typeof updateAddCities === "function") updateAddCities();
-
-  setVal("addCity", p.city);
-  setVal("productPhone", p.phone);
-  setVal("productDescription", p.description);
-
-  const btn = document.getElementById("publishButton");
-  if (btn) {
-    btn.textContent = lang === "uz" ? "O‘zgarishlarni saqlash" : "Сохранить изменения";
-  }
-
-  showPage("addPage");
+function editProduct(id){
+ let p=items.find(x=>x.id===id);if(!p)return;
+ editingId=id;
+ document.getElementById("addCategory").value=p.category;updateSubcategories();
+ document.getElementById("addSubcategory").value=p.subcategory;updateExtraFields();
+ Object.entries(p.specs||{}).forEach(([key,val])=>{let el=document.getElementById(key);if(el)el.value=val});
+ document.getElementById("productPrice").value=p.price;
+ document.getElementById("productCondition").value=p.condition;
+ document.getElementById("addRegion").value=p.region;updateAddCities();
+ document.getElementById("addCity").value=p.city;
+ document.getElementById("productPhone").value=p.phone;
+ document.getElementById("productDescription").value=p.description||"";
+ document.getElementById("publishButton").textContent=lang==="uz"?"O‘zgarishlarni saqlash":"Сохранить изменения";
+ showPage("addPage");
 }
-
-
-  const btn = document.getElementById("publishButton");
-  if (btn) {
-    btn.textContent = lang === "uz" ? "O‘zgarishlarni saqlash" : "Сохранить изменения";
-  }
-
-  showPage("addPage");
-}
-
 function openDetail(id){
  let p=items.find(x=>x.id===id);if(!p)return;
  p.views=(p.views||0)+1;save("ebozor-items",items);detailId=id;backPage=pageNow;
@@ -748,4 +715,3 @@ function init(){
 init();
 </script>
 </body>
-</html>
