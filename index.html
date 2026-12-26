@@ -103,6 +103,10 @@ main{max-width:850px;margin:auto;padding:14px}
 #viewer.on{display:block}
 #viewer .vimg{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%}
 .vclose{position:absolute;top:14px;right:14px;color:#fff;font-size:26px;background:rgba(255,255,255,.15);border-radius:50%;width:42px;height:42px;z-index:5}
+.shop-row{grid-column:1/-1;display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:17px;padding:12px;cursor:pointer}
+.slogo{width:54px;height:54px;border-radius:14px;background:var(--pale);display:grid;place-items:center;font-size:26px;overflow:hidden;flex:0 0 auto}
+.slogo img{width:100%;height:100%;object-fit:cover}
+.shop-head{display:flex;align-items:center;gap:14px;padding:14px;background:#fff;border-radius:17px;margin-bottom:14px}
 .adm-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}
 .adm-actions{display:flex;gap:6px;margin-top:6px}
 .adm-ok{flex:1;border:0;border-radius:9px;background:var(--green);color:#fff;padding:9px;font-weight:800}
@@ -202,11 +206,29 @@ main{max-width:850px;margin:auto;padding:14px}
   <small style="color:var(--muted);display:block;margin-top:9px" id="pkgHint"></small>
   <div id="myShopStatus" style="margin-top:10px"></div>
  </div>
+ <div class="form-card" id="shopProfileCard" style="display:none">
+  <div class="section-head"><h2 id="myShopTitle">🏪 Mening do‘konim</h2></div>
+  <div class="field"><label id="fShopName">Do‘kon nomi</label><input id="shopNameInput"></div>
+  <div class="field"><label id="fShopLogo">Logotip</label><input id="shopLogoInput" type="file" accept="image/*"><small>Rasm avtomatik kichraytiriladi.</small></div>
+  <div class="location-box">
+   <h3 id="shopLocTitle">📍 Joylashuv</h3>
+   <div class="two-col">
+    <div class="field"><label id="fShopRegion">Viloyat</label><select id="shopRegion" onchange="updateShopCities()"></select></div>
+    <div class="field"><label id="fShopCity">Shahar</label><select id="shopCity"></select></div>
+   </div>
+  </div>
+  <button class="primary" onclick="saveShopProfile()" id="shopSaveBtn">Saqlash</button>
+ </div>
 </section>
 <section class="page" id="chinaPage">
  <button class="back" onclick="showPage('homePage')">← Orqaga</button>
  <div class="page-title" id="chinaTitle">Xitoydan tovarlar</div>
  <div class="products" id="chinaList"></div>
+</section>
+<section class="page" id="shopPage">
+ <button class="back" onclick="showPage('shopsPage')">← Orqaga</button>
+ <div id="shopHead"></div>
+ <div class="products" id="shopItems"></div>
 </section>
 <section class="page" id="profilePage">
  <div class="page-title" id="profileTitle">Profil</div>
@@ -265,10 +287,14 @@ main{max-width:850px;margin:auto;padding:14px}
  </div>
  <div class="form-card">
   <div class="section-head"><h2 id="admShopReqTitle">Paket so‘rovlari</h2></div>
+  <div class="field" style="margin-bottom:10px"><input id="admShopSearch" oninput="admShopQ=this.value.toLowerCase();renderAdmin()"></div>
   <div id="admShopReqs"></div>
  </div>
  <div class="form-card">
   <div class="section-head"><h2 id="admReqTitle">To‘lov so‘rovlari</h2></div>
+  <div class="field" style="margin-bottom:10px"><input id="admSearch" oninput="admQ=this.value.toLowerCase();renderAdmin()"></div>
+  <div class="tabs" id="admTabs" style="margin:0 0 10px"></div>
+  <div class="product-buttons" style="margin-bottom:10px"><button class="mini-btn" style="color:var(--red)" onclick="bulkReject()" id="admBulkBtn"></button><button class="mini-btn" onclick="clearRejected()" id="admClearBtn"></button></div>
   <div id="admRequests"></div>
  </div>
  <div class="form-card">
@@ -301,7 +327,7 @@ const C=[
 ["🚗","Transport","Транспорт",["Yengil avtomobillar","Легковые автомобили"],["Yuk mashinalari","Грузовые автомобили"],["Avtobus va mikroavtobuslar","Автобусы и микроавтобусы"],["Mototsikllar","Мотоциклы"],["Moped va skuterlar","Мопеды и скутеры"],["Elektromobillar","Электромобили"],["Maxsus texnika","Спецтехника"],["Traktorlar","Тракторы"],["Yuklagichlar","Погрузчики"],["Tirkamalar","Прицепы"],["Avto ehtiyot qismlar","Автозапчасти"],["Shina va disklar","Шины и диски"],["Avtoaksessuarlar","Автоаксессуары"],["Suv transporti","Водный транспорт"]],
 ["🏠","Ko‘chmas mulk","Недвижимость",["Kvartiralar","Квартиры"],["Uylar","Дома"],["Dachalar","Дачи"],["Yer uchastkalari","Земельные участки"],["Tijorat ko‘chmas mulki","Коммерческая недвижимость"],["Ofislar","Офисы"],["Do‘konlar","Магазины"],["Omborlar","Склады"],["Kvartira ijarasi","Аренда квартир"],["Uy ijarasi","Аренда домов"],["Yangi qurilishlar","Новостройки"]],
 ["📱","Elektronika","Электроника",["Smartfonlar","Смартфоны"],["Tugmali telefonlar","Кнопочные телефоны"],["Planshetlar","Планшеты"],["Noutbuklar","Ноутбуки"],["Kompyuterlar","Компьютеры"],["Monitorlar","Мониторы"],["Televizorlar","Телевизоры"],["Fotoapparatlar","Фотоаппараты"],["Videokameralar","Видеокамеры"],["O‘yin pristavkalari","Игровые приставки"],["Quloqchinlar","Наушники"],["Kolonkalar","Колонки"],["Printerlar","Принтеры"],["Komplekt qismlar","Комплектующие"],["Zaryadlovchilar","Зарядные устройства"],["Aksessuarlar","Аксессуары"]],
-["🧺","Maishiy texnika","Бытовая техника",["Muzlatkichlar","Холодильники"],["Muzlatgichlar","Морозильники"],["Kir yuvish mashinalari","Стиральные машины"],["Quritgichlar","Сушильные машины"],["Changyutgichlar","Пылесосы"],["Konditsionerlar","Кондиционеры"],["Mikroto‘lqinli pechlar","Микроволновки"],["Gaz va elektr plitalar","Газовые и электрические плиты"],["Duxovkalar","Духовки"],["Idish yuvish mashinalari","Посудомоечные машины"],["Suv isitkichlar","Водонагреватели"],["Dazmollar","Утюги"],["Tikuv mashinalari","Швейные машины"],["Kichik texnika","Мелкая бытовая техника"]],
+["🧺","Maishiy texnika","Бытовая техника",["Muzlatgichlar","Холодильники"],["Muzlatkichlar","Морозильники"],["Kir yuvish mashinalari","Стиральные машины"],["Quritgichlar","Сушильные машины"],["Changyutgichlar","Пылесосы"],["Konditsionerlar","Кондиционеры"],["Mikroto‘lqinli pechlar","Микроволновки"],["Gaz va elektr plitalar","Газовые и электрические плиты"],["Duxovkalar","Духовки"],["Idish yuvish mashinalari","Посудомоечные машины"],["Suv isitkichlar","Водонагреватели"],["Dazmollar","Утюги"],["Tikuv mashinalari","Швейные машины"],["Kichik texnika","Мелкая бытовая техника"]],
 ["🛋️","Mebel va interyer","Мебель и интерьер",["Divanlar","Диваны"],["Krovatlar","Кровати"],["Shkaflar","Шкафы"],["Stollar","Столы"],["Stullar","Стулья"],["Oshxona mebeli","Кухонная мебель"],["Bolalar mebeli","Детская мебель"],["Ofis mebeli","Офисная мебель"],["Matraslar","Матрасы"],["Eshiklar","Двери"],["Yoritish","Освещение"],["Interyer","Интерьер"]],
 ["👕","Kiyim va poyabzal","Одежда и обувь",["Erkaklar kiyimi","Мужская одежда"],["Ayollar kiyimi","Женская одежда"],["Bolalar kiyimi","Детская одежда"],["Poyabzal","Обувь"],["Sport kiyimi","Спортивная одежда"],["Ustki kiyim","Верхняя одежда"],["Bosh kiyimlar","Головные уборы"],["Sumkalar","Сумки"],["Soatlar","Часы"],["Zargarlik buyumlari","Украшения"],["Aksessuarlar","Аксессуары"]],
 ["🧸","Bolalar mahsulotlari","Детские товары",["Aravachalar","Коляски"],["Beshik va krovatlar","Кроватки"],["O‘yinchoqlar","Игрушки"],["Bolalar mebeli","Детская мебель"],["Avtokreslolar","Автокресла"],["Oziq-ovqat","Питание"],["Maktab anjomlari","Школьные принадлежности"],["Bolalar transporti","Детский транспорт"],["Chaqaloqlar uchun","Для новорождённых"]],
@@ -322,7 +348,7 @@ const C=[
 ["💊","Dorixona va tibbiy tovarlar","Аптеки и медицинские товары",["Dori vositalari","Лекарства"],["Vitaminlar","Витамины"],["Tibbiy uskunalar","Медоборудование"],["Tonometrlar","Тонометры"],["Termometrlar","Термометры"],["Tibbiy mebel","Медицинская мебель"],["Parvarish","Уход"],["Ortopediya","Ортопедия"]],
 ["🏪","Tayyor biznes","Готовый бизнес",["Do‘konlar","Магазины"],["Kafe va restoranlar","Кафе и рестораны"],["Ishlab chiqarish","Производство"],["Fermer xo‘jaliklari","Фермы"],["Korxonalar","Предприятия"],["Franshizalar","Франшизы"],["Savdo nuqtalari","Торговые точки"]],
 ["🧳","Shaxsiy buyumlar","Личные вещи",["Chamadonlar","Чемоданы"],["Ryukzaklar","Рюкзаки"],["Ko‘zoynaklar","Очки"],["Hamyonlar","Кошельки"],["Aksessuarlar","Аксессуары"],["Sayohat buyumlari","Товары для путешествий"]],
-["📚","Kitob va ta’lim","Книги и образование",["Darsliklar","Учебники"],["Badiiy kitoblar","Художественная литература"],["Bolalar adabiyоти","Детская литература"],["Lug‘atlar","Словари"],["Kanselyariya","Канцелярия"],["Kurslar","Курсы"],["O‘quv materiallari","Учебные материалы"]],
+["📚","Kitob va ta’lim","Книги и образование",["Darsliklar","Учебники"],["Badiiy kitoblar","Художественная литература"],["Bolalar adabiyoti","Детская литература"],["Lug‘atlar","Словари"],["Kanselyariya","Канцелярия"],["Kurslar","Курсы"],["O‘quv materiallari","Учебные материалы"]],
 ["🌷","Bog‘ va tomorqa","Сад и огород",["Bog‘ asboblari","Садовый инвентарь"],["Maysa o‘rgichlar","Газонокосилки"],["Issiqxonalar","Теплицы"],["Bog‘ mebeli","Садовая мебель"],["Gullar","Цветы"],["Uy o‘simliklari","Комнатные растения"],["Sug‘orish","Полив"],["Manzarali o‘simliklar","Декоративные растения"]],
 ["🏡","Dacha va xo‘jalik","Дача и хозяйство",["Hammomlar","Бани"],["Basseynlar","Бассейны"],["Mangal va pechlar","Мангалы и печи"],["Bochkalar","Бочки и ёмкости"],["Xo‘jalik anjomlari","Хозяйственный инвентарь"],["Generatorlar","Генераторы"],["Quyosh panellari","Солнечные панели"]],
 ["🐟","Baliqchilik va chorvachilik","Рыболовство и животноводство",["Baliq ovlash anjomlari","Рыболовные снасти"],["To‘rlar","Сети"],["Inkubatorlar","Инкубаторы"],["Qafaslar","Клетки"],["Oziqlantirgichlar","Кормушки"],["Sog‘ish apparatlari","Доильные аппараты"],["Ferma uskunalari","Оборудование ферм"]],
@@ -331,7 +357,7 @@ const C=[
 ];
 const R=[
 ["Qoraqalpog‘iston Respublikasi","Республика Каракалпакстан",["Nukus","Xo‘jayli","To‘rtko‘l","Beruniy","Chimboy","Taxiatosh","Qo‘ng‘irot","Mo‘ynoq","Ellikqal’a","Kegeyli","Qorao‘zak","Shumanay","Amudaryo","Qonliko‘l","Bo‘zatov"]],
-["Andijon viloyati","Андижанская область",["Andijon","Asaka","Xonobod","Shahrixon","Marhamat","Paxtaobod","Qo‘rg‘ontepa","Oltinko‘l","Baliqchi","Bo‘z","Buloqboshi","Izboskan","Jalaquduq","Xo‘jaobod","Qo‘rg‘ontepa","Ulug‘nor"]],
+["Andijon viloyati","Андижанская область",["Andijon","Asaka","Xonobod","Shahrixon","Marhamat","Paxtaobod","Qo‘rg‘ontepa","Oltinko‘l","Baliqchi","Bo‘z","Buloqboshi","Izboskan","Jalaquduq","Xo‘jaobod","Ulug‘nor"]],
 ["Buxoro viloyati","Бухарская область",["Buxoro","Kogon","G‘ijduvon","Vobkent","Qorako‘l","Romitan","Olot","Jondor","Peshku","Shofirkon","Qorovulbozor","Gazli"]],
 ["Jizzax viloyati","Джизакская область",["Jizzax","Do‘stlik","G‘allaorol","Paxtakor","Zomin","Arnasoy","Baxmal","Forish","Mirzacho‘l","Yangiobod","Zafarobod","Zarbdor"]],
 ["Qashqadaryo viloyati","Кашкадарьинская область",["Qarshi","Shahrisabz","Kitob","Koson","Muborak","G‘uzor","Chiroqchi","Dehqonobod","Kasbi","Mirishkor","Nishon","Qamashi","Yakkabog‘","Ko‘kdala"]],
@@ -369,8 +395,7 @@ brand:"Marka",model:"Model",year:"Ishlab chiqarilgan yil",mileage:"Yurgan masofa
 color:"Rang",rooms:"Xonalar soni",area:"Maydon (m²)",size:"O‘lcham",other:"Boshqa",
 noOrders:"Hozircha buyurtmalar yo‘q",voiceUnsupported:"Ovozli qidiruv bu brauzerda ishlamaydi.",
 editSaved:"O‘zgarishlar saqlandi.",
-wallet:"Hamyon",freeInfo:"Birinchi 3 faol e’lon bepul. Keyin har biri 10 000 so‘m.",
-needFunds:"Balansda yetarli mablag‘ yo‘q. Hamyonni to‘ldiring.",paidExtra:"E’lon uchun 10 000 so‘m yechildi.",
+wallet:"Hamyon",needFunds:"Balansda yetarli mablag‘ yo‘q. Hamyonni to‘ldiring.",paidExtra:"E’lon uchun 10 000 so‘m yechildi.",
 goWallet:"Hamyon sahifasiga o‘tishmi?",noOps:"Hozircha operatsiyalar yo‘q",
 topupNote:"To‘lov sharti: summani adminga o‘tkazing, so‘rov tasdiqlangach hamyon to‘ldiriladi.",
 reqSent:"So‘rov yuborildi! Summani o‘tkazing:",thenWait:"Tasdiqlangach hamyon to‘ldiriladi.",
@@ -386,7 +411,12 @@ chinaTitle:"Xitoydan tovarlar",chinaEmpty:"Hozircha Xitoy tovarlari yo‘q. E’
 becomeShop:"🏬 Do‘kon bo‘lish — paket tanlang",pkgBasicLbl:"Asosiy · 50 000 so‘m/oy",pkgBizLbl:"Biznes · 150 000 so‘m/oy",
 pkgBasicHint:"Asosiy: 10 ta faol e’lon, do‘kon vitrinada ko‘rinadi. Biznes: cheksiz e’lonlar, hammasi Premium ⭐, vitrinada yuqorida.",
 shopBadge:"Do‘kon",pkgPending:"Paket so‘rovi yuborildi! To‘lang:",pkgApproved:"Paket faollashtirildi — do‘kon vitrinada.",pkgNo:"Paket so‘rovi rad etildi.",
-myPkg:"Mening paketim",untilDate:"Faolgacha",noPkg:"Paket yo‘q",admShopReqTitle:"Paket so‘rovlari",admPkg:"Paket"
+myPkg:"Mening paketim",untilDate:"Faolgacha",noPkg:"Paket yo‘q",admShopReqTitle:"Paket so‘rovlari",admPkg:"Paket",
+admSearchPh:"Telefon, ism yoki chek raqami",admTabAll:"Hammasi",admTabPend:"Kutilayotgan",admTabPaid:"To‘langan",admTabRej:"Rad etilgan",
+admBulkReject:"✗ Hammasini rad qilish",admClear:"🧹 Tozalash",admConfirmBulk:"Barcha kutilayotgan so‘rovlarni rad qilamizmi?",
+shopEnter:"Do‘konga kirish ›",shopItemsLbl:"mahsulot",shopEmptyShop:"Bu do‘konda hozircha mahsulot yo‘q",
+myShopTitle:"🏪 Mening do‘konim",fShopName:"Do‘kon nomi",fShopLogo:"Logotip",
+fShopRegion:"Viloyat",fShopCity:"Shahar",locLbl:"📍 Joylashuv",balance:"Balans"
 },
 ru:{
 brandSub:"Онлайн-базар Узбекистана",search:"Ищите товар, услугу или объявление...",
@@ -411,8 +441,7 @@ brand:"Марка",model:"Модель",year:"Год выпуска",mileage:"П
 color:"Цвет",rooms:"Количество комнат",area:"Площадь (м²)",size:"Размер",other:"Другое",
 noOrders:"Пока нет заказов",voiceUnsupported:"Голосовой поиск не поддерживается этим браузером.",
 editSaved:"Изменения сохранены.",
-wallet:"Кошелёк",freeInfo:"Первые 3 активных объявления — бесплатно. Дальше каждое — 10 000 сум.",
-needFunds:"На балансе недостаточно средств. Пополните кошелёк.",paidExtra:"Списано 10 000 сум за объявление.",
+wallet:"Кошелёк",needFunds:"На балансе недостаточно средств. Пополните кошелёк.",paidExtra:"Списано 10 000 сум за объявление.",
 goWallet:"Перейти в кошелёк?",noOps:"Операций пока нет",
 topupNote:"Как пополнить: переведите сумму админу, после подтверждения заявки кошелёк пополнится.",
 reqSent:"Заявка отправлена! Переведите сумму:",thenWait:"После подтверждения кошелёк пополнится.",
@@ -428,7 +457,12 @@ chinaTitle:"Товары из Китая",chinaEmpty:"Товаров из Кит
 becomeShop:"🏬 Стать магазином — выберите пакет",pkgBasicLbl:"Базовый · 50 000 сум/мес",pkgBizLbl:"Бизнес · 150 000 сум/мес",
 pkgBasicHint:"Базовый: 10 активных объявлений, магазин виден в витрине. Бизнес: безлимит объявлений, все — Premium ⭐, вверху витрины.",
 shopBadge:"Магазин",pkgPending:"Заявка на пакет отправлена! Оплатите:",pkgApproved:"Пакет активирован — магазин в витрине.",pkgNo:"Заявка на пакет отклонена.",
-myPkg:"Мой пакет",untilDate:"активен до",noPkg:"Пакета нет",admShopReqTitle:"Заявки на пакеты",admPkg:"Пакет"
+myPkg:"Мой пакет",untilDate:"активен до",noPkg:"Пакета нет",admShopReqTitle:"Заявки на пакеты",admPkg:"Пакет",
+admSearchPh:"Телефон, имя или номер чека",admTabAll:"Все",admTabPend:"Ожидают",admTabPaid:"Оплачены",admTabRej:"Отклонены",
+admBulkReject:"✗ Отклонить все",admClear:"🧹 Очистить",admConfirmBulk:"Отклонить все ожидающие заявки?",
+shopEnter:"Открыть магазин ›",shopItemsLbl:"товаров",shopEmptyShop:"В этом магазине пока нет товаров",
+myShopTitle:"🏪 Мой магазин",fShopName:"Название магазина",fShopLogo:"Логотип",
+fShopRegion:"Область",fShopCity:"Город",locLbl:"📍 Местоположение",balance:"Баланс"
 }
 };
 const carModels={
@@ -456,7 +490,7 @@ let wallets=read("ebozor-wallets",{});
 let topups=read("ebozor-topups",[]);
 let shops=read("ebozor-shops",{});
 let shopReq=read("ebozor-shopreqs",[]);
-let shopOrigin=false;
+let shopOrigin=false,admTab="all",admQ="",admShopQ="";
 const FREE_LIMIT=3,EXTRA_COST=10000,PKG_BASIC=50000,PKG_BIZ=150000;
 function read(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
 function save(k,v){localStorage.setItem(k,JSON.stringify(v))}
@@ -513,6 +547,16 @@ function adminCredit(phone,amount){
  w.history.push({t:lang==="uz"?"Admin to‘ldirdi":"Пополнение админом",a:amount,d:Date.now()});
  save("ebozor-wallets",wallets);renderAdmin();toast("✓");
 }
+function admSetTab(t){admTab=t;renderAdmin()}
+function bulkReject(){
+ if(!confirm(tr("admConfirmBulk")))return;
+ topups.forEach(r=>{if(r.status==="pending")r.status="rejected"});
+ save("ebozor-topups",topups);renderAdmin();toast(tr("admRejectedMsg"));
+}
+function clearRejected(){
+ topups=topups.filter(r=>r.status!=="rejected");
+ save("ebozor-topups",topups);renderAdmin();
+}
 function shopPkg(tier){
  if(!(profile.phone||"").trim()){toast(lang==="uz"?"Avval profilga telefon raqamini kiriting.":"Сначала укажите телефон в профиле.");showPage("profilePage");return}
  let amount=tier==="biz"?PKG_BIZ:PKG_BASIC;
@@ -541,7 +585,7 @@ function applyLanguage(){
  document.documentElement.lang=lang;
  const map={
  brandSub:"brandSub",heroTitle:"hero",heroText:"heroText",heroButton:"heroButton",categoriesTitle:"categories",
-freshTitle:"fresh",allCategories:"all",allFresh:"all",
+ freshTitle:"fresh",allCategories:"all",allFresh:"all",
  backCatalog:"back",backAdd:"back",backDetail:"back",addTitle:"add",fCategory:"category",fSubcategory:"subcategory",
  fPrice:"price",fCondition:"condition",locationTitle:"location",fRegion:"region",fCity:"city",fPhone:"phone",
  fDescription:"description",fPhotos:"photos",photoHint:"photoHint",publishButton:"publish",favoritesTitle:"favorites",
@@ -551,7 +595,8 @@ freshTitle:"fresh",allCategories:"all",allFresh:"all",
  navHome:"home",navFavorites:"navFav",navAdd:"navAdd",navOrders:"navOrders",navProfile:"navProfile",
  admTitle:"admTitle",admReqTitle:"admReqTitle",admUsersTitle:"admUsersTitle",admSetTitle:"admSetTitle",
  admPayLabel:"admPayLabel",admCodeLabel:"admCodeLabel",admSaveBtn:"admSaveBtn",
- shopsTitle:"shopsTitle",shopsSub:"shopsSub",becomeShop:"becomeShop",chinaTitle:"chinaTitle",admShopReqTitle:"admShopReqTitle"
+ shopsTitle:"shopsTitle",shopsSub:"shopsSub",becomeShop:"becomeShop",chinaTitle:"chinaTitle",
+ admShopReqTitle:"admShopReqTitle",myShopTitle:"myShopTitle",fShopName:"fShopName",fShopLogo:"fShopLogo"
  };
  Object.entries(map).forEach(([id,key])=>{let el=document.getElementById(id);if(el)el.textContent=(id.startsWith("back")?"← "+tr(key):tr(key))});
  document.getElementById("searchInput").placeholder=tr("search");
@@ -560,6 +605,11 @@ freshTitle:"fresh",allCategories:"all",allFresh:"all",
  document.getElementById("pkgBasicBtn").textContent=tr("pkgBasicLbl");
  document.getElementById("pkgBizBtn").textContent=tr("pkgBizLbl");
  document.getElementById("pkgHint").textContent=tr("pkgBasicHint");
+ let sb=document.getElementById("shopSaveBtn");if(sb)sb.textContent=tr("save");
+ let as=document.getElementById("admSearch");if(as)as.placeholder=tr("admSearchPh");
+ let as2=document.getElementById("admShopSearch");if(as2)as2.placeholder=tr("admSearchPh");
+ let ab=document.getElementById("admBulkBtn");if(ab)ab.textContent=tr("admBulkReject");
+ let ac=document.getElementById("admClearBtn");if(ac)ac.textContent=tr("admClear");
  setOrigin(shopOrigin);
  document.getElementById("sortFilter").innerHTML=`
  <option value="new">${tr("sortNew")}</option><option value="old">${tr("sortOld")}</option>
@@ -722,12 +772,12 @@ async function publishProduct(){
   if(p){
    p.name=autoTitle(i,j,specs);p.price=price;p.region=region;p.city=city;p.phone=phone;
    p.description=description;p.condition=document.getElementById("productCondition").value;
-   p.category=i;p.subcategory=j;p.specs=specs;
+   p.category=i;p.subcategory=j;p.specs=specs;p.origin=shopOrigin?"china":"local";
    save("ebozor-items",items);
   }
   editingId=null;
   document.getElementById("publishButton").textContent=tr("publish");
-  toast(tr("editSaved"));renderProfile();renderHome();renderAllListings();renderFavorites();showPage("profilePage");
+  toast(tr("editSaved"));renderProfile();renderHome();renderAllListings();renderFavorites();renderChina();showPage("profilePage");
   return;
  }
  let mineOwner=profile.phone||phone;
@@ -765,7 +815,7 @@ async function publishProduct(){
  document.getElementById("productDescription").value="";
  document.getElementById("productPhotos").value="";
  setOrigin(false);
- renderHome();openCategory(i);
+ renderHome();renderChina();openCategory(i);
 }
 function productCard(p,owner=false){
  let image=p.photos&&p.photos[0]?p.photos[0]:"";
@@ -853,18 +903,18 @@ function renderMyProducts(){
 function toggleStatus(id){
  let p=items.find(x=>x.id===id);if(!p)return;
  p.status=p.status==="hidden"?"active":"hidden";save("ebozor-items",items);
- renderProfile();renderHome();renderAllListings();renderFavorites();toast(tr("saved"));
+ renderProfile();renderHome();renderAllListings();renderFavorites();renderChina();toast(tr("saved"));
 }
 function markSold(id){
  let p=items.find(x=>x.id===id);if(!p)return;
  p.status="sold";save("ebozor-items",items);
- renderProfile();renderHome();renderAllListings();renderFavorites();toast(tr("saved"));
+ renderProfile();renderHome();renderAllListings();renderFavorites();renderChina();toast(tr("saved"));
 }
 function deleteProduct(id){
  if(!confirm(tr("confirmDelete")))return;
  items=items.filter(p=>p.id!==id);favorites=favorites.filter(x=>x!==id);
  save("ebozor-items",items);save("ebozor-fav",favorites);
- renderProfile();renderHome();renderAllListings();renderFavorites();
+ renderProfile();renderHome();renderAllListings();renderFavorites();renderChina();
 }
 function editProduct(id){
  let p=items.find(x=>x.id===id);if(!p)return;
@@ -973,15 +1023,20 @@ function renderAdmin(){
  if(!adminOk)return;
  document.getElementById("admPayInfo").value=adm.pay;
  document.getElementById("admCodeInput").value=adm.code;
- renderShopReqs();
- let phones=Object.keys(wallets).filter(k=>k&&k!=="guest");
- let total=phones.reduce((s,k)=>s+(wallets[k].balance||0),0);
- let pend=topups.filter(r=>r.status==="pending").length;
- document.getElementById("admUsersN").textContent=phones.length;
- document.getElementById("admBalN").textContent=fmt(total);
- document.getElementById("admReqN").textContent=pend;
+ let filtered=topups.filter(r=>{
+  if(admTab==="pend"&&r.status!=="pending")return false;
+  if(admTab==="paid"&&r.status!=="paid")return false;
+  if(admTab==="rej"&&r.status!=="rejected")return false;
+  if(admQ&&!(r.phone+" "+(r.name||"")+" "+(r.check||"")).toLowerCase().includes(admQ))return false;
+  return true;
+ });
+ let nP=topups.filter(r=>r.status==="pending").length;
+ let nPaid=topups.filter(r=>r.status==="paid").length;
+ let nRej=topups.filter(r=>r.status==="rejected").length;
+ let tabs=document.getElementById("admTabs");
+ if(tabs)tabs.innerHTML=[["all",tr("admTabAll"),topups.length],["pend",tr("admTabPend"),nP],["paid",tr("admTabPaid"),nPaid],["rej",tr("admTabRej"),nRej]].map(x=>`<button class="tab ${admTab===x[0]?"active":""}" onclick="admSetTab('${x[0]}')">${x[1]} (${x[2]})</button>`).join("");
  let reqBox=document.getElementById("admRequests");
- let list=topups.slice(0,20);
+ let list=filtered.slice(0,50);
  reqBox.innerHTML=list.length?list.map(r=>`
  <div class="adm-row">
   <div><b>${esc(r.phone)}</b>${r.name?" · "+esc(r.name):""}<div style="color:var(--muted);font-size:12px;margin-top:3px">${new Date(r.d).toLocaleString("ru-RU")} · <b style="color:${r.status==="pending"?"#bd7627":(r.status==="paid"?"var(--green)":"var(--red)")}">${r.status==="pending"?fmt(r.amount)+" so‘m":(r.status==="paid"?tr("admPaid"):tr("admRejected"))}</b></div><div style="color:var(--blue);font-size:12px;font-weight:750;margin-top:2px">🧾 ${tr("checkLbl")}: ${esc(r.check||"—")}</div></div>
@@ -989,6 +1044,11 @@ function renderAdmin(){
  </div>
  ${r.status==="pending"?`<div class="adm-actions"><button class="adm-ok" onclick="approveTopUp('${r.id}')">${tr("admApprove")}</button><button class="adm-no" onclick="rejectTopUp('${r.id}')">${tr("admReject")}</button></div>`:""}
  `).join(""):`<div style="color:var(--muted);font-size:12px;padding:6px 0">${tr("admNoReq")}</div>`;
+ let phones=Object.keys(wallets).filter(k=>k&&k!=="guest");
+ let total=phones.reduce((s,k)=>s+(wallets[k].balance||0),0);
+ document.getElementById("admUsersN").textContent=phones.length;
+ document.getElementById("admBalN").textContent=fmt(total);
+ document.getElementById("admReqN").textContent=nP;
  let uBox=document.getElementById("admUsersList");
  uBox.innerHTML=phones.length?phones.map(k=>`
  <div class="adm-row">
@@ -999,10 +1059,11 @@ function renderAdmin(){
    <button class="mini-btn" onclick="adminCredit('${k}',100000)">+100к</button>
   </div>
  </div>`).join(""):`<div style="color:var(--muted);font-size:12px;padding:6px 0">${tr("admUserEmpty")}</div>`;
+ renderShopReqs();
 }
 function renderShopReqs(){
  let box=document.getElementById("admShopReqs");if(!box)return;
- let pend=shopReq.slice(0,20);
+ let pend=shopReq.filter(r=>!admShopQ||(r.phone+" "+(r.name||"")+" "+(r.check||"")).toLowerCase().includes(admShopQ)).slice(0,50);
  box.innerHTML=pend.length?pend.map(r=>`
  <div class="adm-row">
   <div><b>${esc(r.phone)}</b>${r.name?" · "+esc(r.name):""}<div style="color:var(--muted);font-size:12px;margin-top:3px">${new Date(r.d).toLocaleString("ru-RU")} · ${tr("admPkg")}: <b>${r.tier==="biz"?"Biznes ⭐":"Asosiy"}</b> · <b style="color:${r.status==="pending"?"#bd7627":(r.status==="paid"?"var(--green)":"var(--red)")}">${r.status==="pending"?fmt(r.amount)+" so‘m":(r.status==="paid"?tr("admPaid"):tr("admRejected"))}</b></div><div style="color:var(--blue);font-size:12px;font-weight:750;margin-top:2px">🧾 ${tr("checkLbl")}: ${esc(r.check||"—")}</div></div>
@@ -1010,13 +1071,39 @@ function renderShopReqs(){
  ${r.status==="pending"?`<div class="adm-actions"><button class="adm-ok" onclick="approveShopReq('${r.id}')">${tr("admApprove")}</button><button class="adm-no" onclick="rejectShopReq('${r.id}')">${tr("admReject")}</button></div>`:""}
  `).join(""):`<div style="color:var(--muted);font-size:12px;padding:6px 0">${tr("admNoReq")}</div>`;
 }
+function updateShopCities(){
+ let reg=document.getElementById("shopRegion"),sc=document.getElementById("shopCity");
+ if(!reg||!sc)return;
+ let row=R.find(r=>r[0]===reg.value);
+ let cities=row?row[2]:[];
+ sc.innerHTML=`<option value="">${tr("choose")}</option>`+cities.map(c=>`<option>${esc(c)}</option>`).join("");
+}
 function renderShops(){
  document.getElementById("shopsSub").textContent=tr("shopsSub");
  document.getElementById("pkgHint").textContent=tr("pkgBasicHint");
+ let listEl=document.getElementById("shopsList");
  let act=Object.keys(shops).filter(k=>shopTier(k));
- let flat=act.flatMap(k=>items.filter(p=>p.owner===k&&p.status==="active"));
- flat.sort((a,b)=>shopW(b)-shopW(a)||b.created-a.created);
- document.getElementById("shopsList").innerHTML=flat.length?flat.map(p=>productCard(p)).join(""):`<div class="empty">${tr("shopsEmpty")}</div>`;
+ act.sort((a,b)=>(shops[a].tier==="biz"?0:1)-(shops[b].tier==="biz"?0:1));
+ listEl.innerHTML=act.length?act.map(k=>{
+  let s=shops[k];
+  let count=items.filter(p=>p.owner===k&&p.status==="active").length;
+  let logo=s.logo?`<div class="slogo"><img src="${s.logo}" alt=""></div>`:`<div class="slogo">🏬</div>`;
+  return `<div class="shop-row" onclick="openShop('${k}')">${logo}<div style="flex:1;min-width:0"><div style="font-weight:900;font-size:15px;overflow-wrap:anywhere">${esc(s.name||k)}</div><div style="color:var(--muted);font-size:12px;margin-top:3px">${s.tier==="biz"?"Biznes ⭐":"Asosiy"} · ${count} ${tr("shopItemsLbl")}${s.city?" · 📍 "+esc(s.city):""}</div></div><div style="color:var(--blue);font-weight:800;font-size:12px;white-space:nowrap">${tr("shopEnter")}</div></div>`;
+ }).join(""):`<div class="empty">${tr("shopsEmpty")}</div>`;
+ let card=document.getElementById("shopProfileCard");
+ if(card)card.style.display=shopTier(myPhone())?"block":"none";
+ let mine=shops[myPhone()];
+ if(mine){let ni=document.getElementById("shopNameInput");if(ni&&!ni.value)ni.value=mine.name||""}
+ let sr=document.getElementById("shopRegion"),sc=document.getElementById("shopCity");
+ if(sr){
+  sr.innerHTML=`<option value="">${tr("choose")}</option>`+R.map(r=>`<option value="${esc(r[0])}">${esc(lang==="uz"?r[0]:r[1])}</option>`).join("");
+  sr.value=mine&&mine.region?mine.region:"";
+  updateShopCities();
+  if(mine&&mine.city)sc.value=mine.city;
+ }
+ let lt=document.getElementById("shopLocTitle");if(lt)lt.textContent=tr("location");
+ let lr=document.getElementById("fShopRegion");if(lr)lr.textContent=tr("region");
+ let lc=document.getElementById("fShopCity");if(lc)lc.textContent=tr("city");
  renderMyShopStatus();
 }
 function renderMyShopStatus(){
@@ -1026,6 +1113,29 @@ function renderMyShopStatus(){
  ?`<div class="detail-line" style="border:0;font-weight:800">✅ ${tr("myPkg")}: ${s.tier==="biz"?"Biznes ⭐":"Asosiy"} · ${tr("untilDate")} ${new Date(s.until).toLocaleDateString("ru-RU")}</div>`
  :`<div class="detail-line" style="border:0;color:var(--muted)">${tr("noPkg")}</div>`;
 }
+function openShop(ph){
+ let s=shops[ph];if(!s)return;
+ let list=items.filter(p=>p.owner===ph&&p.status==="active");
+ list.sort((a,b)=>shopW(b)-shopW(a)||b.created-a.created);
+ let logo=s.logo?`<div class="slogo" style="width:72px;height:72px;border-radius:18px;font-size:32px"><img src="${s.logo}" alt=""></div>`:`<div class="slogo" style="width:72px;height:72px;border-radius:18px;font-size:32px">🏬</div>`;
+ document.getElementById("shopHead").innerHTML=`<div class="shop-head">${logo}<div style="flex:1;min-width:0"><div style="font-size:19px;font-weight:900;overflow-wrap:anywhere">${esc(s.name||ph)}</div><div style="color:var(--muted);font-size:12px;margin-top:4px">${s.tier==="biz"?"Biznes ⭐":"Asosiy"} · ${list.length} ${tr("shopItemsLbl")}${s.city?" · 📍 "+esc(s.city):""}</div></div></div>`;
+ document.getElementById("shopItems").innerHTML=list.length?list.map(p=>productCard(p)).join(""):`<div class="empty">${tr("shopEmptyShop")}</div>`;
+ showPage("shopPage");
+}
+async function saveShopProfile(){
+ if(!shopTier(myPhone())){toast(tr("noPkg"));return}
+ let name=document.getElementById("shopNameInput").value.trim();
+ let file=document.getElementById("shopLogoInput").files[0];
+ let s=shops[myPhone()];
+ if(name)s.name=name;
+ let reg=document.getElementById("shopRegion"),city=document.getElementById("shopCity");
+ if(reg&&reg.value)s.region=reg.value;
+ if(city&&city.value)s.city=city.value;
+ if(file){let d=await compress(file);if(d)s.logo=d}
+ save("ebozor-shops",shops);
+ document.getElementById("shopLogoInput").value="";
+ toast(tr("saved"));renderShops();
+}
 function renderChina(){
  let list=items.filter(p=>p.status==="active"&&p.origin==="china");
  list.sort((a,b)=>shopW(b)-shopW(a)||b.created-a.created);
@@ -1033,11 +1143,10 @@ function renderChina(){
 }
 function renderEverything(){
  renderQuick();renderCategories();applyLanguage();initLocations();updateSubcategories();
- renderSubcategories();renderHome();renderAllListings();renderFavorites();
+ renderSubcategories();renderHome();renderAllListings();renderFavorites();renderChina();
  if(pageNow==="profilePage")renderProfile();
  if(pageNow==="adminPage"&&adminOk)renderAdmin();
  if(pageNow==="shopsPage")renderShops();
- if(pageNow==="chinaPage")renderChina();
 }
 function init(){
  let savedLang=localStorage.getItem("ebozor-language");
@@ -1053,7 +1162,7 @@ function init(){
  }
  userWallet(myPhone());save("ebozor-wallets",wallets);
  applyLanguage();renderQuick();renderCategories();initLocations();updateSubcategories();
- renderHome();renderAllListings();renderFavorites();
+ renderHome();renderAllListings();renderFavorites();renderChina();
  if(profile.first||profile.phone)renderProfile();
 }
 init();
