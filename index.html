@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <title>Ebozor — O‘zbekiston onlayn bozori</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <style>
 :root{--blue:#1765e8;--pale:#edf3ff;--ink:#172033;--muted:#8b95a7;--line:#e7ebf2;--bg:#f4f6fb;--green:#159b65;--red:#d94b4b}
 *{box-sizing:border-box}
@@ -1418,6 +1419,67 @@ function init(){
  if(profile.first||profile.phone)renderProfile();
  updateNotifBadge();
 }
+const SUP_URL="https://tntiqlatopozaobzmfce.supabase.co";
+const SUP_KEY="sb_publishable_xZoyylGgaaYUyl-N3N9WvA_jO2G7W9k";
+const CLOUD_KEYS=["ebozor-items","ebozor-wallets","ebozor-topups","ebozor-shops","ebozor-shopreqs","ebozor-chats","ebozor-notifs","ebozor-orders","ebozor-admin"];
+const dbCloud=window.supabase?window.supabase.createClient(SUP_URL,SUP_KEY):null;
+let cloudTs=read("ebozor-cloudts",{});
+function save(k,v){
+ localStorage.setItem(k,JSON.stringify(v));
+ if(CLOUD_KEYS.includes(k)&&dbCloud)cloudPush(k,v);
+}
+async function cloudPush(k,v){
+ try{
+  let{error}=await dbCloud.from("ebozor_store").upsert({key:k,value:v},{onConflict:"key"});
+  if(error)console.log("push",k,error.message);
+ }catch(e){}
+}
+function cloudFresh(row){
+ let t=new Date(row.updated_at).getTime();
+ if(t>(cloudTs[row.key]||0)){cloudTs[row.key]=t;save("ebozor-cloudts",cloudTs);return true}
+ return false;
+}
+function reloadCloudData(){
+ items=read("ebozor-items",[]);
+ wallets=read("ebozor-wallets",{});
+ topups=read("ebozor-topups",[]);
+ shops=read("ebozor-shops",{});
+ shopReq=read("ebozor-shopreqs",[]);
+ chats=read("ebozor-chats",{});
+ notifs=read("ebozor-notifs",[]);
+ orders=read("ebozor-orders",[]);
+ adm=read("ebozor-admin",adm);
+ renderEverything();
+ if(pageNow==="chatPage")renderChat();
+ if(pageNow==="adminPage"&&adminOk)renderAdmin();
+ updateNotifBadge();
+}
+async function cloudPull(){
+ if(!dbCloud)return;
+ try{
+  let{data,error}=await dbCloud.from("ebozor_store").select("*");
+  if(error)return;
+  let changed=false;
+  (data||[]).forEach(row=>{
+   if(CLOUD_KEYS.includes(row.key)&&cloudFresh(row)){
+    localStorage.setItem(row.key,JSON.stringify(row.value));
+    changed=true;
+   }
+  });
+  if(changed)reloadCloudData();
+ }catch(e){}
+}
+function watchCloud(){
+ if(!dbCloud)return;
+ dbCloud.channel("ebozor").on("postgres_changes",{event:"*",schema:"public",table:"ebozor_store"},p=>{
+  let row=p.new;
+  if(row&&CLOUD_KEYS.includes(row.key)&&cloudFresh(row)){
+   localStorage.setItem(row.key,JSON.stringify(row.value));
+   reloadCloudData();
+  }
+ }).subscribe();
+}
+cloudPull();watchCloud();
 init();
 </script>
 </body>
