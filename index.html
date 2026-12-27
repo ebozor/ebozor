@@ -127,6 +127,7 @@ main{max-width:850px;margin:auto;padding:14px}
 .unread-badge{min-width:20px;height:20px;border-radius:10px;background:var(--red);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 6px;flex:0 0 auto}
 .notif-row{display:flex;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;font-size:13px}
 .notif-row.unread{border-left:4px solid var(--blue)}
+.check-thumb{width:44px;height:44px;border-radius:8px;object-fit:cover;margin-top:5px;border:1px solid var(--line)}
 @media(min-width:620px){main{padding:20px}.products{grid-template-columns:repeat(3,minmax(0,1fr))}.filter-row{grid-template-columns:repeat(3,1fr)}.filter-row .wide{grid-column:auto}}
 @media(max-width:360px){.category-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.brand-name{font-size:24px}.hero h1{font-size:21px}}
 </style>
@@ -219,8 +220,8 @@ main{max-width:850px;margin:auto;padding:14px}
  <div class="form-card">
   <div class="section-head"><h2 id="becomeShop">🏬 Do‘kon bo‘lish — paket tanlang</h2></div>
   <div class="two-col">
-   <button class="secondary" onclick="shopPkg('basic')" id="pkgBasicBtn">Asosiy · 50 000</button>
-   <button class="secondary" onclick="shopPkg('biz')" id="pkgBizBtn">Biznes · 150 000</button>
+   <button class="secondary" onclick="openPayPage('shop',0,'basic')" id="pkgBasicBtn">Asosiy · 50 000</button>
+   <button class="secondary" onclick="openPayPage('shop',0,'biz')" id="pkgBizBtn">Biznes · 150 000</button>
   </div>
   <small style="color:var(--muted);display:block;margin-top:9px" id="pkgHint"></small>
   <div id="myShopStatus" style="margin-top:10px"></div>
@@ -265,12 +266,12 @@ main{max-width:850px;margin:auto;padding:14px}
   <div style="font-size:24px;font-weight:900;color:var(--blue)" id="walletBalance">0 so‘m</div>
   <div id="walletPending" style="font-size:13px;color:#bd7627;font-weight:750;margin-top:6px"></div>
   <div class="two-col" style="margin-top:12px">
-   <button class="secondary" onclick="requestTopUp(10000)">+10 000</button>
-   <button class="secondary" onclick="requestTopUp(50000)">+50 000</button>
+   <button class="secondary" onclick="openPayPage('topup',10000)">+10 000</button>
+   <button class="secondary" onclick="openPayPage('topup',50000)">+50 000</button>
   </div>
   <div class="two-col" style="margin-top:8px">
-   <button class="secondary" onclick="requestTopUp(100000)">+100 000</button>
-   <button class="secondary" onclick="requestTopUp(500000)">+500 000</button>
+   <button class="secondary" onclick="openPayPage('topup',100000)">+100 000</button>
+   <button class="secondary" onclick="openPayPage('topup',500000)">+500 000</button>
   </div>
   <small style="color:var(--muted);display:block;margin-top:9px" id="walletNote"></small>
   <div id="walletHistory" style="margin-top:6px"></div>
@@ -353,6 +354,17 @@ main{max-width:850px;margin:auto;padding:14px}
  <div class="page-title" id="dealsTitle">Savdo</div>
  <div class="tabs" id="dealTabs"></div>
  <div id="dealsList"></div>
+</section>
+<section class="page" id="payPage">
+ <button class="back" onclick="showPage('profilePage')">← Orqaga</button>
+ <div class="page-title" id="payTitle">To‘lov</div>
+ <div class="form-card">
+  <div style="font-size:18px;font-weight:900;color:var(--blue);margin-bottom:12px" id="payAmountInfo"></div>
+  <div class="field"><label id="fCheckNum">Chek raqami (ixtiyoriy)</label><input id="checkNumInput" type="text"></div>
+  <div class="field"><label id="fCheckPhoto">Chek rasmi (majburiy)</label><input id="checkPhotoInput" type="file" accept="image/*"><small id="payHint">Rasm avtomatik kichraytiriladi.</small></div>
+  <small style="color:var(--muted);display:block;margin-bottom:12px" id="payNote"></small>
+  <button class="primary" onclick="submitPay()">Yuborish</button>
+ </div>
 </section>
 <section class="page" id="detailPage">
  <button class="back" onclick="goBack()" id="backDetail">← Orqaga</button>
@@ -443,7 +455,7 @@ noOrders:"Hozircha buyurtmalar yo‘q",voiceUnsupported:"Ovozli qidiruv bu brauz
 editSaved:"O‘zgarishlar saqlandi.",
 wallet:"Hamyon",needFunds:"Balansda yetarli mablag‘ yo‘q. Hamyonni to‘ldiring.",paidExtra:"E’lon uchun 10 000 so‘m yechildi.",
 goWallet:"Hamyon sahifasiga o‘tishmi?",noOps:"Hozircha operatsiyalar yo‘q",
-topupNote:"To‘lov sharti: summani adminga o‘tkazing, so‘rov tasdiqlangach hamyon to‘ldiriladi.",
+topupNote:"To‘lov sharti: summani adminga o‘tkazing, chek rasmini yuklang — tasdiqlangach hamyon to‘ldiriladi.",
 reqSent:"So‘rov yuborildi! Summani o‘tkazing:",thenWait:"Tasdiqlangach hamyon to‘ldiriladi.",
 pendingLbl:"Kutilayotgan to‘lovlar:",admTitle:"🛠️ Admin panel",admBal:"Umumiy balans",admReq:"Kutilayotgan",
 admReqTitle:"To‘lov so‘rovlari",admUsersTitle:"Foydalanuvchilar va hamyonlar",
@@ -451,7 +463,7 @@ admSetTitle:"Sozlamalar",admPayLabel:"Paynet / karta (xaridor ko‘radi)",admCod
 admNoReq:"So‘rov yo‘q",admApprove:"✓ Qabul",admReject:"✗ Rad",admPaid:"To‘langan",admRejected:"Rad etilgan",
 admUserEmpty:"Foydalanuvchilar yo‘q",admSaveBtn:"Saqlash",admApproved:"To‘lov qabul qilindi, balans to‘ldirildi.",
 admRejectedMsg:"So‘rov rad etildi.",admWrongCode:"Kod xato",admEnterCode:"Admin kodni kiriting:",
-checkPh:"Paynet chek raqamini kiriting",needCheck:"Chek raqamini kiriting — adminga tekshirish uchun",checkLbl:"Chek",
+needCheck:"Chek rasmini yuklang — adminga tekshirish uchun",checkLbl:"Chek",
 shopsTitle:"Do‘konlar",shopsSub:"Do‘konlar va savdo nuqtalari to‘g‘ridan-to‘g‘ri sizga sotadi",shopsEmpty:"Hozircha do‘konlar yo‘q. Do‘kon bo‘lish uchun pastdagi paketlardan birini tanlang.",
 chinaTitle:"Xitoydan tovarlar",chinaEmpty:"Hozircha Xitoy tovarlari yo‘q. E’lon joylashtirganda «Xitoydan» belgisini belgilang.",
 becomeShop:"🏬 Do‘kon bo‘lish — paket tanlang",pkgBasicLbl:"Asosiy · 50 000 so‘m/oy",pkgBizLbl:"Biznes · 150 000 so‘m/oy",
@@ -468,7 +480,9 @@ notifTitle:"🔔 Bildirishnomalar",notifEmpty:"Hozircha bildirishnomalar yo‘q"
 buyNow:"Sotib olish",orderSent:"Buyurtma yuborildi! Sotuvchi bilan chat ochildi.",selfAd:"Bu sizning e’loningiz.",
 dealTitle:"Savdo",dealPurch:"Xaridlar",dealSales:"Sotuvlar",myOrdersTab:"Buyurtmalar",noDeals:"Hozircha yozuvlar yo‘q",
 notifMsg:"💬 Yangi xabar",notifOrder:"🛒 Yangi buyurtma",notifTopup:"💰 Hisobingiz to‘ldirildi",notifTopupRej:"To‘lov so‘rovi rad etildi",
-notifPkgOk:"✅ Paket faollashtirildi",notifPkgNo:"Paket so‘rovi rad etildi"
+notifPkgOk:"✅ Paket faollashtirildi",notifPkgNo:"Paket so‘rovi rad etildi",
+topupTitle:"Hamyonni to‘ldirish",payTitle:"To‘lov",checkNum:"Chek raqami (ixtiyoriy)",checkPhoto:"Chek rasmi (majburiy)",
+needCheckPhoto:"Chek rasmini yuklang.",paySent:"So‘rov yuborildi! Chek adminga ko‘rinadi."
 },
 ru:{
 brandSub:"Онлайн-базар Узбекистана",search:"Ищите товар, услугу или объявление...",
@@ -495,7 +509,7 @@ noOrders:"Пока нет заказов",voiceUnsupported:"Голосовой �
 editSaved:"Изменения сохранены.",
 wallet:"Кошелёк",needFunds:"На балансе недостаточно средств. Пополните кошелёк.",paidExtra:"Списано 10 000 сум за объявление.",
 goWallet:"Перейти в кошелёк?",noOps:"Операций пока нет",
-topupNote:"Как пополнить: переведите сумму админу, после подтверждения заявки кошелёк пополнится.",
+topupNote:"Как пополнить: переведите сумму админу, загрузите фото чека — после подтверждения кошелёк пополнится.",
 reqSent:"Заявка отправлена! Переведите сумму:",thenWait:"После подтверждения кошелёк пополнится.",
 pendingLbl:"Ожидают подтверждения:",admTitle:"🛠️ Админ-панель",admBal:"Общий баланс",admReq:"Ожидают",
 admReqTitle:"Заявки на пополнение",admUsersTitle:"Пользователи и кошельки",
@@ -503,7 +517,7 @@ admSetTitle:"Настройки",admPayLabel:"Paynet / карта (видит п
 admNoReq:"Заявок нет",admApprove:"✓ Принять",admReject:"✗ Отклонить",admPaid:"Оплачено",admRejected:"Отклонено",
 admUserEmpty:"Пользователей нет",admSaveBtn:"Сохранить",admApproved:"Платёж принят, баланс пополнен.",
 admRejectedMsg:"Заявка отклонена.",admWrongCode:"Неверный код",admEnterCode:"Введите код админа:",
-checkPh:"Введите номер чека Paynet",needCheck:"Введите номер чека — админ сверит перевод",checkLbl:"Чек",
+needCheck:"Загрузите фото чека — админ сверит перевод",checkLbl:"Чек",
 shopsTitle:"Магазины",shopsSub:"Магазины и торговые точки продают напрямую",shopsEmpty:"Магазинов пока нет. Чтобы стать магазином, выберите пакет ниже.",
 chinaTitle:"Товары из Китая",chinaEmpty:"Товаров из Китая пока нет. При публикации отметьте «Из Китая».",
 becomeShop:"🏬 Стать магазином — выберите пакет",pkgBasicLbl:"Базовый · 50 000 сум/мес",pkgBizLbl:"Бизнес · 150 000 сум/мес",
@@ -520,24 +534,51 @@ notifTitle:"🔔 Уведомления",notifEmpty:"Уведомлений по
 buyNow:"Купить",orderSent:"Заказ отправлен! Открылся чат с продавцом.",selfAd:"Это ваше объявление.",
 dealTitle:"Сделки",dealPurch:"Покупки",dealSales:"Продажи",myOrdersTab:"Заказы",noDeals:"Записей пока нет",
 notifMsg:"💬 Новое сообщение",notifOrder:"🛒 Новый заказ",notifTopup:"💰 Кошелёк пополнен",notifTopupRej:"Заявка на пополнение отклонена",
-notifPkgOk:"✅ Пакет активирован",notifPkgNo:"Заявка на пакет отклонена"
+notifPkgOk:"✅ Пакет активирован",notifPkgNo:"Заявка на пакет отклонена",
+topupTitle:"Пополнение кошелька",payTitle:"Оплата",checkNum:"Номер чека (необязательно)",checkPhoto:"Фото чека (обязательно)",
+needCheckPhoto:"Загрузите фото чека.",paySent:"Заявка отправлена! Чек виден админу."
 }
 };
 const carModels={
-"Chevrolet":["Cobalt","Damas","Lacetti","Nexia 3","Spark","Malibu","Tracker","Onix","Captiva","Equinox","Tahoe"],
-"Daewoo":["Nexia","Matiz","Tico"],"Hyundai":["Accent","Elantra","Sonata","Tucson","Santa Fe"],
-"Kia":["K5","K8","Sportage","Sorento","Seltos"],"Toyota":["Camry","Corolla","Land Cruiser","RAV4","Prado"],
-"BYD":["Chazor","Song Plus","Han","Yuan Up","Destroyer 05"],"BMW":["3 Series","5 Series","X3","X5","X6"],
-"Mercedes-Benz":["C-Class","E-Class","S-Class","GLE","GLS"],"Volkswagen":["Jetta","Passat","Tiguan","Polo"],
-"Chery":["Tiggo 2","Tiggo 4","Tiggo 7","Tiggo 8"],"Geely":["Coolray","Atlas","Emgrand"],"Other":["Other"]
+"Chevrolet":["Cobalt","Damas","Labo","Lacetti","Nexia 1","Nexia 2","Nexia 3","Spark","Matiz","Malibu","Tracker","Onix","Captiva","Equinox","Tahoe","Gentra","Aveo","Cruze","Camaro","Silverado","Suburban","Traverse","Blazer"],
+"Daewoo":["Nexia","Matiz","Tico","Espero","Leganza","Nubira","Damás"],
+"Kia":["K2","K3","K5","K8","K9","Sportage","Sorento","Seltos","Ceed","Rio","Picanto","Carnival","Mohave","Stinger","Niro","Sonet","EV6"],
+"Hyundai":["Accent","Solaris","Elantra","Sonata","Tucson","Santa Fe","Creta","Palisade","i10","i20","i30","Staria","H-1","Porter","Venue","Bayon","Ioniq 5"],
+"Toyota":["Camry","Corolla","Auris","Yaris","Prius","RAV4","Land Cruiser","Land Cruiser Prado","Hilux","Fortuner","Highlander","Avalon","C-HR","Alphard","Hiace","Coaster","Supra","Aygo","Avensis","Verso","4Runner","Sequoia","Tacoma"],
+"BYD":["Chazor","Seal","Seagull","Song Plus","Song Pro","Han","Tang","Qin Plus","Destroyer 05","Yuan Plus","Yuan Up","Dolphin","F3","E2","Atto 3"],
+"BMW":["1 Series","2 Series","3 Series","4 Series","5 Series","6 Series","7 Series","8 Series","X1","X2","X3","X4","X5","X6","X7","Z4","M3","M5","i4","iX3"],
+"Mercedes-Benz":["A-Class","B-Class","C-Class","CLA","CLS","E-Class","S-Class","GLA","GLB","GLC","GLE","GLS","G-Class","EQC","EQS","V-Class","Sprinter","Maybach"],
+"Volkswagen":["Polo","Jetta","Passat","Passat CC","Golf","Tiguan","Touareg","Teramont","T-Roc","T-Cross","Arteon","Caddy","Transporter","Amarok","Beetle","ID.4"],
+"Chery":["Tiggo 2","Tiggo 3","Tiggo 4","Tiggo 5","Tiggo 7","Tiggo 8","Tiggo 9","Arrizo 5","Arrizo 8","QQ","Amulet","Fulwin"],
+"Geely":["Coolray","Atlas","Atlas Pro","Emgrand","Preface","Tugella","Azkarra","Okavango","GC6","MK"],
+"Haval":["H2","H3","H5","H6","H9","Jolion","F7","F7x","Dargo","Big Dog","Kuga"],
+"Exeed":["TXL","VX","LX","RX","TX","LX Plus","VX Plus"],
+"Lexus":["ES","GS","IS","LS","UX","NX","RX","LX","GX","TX","LC","RC"],
+"Nissan":["Almera","Qashqai","X-Trail","Juke","Note","Micra","Teana","Murano","Patrol","Navara","Sentra","Altima","Maxima","Leaf","Terrano"],
+"Mazda":["2","3","5","6","CX-3","CX-5","CX-9","CX-30","CX-60","MX-5","MPV","BT-50"],
+"Honda":["Civic","Accord","Fit","Jazz","CR-V","HR-V","Pilot","City","Insight","Odyssey"],
+"Ford":["Focus","Fiesta","Mondeo","Fusion","Escape","Explorer","Edge","Kuga","Ranger","F-150","Mustang","Transit","EcoSport","S-Max"],
+"Renault":["Logan","Sandero","Duster","Captur","Kaptur","Megane","Clio","Fluence","Koleos","Kangoo","Trafic","Arkana"],
+"Peugeot":["206","207","208","301","308","407","408","508","2008","3008","5008","Partner","Boxer"],
+"Citroën":["C-Elysee","C3","C4","C5","C4 Aircross","C3 Aircross","C5 Aircross","Berlingo","Jumpy","Jumper"],
+"Skoda":["Octavia","Superb","Fabia","Rapid","Kodiaq","Karoq","Kamiq","Yeti","Scala","Enyaq"],
+"Audi":["A3","A4","A5","A6","A7","A8","Q3","Q5","Q7","Q8","TT","e-tron"],
+"Opel":["Astra","Insignia","Corsa","Mokka","Grandland","Antara","Vivaro","Combo","Zafira"],
+"UAZ":["Patriot","Hunter","Buhanka (452)","Profi","Pickup"],
+"VAZ (Lada)":["2101","2106","2107","2109","2110","2114","Kalina","Priora","Granta","Vesta","Largus","Niva","Niva Legend","Niva Travel","XRAY","Samara"],
+"GAZ":["Volga 24","Volga 31029","Volga 31105","Siber","Gazelle","Gazelle Next","Sobol","Valdai","Chetka"],
+"Hongqi":["H5","HS5","HS7","H9","E-QM5"],
+"Other":["Other"]
 };
 const brandsBySub={
-"Smartfonlar":["Apple","Samsung","Xiaomi","Redmi","Honor","Huawei","OPPO","Vivo","Realme","OnePlus","Other"],
-"Смартфоны":["Apple","Samsung","Xiaomi","Redmi","Honor","Huawei","OPPO","Vivo","Realme","OnePlus","Other"],
-"Noutbuklar":["Apple","Lenovo","HP","Dell","Asus","Acer","MSI","Other"],
-"Ноутбуки":["Apple","Lenovo","HP","Dell","Asus","Acer","MSI","Other"],
-"Televizorlar":["Samsung","LG","Sony","Artel","TCL","Hisense","Other"],
-"Телевизоры":["Samsung","LG","Sony","Artel","TCL","Hisense","Other"]
+"Smartfonlar":["Apple","Samsung","Xiaomi","Redmi","POCO","Honor","Huawei","OPPO","Vivo","Realme","OnePlus","Nokia","Infinix","Tecno","Vortex","Artel","Google","Sony","Motorola","Nothing","iPhone orig.","Other"],
+"Смартфоны":["Apple","Samsung","Xiaomi","Redmi","POCO","Honor","Huawei","OPPO","Vivo","Realme","OnePlus","Nokia","Infinix","Tecno","Vortex","Artel","Google","Sony","Motorola","Nothing","iPhone orig.","Other"],
+"Planshetlar":["Apple","Samsung","Xiaomi","Huawei","Lenovo","Honor","Hipla","TCL","Alcatel","Other"],
+"Планшеты":["Apple","Samsung","Xiaomi","Huawei","Lenovo","Honor","Hipla","TCL","Alcatel","Other"],
+"Noutbuklar":["Apple","Lenovo","HP","Dell","Asus","Acer","MSI","Huawei","Honor","Xiaomi","Samsung","LG","Microsoft","Gigabyte","Razer","Other"],
+"Ноутбуки":["Apple","Lenovo","HP","Dell","Asus","Acer","MSI","Huawei","Honor","Xiaomi","Samsung","LG","Microsoft","Gigabyte","Razer","Other"],
+"Televizorlar":["Samsung","LG","Sony","Artel","TCL","Hisense","Xiaomi","Philips","Panasonic","Vortex","Skyworth","Haier","Konka","Other"],
+"Телевизоры":["Samsung","LG","Sony","Artel","TCL","Hisense","Xiaomi","Philips","Panasonic","Vortex","Skyworth","Haier","Konka","Other"]
 };
 let lang="uz",pageNow="homePage",backPage="homePage",activeCategory=-1,activeSub="all",profileTab="active",editingId=null;
 let items=read("ebozor-items",[]),favorites=read("ebozor-fav",[]),profile=read("ebozor-profile",{});
@@ -631,17 +672,44 @@ function renderDeals(){
   </div>`;
  }).join(""):`<div class="empty">${tr("noDeals")}</div>`;
 }
-function requestTopUp(amount){
- if(!(profile.phone||"").trim()){toast(lang==="uz"?"Avval profilga telefon raqamini kiriting.":"Сначала укажите телефон в профиле.");showPage("profilePage");return}
- let check=prompt(tr("checkPh"),"");
- if(check===null)return;
- check=check.trim();
- if(!check){toast(tr("needCheck"));return}
- topups.unshift({id:"rq"+Date.now()+Math.random().toString(16).slice(2,6),phone:myPhone(),name:[profile.first,profile.last].filter(Boolean).join(" "),amount,check,status:"pending",d:Date.now()});
- save("ebozor-topups",topups);
- renderWalletUI();
- toast(tr("reqSent")+" "+adm.pay+". "+tr("thenWait"));
+let payMode="topup",payAmount=0,payTier=null;
+function openPayPage(mode,amount,tier){
+ if(!(profile.phone||"").trim()){toast(tr("needPhoneChat"));showPage("profilePage");return}
+ payMode=mode;payAmount=amount;payTier=tier||null;
+ document.getElementById("payTitle").textContent=tr(mode==="shop"?"payTitle":"topupTitle");
+ document.getElementById("payAmountInfo").textContent=mode==="shop"?(tier==="biz"?tr("pkgBizLbl"):tr("pkgBasicLbl")):fmt(amount)+" so‘m";
+ document.getElementById("checkNumInput").value="";
+ document.getElementById("checkPhotoInput").value="";
+ document.getElementById("fCheckNum").textContent=tr("checkNum");
+ document.getElementById("fCheckPhoto").textContent=tr("checkPhoto");
+ document.getElementById("payNote").textContent=tr("topupNote")+" "+adm.pay;
+ showPage("payPage");
 }
+async function submitPay(){
+ let num=document.getElementById("checkNumInput").value.trim();
+ let file=document.getElementById("checkPhotoInput").files[0];
+ if(!file){toast(tr("needCheckPhoto"));return}
+ let img=await compress(file);
+ if(!img){toast(tr("needCheckPhoto"));return}
+ let rec={id:"rq"+Date.now()+Math.random().toString(16).slice(2,6),phone:myPhone(),name:[profile.first,profile.last].filter(Boolean).join(" "),check:num,checkImg:img,status:"pending",d:Date.now()};
+ if(payMode==="topup"){
+  rec.amount=payAmount;
+  topups.unshift(rec);
+  save("ebozor-topups",topups);
+  renderWalletUI();
+ }else{
+  rec.tier=payTier;
+  rec.amount=payTier==="biz"?PKG_BIZ:PKG_BASIC;
+  shopReq.unshift(rec);
+  save("ebozor-shopreqs",shopReq);
+  renderMyShopStatus();
+ }
+ toast(tr("paySent")+" "+adm.pay);
+ showPage("profilePage");
+}
+function viewImg(src){document.getElementById("vImg").src=src;document.getElementById("viewer").classList.add("on")}
+function viewTopImg(id){let r=topups.find(x=>x.id===id);if(r&&r.checkImg)viewImg(r.checkImg)}
+function viewPkgImg(id){let r=shopReq.find(x=>x.id===id);if(r&&r.checkImg)viewImg(r.checkImg)}
 function approveTopUp(id){
  let r=topups.find(x=>x.id===id);if(!r||r.status!=="pending")return;
  let w=userWallet(r.phone);
@@ -675,18 +743,6 @@ function clearRejected(){
  topups=topups.filter(r=>r.status!=="rejected");
  save("ebozor-topups",topups);renderAdmin();
 }
-function shopPkg(tier){
- if(!(profile.phone||"").trim()){toast(lang==="uz"?"Avval profilga telefon raqamini kiriting.":"Сначала укажите телефон в профиле.");showPage("profilePage");return}
- let amount=tier==="biz"?PKG_BIZ:PKG_BASIC;
- let check=prompt(tr("checkPh"),"");
- if(check===null)return;
- check=check.trim();
- if(!check){toast(tr("needCheck"));return}
- shopReq.unshift({id:"sp"+Date.now()+Math.random().toString(16).slice(2,6),phone:myPhone(),name:[profile.first,profile.last].filter(Boolean).join(" "),tier,amount,check,status:"pending",d:Date.now()});
- save("ebozor-shopreqs",shopReq);
- renderMyShopStatus();
- toast(tr("pkgPending")+" "+adm.pay);
-}
 function approveShopReq(id){
  let r=shopReq.find(x=>x.id===id);if(!r||r.status!=="pending")return;
  shops[r.phone]={tier:r.tier,until:Date.now()+30*86400000};
@@ -718,7 +774,9 @@ function applyLanguage(){
  admPayLabel:"admPayLabel",admCodeLabel:"admCodeLabel",admSaveBtn:"admSaveBtn",
  shopsTitle:"shopsTitle",shopsSub:"shopsSub",becomeShop:"becomeShop",chinaTitle:"chinaTitle",
  admShopReqTitle:"admShopReqTitle",myShopTitle:"myShopTitle",fShopName:"fShopName",fShopLogo:"fShopLogo",
- chatsTitle:"chatsTitle",notifTitle:"notifTitle",dealsTitle:"dealTitle"
+ fShopRegion:"region",fShopCity:"city",shopLocTitle:"location",
+ chatsTitle:"chatsTitle",notifTitle:"notifTitle",dealsTitle:"dealTitle",
+ fCheckNum:"checkNum",fCheckPhoto:"checkPhoto"
  };
  Object.entries(map).forEach(([id,key])=>{let el=document.getElementById(id);if(el)el.textContent=(id.startsWith("back")?"← "+tr(key):tr(key))});
  document.getElementById("searchInput").placeholder=tr("search");
@@ -752,7 +810,7 @@ function quickSection(i){
  if(i===0){openCategory(-1);return}
  if(i===1){showPage("shopsPage");return}
  if(i===2){showPage("chinaPage");return}
- openCategory(21);
+ openCategory(20);
 }
 function renderCategories(){
  document.getElementById("categoryGrid").innerHTML=C.map((c,i)=>`
@@ -1173,7 +1231,7 @@ function renderAdmin(){
  let list=filtered.slice(0,50);
  reqBox.innerHTML=list.length?list.map(r=>`
  <div class="adm-row">
-  <div><b>${esc(r.phone)}</b>${r.name?" · "+esc(r.name):""}<div style="color:var(--muted);font-size:12px;margin-top:3px">${new Date(r.d).toLocaleString("ru-RU")} · <b style="color:${r.status==="pending"?"#bd7627":(r.status==="paid"?"var(--green)":"var(--red)")}">${r.status==="pending"?fmt(r.amount)+" so‘m":(r.status==="paid"?tr("admPaid"):tr("admRejected"))}</b></div><div style="color:var(--blue);font-size:12px;font-weight:750;margin-top:2px">🧾 ${tr("checkLbl")}: ${esc(r.check||"—")}</div></div>
+  <div><b>${esc(r.phone)}</b>${r.name?" · "+esc(r.name):""}<div style="color:var(--muted);font-size:12px;margin-top:3px">${new Date(r.d).toLocaleString("ru-RU")} · <b style="color:${r.status==="pending"?"#bd7627":(r.status==="paid"?"var(--green)":"var(--red)")}">${r.status==="pending"?fmt(r.amount)+" so‘m":(r.status==="paid"?tr("admPaid"):tr("admRejected"))}</b></div><div style="display:flex;gap:8px;align-items:center;margin-top:2px"><div style="color:var(--blue);font-size:12px;font-weight:750">🧾 ${tr("checkLbl")}: ${esc(r.check||"—")}</div>${r.checkImg?`<img class="check-thumb" src="${r.checkImg}" onclick="viewTopImg('${r.id}')">`:""}</div></div>
   <div style="font-weight:900;white-space:nowrap">${r.status==="pending"?fmt(r.amount)+" so‘m":""}</div>
  </div>
  ${r.status==="pending"?`<div class="adm-actions"><button class="adm-ok" onclick="approveTopUp('${r.id}')">${tr("admApprove")}</button><button class="adm-no" onclick="rejectTopUp('${r.id}')">${tr("admReject")}</button></div>`:""}
@@ -1200,7 +1258,7 @@ function renderShopReqs(){
  let pend=shopReq.filter(r=>!admShopQ||(r.phone+" "+(r.name||"")+" "+(r.check||"")).toLowerCase().includes(admShopQ)).slice(0,50);
  box.innerHTML=pend.length?pend.map(r=>`
  <div class="adm-row">
-  <div><b>${esc(r.phone)}</b>${r.name?" · "+esc(r.name):""}<div style="color:var(--muted);font-size:12px;margin-top:3px">${new Date(r.d).toLocaleString("ru-RU")} · ${tr("admPkg")}: <b>${r.tier==="biz"?"Biznes ⭐":"Asosiy"}</b> · <b style="color:${r.status==="pending"?"#bd7627":(r.status==="paid"?"var(--green)":"var(--red)")}">${r.status==="pending"?fmt(r.amount)+" so‘m":(r.status==="paid"?tr("admPaid"):tr("admRejected"))}</b></div><div style="color:var(--blue);font-size:12px;font-weight:750;margin-top:2px">🧾 ${tr("checkLbl")}: ${esc(r.check||"—")}</div></div>
+  <div><b>${esc(r.phone)}</b>${r.name?" · "+esc(r.name):""}<div style="color:var(--muted);font-size:12px;margin-top:3px">${new Date(r.d).toLocaleString("ru-RU")} · ${tr("admPkg")}: <b>${r.tier==="biz"?"Biznes ⭐":"Asosiy"}</b> · <b style="color:${r.status==="pending"?"#bd7627":(r.status==="paid"?"var(--green)":"var(--red)")}">${r.status==="pending"?fmt(r.amount)+" so‘m":(r.status==="paid"?tr("admPaid"):tr("admRejected"))}</b></div><div style="display:flex;gap:8px;align-items:center;margin-top:2px"><div style="color:var(--blue);font-size:12px;font-weight:750">🧾 ${tr("checkLbl")}: ${esc(r.check||"—")}</div>${r.checkImg?`<img class="check-thumb" src="${r.checkImg}" onclick="viewPkgImg('${r.id}')">`:""}</div></div>
  </div>
  ${r.status==="pending"?`<div class="adm-actions"><button class="adm-ok" onclick="approveShopReq('${r.id}')">${tr("admApprove")}</button><button class="adm-no" onclick="rejectShopReq('${r.id}')">${tr("admReject")}</button></div>`:""}
  `).join(""):`<div style="color:var(--muted);font-size:12px;padding:6px 0">${tr("admNoReq")}</div>`;
@@ -1235,9 +1293,6 @@ function renderShops(){
   updateShopCities();
   if(mine&&mine.city)sc.value=mine.city;
  }
- let lt=document.getElementById("shopLocTitle");if(lt)lt.textContent=tr("location");
- let lr=document.getElementById("fShopRegion");if(lr)lr.textContent=tr("region");
- let lc=document.getElementById("fShopCity");if(lc)lc.textContent=tr("city");
  renderMyShopStatus();
 }
 function renderMyShopStatus(){
