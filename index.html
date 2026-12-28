@@ -1413,7 +1413,7 @@ function init(){
   save("ebozor-wallets",wallets);
   localStorage.removeItem("ebozor-wallet");
  }
- userWallet(myPhone());save("ebozor-wallets",wallets);
+ userWallet(myPhone());localStorage.setItem("ebozor-wallets",JSON.stringify(wallets));
  applyLanguage();renderQuick();renderCategories();initLocations();updateSubcategories();
  renderHome();renderAllListings();renderFavorites();renderChina();
  if(profile.first||profile.phone)renderProfile();
