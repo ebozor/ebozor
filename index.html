@@ -1107,3 +1107,381 @@ function submitTopup(){
  save("ebozor-topups",topups);cloudPush("ebozor-topups",topups);
  toast(tr("payDone"));showPage("walletPage");renderWalletUI();
 }
+// ===== ЗАКАЗЫ =====
+function openOrder(id){
+ let p=items.find(x=>x.id===id);if(!p)return;
+ if(p.owner===myPhone()){toast(lang==="ru"?"Это ваше объявление":"Bu sizning e’loningiz");return}
+ pendingPay={kind:"order",itemId:id,amount:p.price};
+ showPage("payPage");
+ let box=document.getElementById("payBox");
+ box.innerHTML=`<div class="form-card">
+  <div class="big-ic">🛒</div>
+  <h2 style="text-align:center">${esc(tr("orderTitle"))}</h2>
+  <div class="detail-line"><b>${esc(p.name)}</b> — ${fmt(p.price)}</div>
+  <div class="field" style="margin-top:10px"><label>${esc(tr("needAddress"))}</label><input id="orderAddress" placeholder="${esc(tr("addressPh"))}"></div>
+  <button class="primary" onclick="createOrder('${p.id}')">${esc(tr("orderBtn"))}</button>
+ </div>`;
+}
+function createOrder(id){
+ let p=items.find(x=>x.id===id);if(!p||!pendingPay||pendingPay.itemId!==id)return;
+ let addr=(document.getElementById("orderAddress").value||"").trim();
+ if(!addr){toast(tr("needAddress"));return}
+ let w=userWallet(myPhone());
+ if(w.balance<p.amount){toast(tr("wdNotEnough"));openPayPage("topup",p.amount-w.balance);return}
+ w.balance-=p.amount;
+ w.history.push({t:(lang==="ru"?"Покупка: ":"Xarid: ")+p.name,a:-p.amount,d:Date.now()});
+ save("ebozor-wallets",wallets);
+ let sw=userWallet(p.owner);
+ sw.balance+=p.amount;
+ sw.history.push({t:(lang==="ru"?"Продажа: ":"Savdo: ")+p.name,a:p.amount,d:Date.now()});
+ save("ebozor-wallets",wallets);
+ orders.push({id:"or"+Date.now(),itemId:id,buyer:myPhone(),buyerName:[profile.first,profile.last].filter(Boolean).join(" "),seller:p.owner,sellerName:sellerNameOf(p.owner),amount:p.price,address:addr,status:"new",d:Date.now()});
+ save("ebozor-orders",orders);cloudPush("ebozor-orders",orders);
+ notify(p.owner,"order",(lang==="ru"?"Новый заказ: ":"Yangi buyurtma: ")+p.name+" — "+fmt(p.amount));
+ pendingPay=null;
+ toast(tr("orderSuccess"));showPage("profilePage");renderProfileTab("deals");
+}
+function sellerNameOf(ph){
+ let pr=profiles[(ph||"").replace(/\D/g,"")]||{};
+ return [pr.first,pr.last].filter(Boolean).join(" ")||ph;
+}
+
+// ===== ЧАТЫ =====
+function chatKey(a,b){return [a,b].sort().join("|")}
+function chatMsgs(a,b){let k=chatKey(a,b);if(!chats[k])chats[k]=[];return chats[k]}
+function startChatWith(ph){ph=(ph||"").trim();if(!ph)return;chatPeer=ph;showPage("chatDetailPage");renderChatDetail()}
+function openOverlayChat(ph){startChatWith(ph)}
+function markPeerRead(peer){
+ chatMsgs(myPhone(),peer).forEach(m=>{if(m.by!==myPhone())m.r=true});
+ save("ebozor-chats",chats);cloudPush("ebozor-chats",chats);
+}
+function peerName(ph){
+ let pr=profiles[(ph||"").replace(/\D/g,"")]||{};
+ return [pr.first,pr.last].filter(Boolean).join(" ")||ph;
+}
+function renderChatList(){
+ let box=document.getElementById("chatList");if(!box)return;
+ let me=myPhone();let rows=[];
+ Object.keys(chats).forEach(k=>{
+  let arr=chats[k];if(!arr||!arr.length)return;
+  let parts=k.split("|");
+  if(parts[0]!==me&&parts[1]!==me)return;
+  let peer=parts[0]===me?parts[1]:parts[0];
+  rows.push({peer,last:arr[arr.length-1],unread:arr.filter(m=>m.by!==me&&!m.r).length});
+ });
+ rows.sort((a,b)=>b.last.d-a.last.d);
+ if(!rows.length){box.innerHTML=`<div class="empty">${esc(tr("noChats"))}</div>`;return}
+ box.innerHTML=rows.map(r=>`<div class="chat-item" onclick="startChatWith('${r.peer}')">
+  <div class="cavatar">${esc((peerName(r.peer)[0]||"?").toUpperCase())}</div>
+  <div style="flex:1;min-width:0"><b style="font-size:14px">${esc(peerName(r.peer))}</b><div style="font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.last.t)}</div></div>
+  ${r.unread?`<div class="unread-badge">${r.unread}</div>`:""}
+ </div>`).join("");
+}
+function renderChatInto(boxId,peer){
+ if(!peer)return;
+ markPeerRead(peer);
+ let box=document.getElementById(boxId);if(!box)return;
+ let arr=chatMsgs(myPhone(),peer);
+ box.innerHTML=`<div class="shop-head">
+  <div class="cavatar">${esc((peerName(peer)[0]||"?").toUpperCase())}</div>
+  <div style="flex:1;min-width:0"><b>${esc(peerName(peer))}</b><div style="font-size:12px;color:var(--muted)">${esc(peer)}</div></div>
+  <button class="bell-btn" onclick="location.href='tel:${esc(peer)}'">📞</button>
+ </div>
+ <div class="msgs-box">${arr.map(m=>`<div class="msg ${m.by===myPhone()?"out":"in"}">${esc(m.t)}<span class="mtime">${new Date(m.d).toLocaleTimeString(lang==="ru"?"ru-RU":"uz-UZ")}</span></div>`).join("")}</div>`;
+ let inp=document.getElementById("chatInput");if(inp)inp.value="";
+}
+function renderChatDetail(){renderChatInto("chatDetailBox",chatPeer)}
+function renderOverlayChat(){renderChatInto("overlayChatBox",overlayPeer)}
+function sendMessage(){
+ if(!chatPeer)return;
+ let inp=document.getElementById("chatInput");
+ let t=(inp.value||"").trim();if(!t)return;
+ chatMsgs(myPhone(),chatPeer).push({by:myPhone(),t:t,d:Date.now()});
+ save("ebozor-chats",chats);cloudPush("ebozor-chats",chats);
+ inp.value="";
+ notifyChat(chatPeer,(lang==="ru"?"Новое сообщение":"Yangi xabar"));
+ renderChatDetail();renderChatList();
+}
+function notifyChat(peer,text){
+ if(!notifs[peer])notifs[peer]=[];
+ notifs[peer].unshift({t:text,type:"chat",from:myPhone(),d:Date.now(),read:false});
+ notifs[peer]=notifs[peer].slice(0,60);
+ save("ebozor-notifs",notifs);cloudPush("ebozor-notifs",notifs);
+ updateNotifBadge();
+}
+
+// ===== УВЕДОМЛЕНИЯ =====
+function timeStr(d){return new Date(d).toLocaleString(lang==="ru"?"ru-RU":"uz-UZ")}
+function renderNotifs(){
+ let box=document.getElementById("notifList");if(!box)return;
+ if(!notifs[myPhone()])notifs[myPhone()]=[];
+ let list=notifs[myPhone()];
+ updateNotifBadge();
+ if(!list.length){box.innerHTML=`<div class="empty">${esc(tr("noNotifs"))}</div>`;return}
+ box.innerHTML=`<button class="secondary" style="margin-bottom:10px" onclick="markAllRead()">${esc(tr("readAll"))}</button>`+
+  list.map((n,i)=>`<div class="notif-row ${n.read?"":"unread"}" onclick="openNotif(${i})"><div style="flex:1"><div>${esc(n.t)}</div><div class="notif-time">${timeStr(n.d)}</div></div><div>${n.read?"":"🔵"}</div></div>`).join("");
+}
+function openNotif(i){
+ let list=notifs[myPhone()]||[];
+ let n=list[i];if(!n)return;
+ n.read=true;save("ebozor-notifs",notifs);cloudPush("ebozor-notifs",notifs);updateNotifBadge();
+ if(n.type==="chat"&&n.from)openOverlayChat(n.from);
+ renderNotifs();
+}
+function markAllRead(){
+ (notifs[myPhone()]||[]).forEach(n=>n.read=true);
+ save("ebozor-notifs",notifs);cloudPush("ebozor-notifs",notifs);
+ updateNotifBadge();renderNotifs();toast(tr("allRead"));
+}
+
+// ===== АДМИН-ПАНЕЛЬ =====
+function adminLogin(){
+ let v=(document.getElementById("adminPass").value||"").trim();
+ if(v!==String(admPassword)){toast(lang==="ru"?"Неверный пароль":"Parol xato");return}
+ adminOk=true;renderAdmin();
+}
+function renderAdmin(){
+ let lb=document.getElementById("adminLoginBox");if(lb)lb.style.display=adminOk?"none":"block";
+ let bd=document.getElementById("adminBody");if(bd)bd.style.display=adminOk?"block":"none";
+ if(!adminOk)return;
+ renderAdmStats();renderAdmRequests();renderAdmWithdraws();renderAdmUsers();renderAdmListings();
+}
+function renderAdmStats(){
+ let s=document.getElementById("admStats");if(!s)return;
+ let st=[
+  [Object.keys(profiles).length,tr("statUsers")],
+  [items.filter(x=>x.status!=="deleted").length,tr("statListings")],
+  [orders.length,tr("statOrders")],
+  [topups.filter(t=>t.status==="pending").length+withdraws.filter(w=>w.status==="pending").length,tr("statRequests")]
+ ];
+ s.innerHTML=st.map(x=>`<div class="stat"><strong>${x[0]}</strong><span>${esc(x[1])}</span></div>`).join("");
+}
+function creditWallet(ph,amount,label){
+ let w=userWallet(ph);w.balance+=amount;
+ w.history.push({t:label,a:amount,d:Date.now()});
+ save("ebozor-wallets",wallets);
+}
+function renderAdmRequests(){
+ let box=document.getElementById("admRequests");if(!box)return;
+ let b1=document.getElementById("admBulkBtn");if(b1)b1.textContent=tr("admBulkBtn");
+ let b2=document.getElementById("admBulkOkBtn");if(b2)b2.textContent=tr("bulkApprove");
+ let list=topups.filter(t=>t.status==="pending");
+ if(!list.length){box.innerHTML=`<div class="empty" style="padding:14px">${esc(tr("admEmpty"))}</div>`;return}
+ box.innerHTML=list.map(t=>`<div class="adm-row"><div>${esc(t.phone)}<div style="font-size:11px;color:var(--muted)">${fmt(t.amount)} · ${esc(t.method)} · ${timeStr(t.d)}</div></div><div class="adm-actions"><button class="adm-ok" onclick="approveTopup('${t.id}')">✓</button><button class="adm-no" onclick="rejectTopup('${t.id}')">✕</button></div></div>`).join("");
+}
+function approveTopup(id){
+ let t=topups.find(x=>x.id===id);if(!t||t.status!=="pending")return;
+ t.status="approved";save("ebozor-topups",topups);cloudPush("ebozor-topups",topups);
+ creditWallet(t.phone,t.amount,(lang==="ru"?"Пополнение ":"Hisob to‘ldirildi ")+t.method);
+ notify(t.phone,"pay",tr("admApprovedMsg"));
+ renderAdmin();toast(tr("admApproved"));
+}
+function rejectTopup(id){
+ let t=topups.find(x=>x.id===id);if(!t||t.status!=="pending")return;
+ t.status="rejected";save("ebozor-topups",topups);cloudPush("ebozor-topups",topups);
+ notify(t.phone,"pay",tr("admRejectedMsg"));
+ renderAdmin();toast(tr("admRejected"));
+}
+function bulkReject(){
+ let list=topups.filter(t=>t.status==="pending");
+ if(!list.length)return;
+ if(!confirm(lang==="ru"?"Отклонить все заявки?":"Barcha so‘rovlarni rad etilsinmi?"))return;
+ list.forEach(t=>{t.status="rejected";notify(t.phone,"pay",tr("admRejectedMsg"))});
+ save("ebozor-topups",topups);cloudPush("ebozor-topups",topups);
+ renderAdmin();
+}
+function admBulkApprove(){
+ let list=topups.filter(t=>t.status==="pending");
+ if(!list.length)return;
+ if(!confirm(lang==="ru"?"Принять все заявки?":"Barcha so‘rovlarni qabul qilinsinmi?"))return;
+ list.forEach(t=>{t.status="approved";creditWallet(t.phone,t.amount,(lang==="ru"?"Пополнение ":"Hisob to‘ldirildi ")+t.method);notify(t.phone,"pay",tr("admApprovedMsg"))});
+ save("ebozor-topups",topups);cloudPush("ebozor-topups",topups);
+ renderAdmin();toast(tr("admApproved"));
+}
+function renderAdmWithdraws(){
+ let box=document.getElementById("admWithdraws");if(!box)return;
+ let list=withdraws.filter(w=>w.status==="pending");
+ if(!list.length){box.innerHTML=`<div class="empty" style="padding:14px">${esc(tr("admWdEmpty"))}</div>`;return}
+ box.innerHTML=list.map(w=>`<div class="adm-row"><div>${esc(w.name||w.phone)}<div style="font-size:11px;color:var(--muted)">${fmt(w.amount)} · ${esc(w.card)} · ${timeStr(w.d)}</div></div><div class="adm-actions"><button class="adm-ok" onclick="wdApprove('${w.id}')">✓</button><button class="adm-no" onclick="wdReject('${w.id}')">✕</button></div></div>`).join("");
+}
+function wdApprove(id){
+ let w=withdraws.find(x=>x.id===id);if(!w||w.status!=="pending")return;
+ w.status="done";save("ebozor-withdraws",withdraws);cloudPush("ebozor-withdraws",withdraws);
+ notify(w.phone,"pay",tr("notifWdOk"));
+ renderAdmin();toast(tr("admApproved"));
+}
+function wdReject(id){
+ let w=withdraws.find(x=>x.id===id);if(!w||w.status!=="pending")return;
+ w.status="rejected";save("ebozor-withdraws",withdraws);cloudPush("ebozor-withdraws",withdraws);
+ creditWallet(w.phone,w.amount,lang==="ru"?"Возврат вывода":"Chiqarish qaytarildi");
+ notify(w.phone,"pay",tr("notifWdNo"));
+ renderAdmin();toast(tr("admRejected"));
+}
+function renderAdmUsers(){
+ let box=document.getElementById("admUsers");if(!box)return;
+ let list=Object.keys(profiles);
+ if(!list.length){box.innerHTML=`<div class="empty" style="padding:14px">${esc(tr("admEmpty"))}</div>`;return}
+ box.innerHTML=list.map(p=>{
+  let pr=profiles[p]||{};
+  let roles={shop:tr("roleShop"),china:tr("roleChina"),pharm:tr("rolePharm")};
+  return`<div class="adm-row"><div>+${esc(p)}<div style="font-size:11px;color:var(--muted)">${esc([pr.first,pr.last].filter(Boolean).join(" "))||"—"}${pr.role?" · "+esc(roles[pr.role]||pr.role):""}</div></div><b>${fmt(userWallet("+"+p).balance)}</b></div>`;
+ }).join("");
+}
+function renderAdmListings(){
+ let box=document.getElementById("admListings");if(!box)return;
+ let list=items.filter(x=>x.status!=="deleted").slice(-50).reverse();
+ if(!list.length){box.innerHTML=`<div class="empty" style="padding:14px">${esc(tr("admEmpty"))}</div>`;return}
+ box.innerHTML=list.map(p=>`<div class="adm-row"><div>${esc(p.name)}<div style="font-size:11px;color:var(--muted)">${fmt(p.price)} · ${esc(p.owner||"")} · ${timeStr(p.created)}</div></div><div class="adm-actions"><button class="mini-btn" style="color:var(--red)" onclick="admDelListing('${p.id}')">🗑</button></div></div>`).join("");
+}
+function admDelListing(id){
+ if(!confirm(tr("confirmDel")))return;
+ items=items.filter(x=>x.id!==id);
+ save("ebozor-items",items);cloudPush("ebozor-items",items);
+ renderAllListings();renderAdmin();
+}
+// ===== ЗАГРУЗКА ТОВАРОВ ИЗ ФАЙЛА =====
+function renderBulkLabels(){
+ let t=document.getElementById("uploadTitleLbl");if(t)t.textContent=tr("uploadTitle");
+ let b=document.getElementById("tplBtn");if(b)b.textContent=tr("tplBtn");
+ let u=document.getElementById("uploadBtnLbl");if(u)u.textContent=tr("uploadBtn");
+}
+function downloadTemplate(){
+ let head=lang==="ru"?T.ru.tplRu:T.uz.tplUz;
+ let sample=head+"\nIphone 15;12000000;Yangi;Elektronika\nDivan;2500000;Sofa 3-mestniy;Uy-jihozlar\n";
+ let blob=new Blob(["\ufeff"+sample],{type:"text/csv;charset=utf-8"});
+ let a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);
+ a.download="ebozor-template.csv";
+ a.click();
+}
+function findCategory(name){
+ let n=(name||"").toLowerCase().trim();
+ for(let i=0;i<C.length;i++){
+  if(C[i][1].toLowerCase()===n||C[i][2].toLowerCase()===n)return i;
+  for(let j=0;j<C[i][3].length;j++){
+   if(C[i][3][j][0].toLowerCase()===n||C[i][3][j][1].toLowerCase()===n)return i;
+  }
+ }
+ return 0;
+}
+function parseCsvLine(line){
+ let out=[],cur="",q=false;
+ for(let i=0;i<line.length;i++){
+  let ch=line[i];
+  if(ch==='"'){if(q&&line[i+1]==='"'){cur+='"';i++}else q=!q}
+  else if(ch===";"&&!q){out.push(cur);cur=""}
+  else cur+=ch;
+ }
+ out.push(cur);
+ return out;
+}
+function handleBulkFile(input){
+ let f=input.files[0];if(!f)return;
+ let rep=document.getElementById("bulkReport");
+ let name=f.name.toLowerCase();
+ if(name.endsWith(".xlsx")||name.endsWith(".xls")){
+  let r=new FileReader();
+  r.onload=e=>{
+   try{
+    let wb=XLSX.read(e.target.result,{type:"array"});
+    let rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1});
+    applyBulkRows(rows);
+   }catch(err){if(rep)rep.textContent=tr("uploadErr")}
+  };
+  r.readAsArrayBuffer(f);
+ }else{
+  let r=new FileReader();
+  r.onload=e=>applyBulkRows(String(e.target.result).split(/\r?\n/).map(l=>parseCsvLine(l)));
+  r.readAsText(f,"utf-8");
+ }
+ input.value="";
+}
+function applyBulkRows(rows){
+ let rep=document.getElementById("bulkReport");
+ let ok=0,fail=0;
+ rows.forEach((cells,idx)=>{
+  if(idx===0)return;
+  let nm=(cells[0]||"").toString().trim();
+  let price=Number((cells[1]||"").toString().replace(/\D/g,""));
+  let desc=(cells[2]||"").toString().trim();
+  let cat=(cells[3]||"").toString().trim();
+  if(!nm||!price){fail++;return}
+  items.unshift({id:"eb"+Date.now()+Math.floor(Math.random()*1000),name:nm,price,description:desc,condition:"new",category:findCategory(cat),subcategory:-1,specs:{},photos:[],created:Date.now(),views:0,owner:myPhone(),status:"active",origin:profile.role==="china"?"china":"local",premiumUntil:0,region:"",city:"",phone:profile.phone||""});
+  ok++;
+ });
+ save("ebozor-items",items);cloudPush("ebozor-items",items);
+ if(rep)rep.textContent=(lang==="ru"?"Добавлено ":"Qo‘shildi ")+ok+" "+tr("uploadDone")+(fail?" · "+fail+" "+tr("uploadErr"):"");
+ renderAllListings();renderProfile();
+ toast(ok+" "+tr("uploadDone"));
+}
+
+// ===== ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ =====
+async function cloudPush(key,val){
+ if(!supabase)return;
+ try{
+  await supabase.from("ebozor_cloud").upsert({key:key,val:JSON.stringify(val)},{onConflict:"key"});
+ }catch(e){}
+}
+async function cloudPull(){
+ if(!supabase)return;
+ let names={};
+ for(let i=0;i<CLOUD_KEYS.length;i++){
+  try{
+   let res=await supabase.from("ebozor_cloud").select("key,val").eq("key",CLOUD_KEYS[i]);
+   if(res.error||!res.data||!res.data.length)continue;
+   let remote=null;
+   try{remote=JSON.parse(res.data[0].val)}catch(e){continue}
+   if(remote==null)continue;
+   let k=CLOUD_KEYS[i];
+   if(k==="ebozor-admin"){if(remote&&remote.pay)admPassword=remote;continue}
+   let local=read(k,null);
+   let lsz=local==null?0:JSON.stringify(local).length;
+   let rsz=JSON.stringify(remote).length;
+   if(rsz>lsz){
+    save(k,remote);
+    if(k==="ebozor-items")items=remote;
+    else if(k==="ebozor-wallets")wallets=remote;
+    else if(k==="ebozor-orders")orders=remote;
+    else if(k==="ebozor-topups")topups=remote;
+    else if(k==="ebozor-withdraws")withdraws=remote;
+    else if(k==="ebozor-profiles")profiles=remote;
+    else if(k==="ebozor-chats")chats=remote;
+    else if(k==="ebozor-notifs")notifs=remote;
+    else if(k==="ebozor-shops")shops=remote;
+   }
+  }catch(e){}
+ }
+ updateNotifBadge();
+}
+// ===== ЗАПУСК =====
+function renderAll(){
+ applyLanguage();
+ renderBottomNav();
+ renderCategoryGrid();
+ renderAllListings();
+ updateNotifBadge();
+}
+async function start(){
+ if(typeof Telegram!=="undefined"&&Telegram.WebApp){
+  try{
+   Telegram.WebApp.ready();
+   Telegram.WebApp.expand();
+   let u=Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user;
+   if(u&&u.phone_number){
+    profile.phone=u.phone_number;
+    if(!profile.first&&u.first_name)profile.first=u.first_name;
+    if(!profile.last&&u.last_name)profile.last=u.last_name;
+    save("ebozor-profile",profile);
+   }
+  }catch(e){}
+ }
+ await cloudPull();
+ if(!profile.phone){showLogin();return}
+ renderAll();
+ if(!document.getElementById("addCategory").options.length)fillCats();
+ renderProfile();
+}
+start();
+</script>
+</body>
+</html>
