@@ -1835,6 +1835,145 @@ function restoreAll(inp){
  let _ra=renderAdmin;
  renderAdmin=function(){_ra();renderAdmExtra()};
 })();
+/* ===== EBOZOR PATCH: bepul do‘kon, narx yordamchisi, pul chiqarish, xavfsiz bitim ===== */
+T.uz.becomeShop="🏬 Do‘kon bo‘lish — bepul";
+T.ru.becomeShop="🏬 Стать магазином — бесплатно";
+T.uz.shopsEmpty="Hozircha do‘kon yo‘q. Do‘kon bo‘lish bepul — pastdagi tugma.";
+T.ru.shopsEmpty="Магазинов пока нет. Стать магазином можно бесплатно — кнопка ниже.";
+T.uz.shopFreeBtn="🏪 Do‘kon yaratish (bepul)";T.ru.shopFreeBtn="🏪 Создать магазин (бесплатно)";
+T.uz.withdrawTitle="💸 Pul chiqarish";T.ru.withdrawTitle="💸 Вывод денег";
+T.uz.withdrawSumLbl="Summa (so‘m)";T.ru.withdrawSumLbl="Сумма (so‘m)";
+T.uz.withdrawCardLbl="Karta raqami (Uzcard/Humo/Payme)";T.ru.withdrawCardLbl="Номер карты (Uzcard/Humo/Payme)";
+T.uz.withdrawSendBtn="Yuborish";T.ru.withdrawSendBtn="Отправить";
+T.uz.withdrawNoMoney="Balansda yetarli mablag‘ yo‘q";T.ru.withdrawNoMoney="Недостаточно средств на балансе";
+T.uz.withdrawCardErr="Karta raqamini to‘liq kiriting";T.ru.withdrawCardErr="Введите полный номер карты";
+T.uz.withdrawSent="So‘rov adminga yuborildi. Summa balansdan yechildi.";T.ru.withdrawSent="Заявка отправлена админу. Сумма списана с баланса.";
+T.uz.wStatusPend="Kutilmoqda";T.ru.wStatusPend="Ожидает";
+T.uz.wStatusPaid="To‘landi";T.ru.wStatusPaid="Выплачено";
+T.uz.wStatusRej="Rad etildi";T.ru.wStatusRej="Отклонено";
+
+function createShopFree(){
+ let me=myPhone();
+ if(!me){toast(tr("needPhoneChat"));showPage("profilePage");return}
+ let s=shops[me]||{name:"",logo:""};
+ s.tier=s.tier||"basic";
+ if(!s.until||s.until<Date.now())s.until=Date.now()+100*365*86400000;
+ shops[me]=s;save("ebozor-shops",shops);
+ toast(lang==="uz"?"Do‘kon yaratildi — bepul!":"Магазин создан — бесплатно!");
+ renderEverything();
+}
+
+let withdrawals=read("ebozor-withdrawals",[])||[];
+
+function startWithdraw(){let f=document.getElementById("withdrawForm");if(f)f.style.display=f.style.display==="none"?"block":"none"}
+function confirmWithdraw(){
+ let me=myPhone();
+ if(!me){toast(tr("needPhoneChat"));showPage("profilePage");return}
+ let sum=parseInt(String(document.getElementById("withdrawSum").value).replace(/\D/g,""),10)||0;
+ let card=String(document.getElementById("withdrawCard").value).replace(/[^0-9]/g,"");
+ let min=adm.minWithdraw||50000;
+ if(!sum||sum<min){toast((lang==="uz"?"Minimal summa: ":"Минимальная сумма: ")+fmt(min)+" so‘m");return}
+ if(card.length<9){toast(tr("withdrawCardErr"));return}
+ let w=userWallet(me);
+ if(w.balance<sum){toast(tr("withdrawNoMoney"));return}
+ w.balance-=sum;w.history.push({t:(lang==="uz"?"Pul chiqarish so‘rovi":"Заявка на вывод"),a:-sum,d:Date.now()});
+ save("ebozor-wallets",wallets);
+ let r={id:"wd"+Date.now(),phone:me,name:((profile.first||"")+" "+(profile.last||"")).trim(),amount:sum,card:card,status:"pending",d:Date.now()};
+ withdrawals.push(r);save("ebozor-withdrawals",withdrawals);
+ sendTelegram("💸 Ebozor: pul chiqarish — "+r.name+" "+me+" — "+fmt(sum)+" so‘m → "+card);
+ toast(tr("withdrawSent"));
+ document.getElementById("withdrawSum").value="";document.getElementById("withdrawCard").value="";
+ document.getElementById("withdrawForm").style.display="none";
+ renderWalletUI();
+}
+function renderWithdrawList(){
+ let el=document.getElementById("withdrawList");if(!el)return;
+ let list=withdrawals.filter(r=>r.phone===myPhone()).slice().reverse().slice(0,5);
+ el.innerHTML=list.length?list.map(r=>'<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px"><span>'+esc(r.card.slice(0,4))+"···"+esc(r.card.slice(-4))+' · <span style="color:var(--muted)">'+(r.status==="pending"?tr("wStatusPend"):r.status==="paid"?tr("wStatusPaid"):tr("wStatusRej"))+'</span></span><span style="font-weight:800">'+fmt(r.amount)+"</span></div>").join(""):"";
+}
+
+function dealPay(id){let o=orders.find(x=>x.id===id);if(!o||o.status!=="new"||o.buyer!==myPhone())return;let w=userWallet(o.buyer);if(w.balance<o.amount){toast(tr("withdrawNoMoney"));return}w.balance-=o.amount;w.history.push({t:(lang==="uz"?"Xavfsiz bitim — pul bloklandi":"Безопасная сделка — деньги заблокированы"),a:-o.amount,d:Date.now()});save("ebozor-wallets",wallets);o.status="paid";save("ebozor-orders",orders);notify(o.seller,"order",lang==="uz"?"💰 Xaridor to‘ladi — buyumni yuboring":"💰 Покупатель оплатил — отправьте товар");renderDeals();renderWalletUI()}
+function dealShip(id){let o=orders.find(x=>x.id===id);if(!o||o.status!=="paid"||o.seller!==myPhone())return;o.status="shipped";save("ebozor-orders",orders);notify(o.buyer,"order",lang==="uz"?"📦 Buyurtma yuborildi":"📦 Заказ отправлен");renderDeals()}
+function dealReceive(id){let o=orders.find(x=>x.id===id);if(!o||o.status!=="shipped"||o.buyer!==myPhone())return;o.status="done";let w=userWallet(o.seller);w.balance+=o.amount;w.history.push({t:(lang==="uz"?"Bitim yakunlandi":"Сделка завершена"),a:o.amount,d:Date.now()});save("ebozor-wallets",wallets);save("ebozor-orders",orders);notify(o.seller,"order",lang==="uz"?"✅ Pul o‘tkazildi":"✅ Деньги переведены");renderEverything()}
+function dealDispute(id){let o=orders.find(x=>x.id===id);if(!o||o.status==="done")return;o.status="disputed";save("ebozor-orders",orders);sendTelegram("⚖️ Ebozor shikoyat: "+id+" — "+fmt(o.amount)+" so‘m");renderDeals()}
+
+function renderDeals(){
+ let me=myPhone();
+ let tabs=document.getElementById("dealTabs");
+ if(tabs)tabs.innerHTML=[["purch",tr("dealPurch")],["sales",tr("dealSales")],["sold",tr("myOrdersTab")]].map(x=>'<button class="tab '+(dealTab===x[0]?"active":"")+'" onclick="setDealTab(\''+x[0]+'\')">'+x[1]+"</button>").join("");
+ let box=document.getElementById("dealsList");if(!box)return;
+ let list;
+ if(dealTab==="purch")list=orders.filter(o=>o.buyer===me);
+ else if(dealTab==="sales")list=orders.filter(o=>o.seller===me);
+ else list=items.filter(p=>p.owner===me&&p.status==="sold");
+ box.innerHTML=list.length?list.map(o=>{
+  if(dealTab==="sold"){return '<div class="chat-item" onclick="openDetail(\''+o.id+'\')"><div class="cavatar">📦</div><div style="flex:1;min-width:0"><div style="font-weight:900;font-size:14px">'+esc(o.name)+'</div><div style="color:var(--green);font-size:12px;margin-top:3px">'+fmt(o.price)+" so‘m · "+tr("tabSold")+"</div></div></div>"}
+  let it=items.find(x=>x.id===o.item);
+  let peer=dealTab==="purch"?o.seller:o.buyer;
+  let st=({new:lang==="uz"?"To‘lov kutilmoqda":"Ожидает оплату",paid:lang==="uz"?"To‘langan — yuborilishi kutilmoqda":"Оплачено — ждёт отправки",shipped:lang==="uz"?"Yuborildi — qabul kutilmoqda":"Отправлено — ждёт подтверждения",done:lang==="uz"?"Bajarildi ✅":"Завершено ✅",disputed:lang==="uz"?"Shikoyat — admin ko‘radi":"Спор — решает админ"})[o.status]||o.status;
+  let btns="";
+  if(dealTab==="purch"){
+   if(o.status==="new")btns='<button class="secondary" style="padding:8px 12px" onclick="dealPay(\''+o.id+'\')">💸 To‘lash</button>';
+   if(o.status==="shipped")btns='<button class="primary" style="padding:8px 12px" onclick="dealReceive(\''+o.id+'\')">✅ Qabul qildim</button>';
+   if(o.status==="paid"||o.status==="shipped")btns+=' <button class="secondary" style="padding:8px 12px" onclick="dealDispute(\''+o.id+'\')">⚠️ Shikoyat</button>';
+  }else{
+   if(o.status==="paid")btns='<button class="primary" style="padding:8px 12px" onclick="dealShip(\''+o.id+'\')">📤 Yuborildi</button>';
+  }
+  return '<div class="chat-item" onclick="openChatWith(\''+esc(peer)+'\',\''+o.item+'\')"><div class="cavatar">🛒</div><div style="flex:1;min-width:0"><div style="font-weight:900;font-size:14px">'+esc(it?it.name:"—")+'</div><div style="color:var(--muted);font-size:12px;margin-top:3px">'+fmt(o.amount)+" so‘m · "+new Date(o.d).toLocaleDateString("ru-RU")+" · "+esc(peer)+'</div><div style="font-size:12px;font-weight:700;margin-top:3px">'+st+"</div></div>"+(btns?'<div style="white-space:nowrap">'+btns+"</div>":'<div style="color:var(--blue);font-weight:800;font-size:12px;white-space:nowrap">✉ '+tr("writeSeller")+"</div>")+"</div>";
+ }).join(""):'<div class="empty">'+tr("noDeals")+"</div>";
+}
+
+function renderAdmExtra(){
+ let ap=document.getElementById("adminPage");if(!ap||!adminOk)return;
+ let box=document.getElementById("admExtraBox");
+ if(!box){box=document.createElement("div");box.id="admExtraBox";box.className="form-card";
+  box.innerHTML='<div class="section-head"><h2>⚖️ '+(lang==="uz"?"Shikoyat qilingan bitimlar":"Спорные сделки")+'</h2></div><div id="admDisputes"></div><div class="section-head" style="margin-top:14px"><h2>💸 '+(lang==="uz"?"Pul chiqarish so‘rovlari":"Заявки на вывод")+'</h2></div><div class="field"><label>'+(lang==="uz"?"Minimal chiqarish summasi (so‘m)":"Минимальная сумма вывода (so‘m)")+'</label><input id="admMinWd" type="number"></div><div id="admWdList"></div>';
+  ap.appendChild(box);}
+ let mw=document.getElementById("admMinWd");
+ if(mw&&String(mw.value)==="")mw.value=adm.minWithdraw||50000;
+ let dEl=document.getElementById("admDisputes");
+ let disp=orders.filter(o=>o.status==="disputed").slice().reverse();
+ dEl.innerHTML=disp.length?disp.map(o=>{let it=items.find(x=>x.id===o.item);return '<div style="padding:8px 0;border-bottom:1px solid var(--line);font-size:13px"><b>'+esc(it?it.name:"—")+"</b> · "+fmt(o.amount)+' so‘m<br><span style="color:var(--muted)">'+esc(o.buyer)+" → "+esc(o.seller)+'</span><div class="two-col" style="margin-top:6px"><button class="secondary" onclick="disputeToBuyer(\''+o.id+'\')">'+(lang==="uz"?"Xaridor foydasiga":"В пользу покупателя")+'</button><button class="secondary" onclick="disputeToSeller(\''+o.id+'\')">'+(lang==="uz"?"Sotuvchi foydasiga":"В пользу продавца")+"</button></div></div>"}).join(""):'<div style="color:var(--muted);font-size:12px">'+(lang==="uz"?"Shikoyat yo‘q":"Споров нет")+"</div>";
+ let wEl=document.getElementById("admWdList");
+ let wds=withdrawals.slice().reverse();
+ wEl.innerHTML=wds.length?wds.map(r=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px"><div style="flex:1;min-width:0">'+(r.status==="paid"?"✅ ":r.status==="rejected"?"✗ ":"")+"<b>"+fmt(r.amount)+"</b> · "+esc(r.name||r.phone)+"<br"+'><span style="color:var(--muted)">'+esc(r.card)+" · "+new Date(r.d).toLocaleDateString("ru-RU")+"</span></div>"+(r.status==="pending"?'<button class="secondary" onclick="wdPay(\''+r.id+'\')">✅</button><button class="secondary" onclick="wdReject(\''+r.id+'\')">✗</button>':"")+"</div>").join(""):'<div style="color:var(--muted);font-size:12px">'+(lang==="uz"?"So‘rovlar yo‘q":"Заявок нет")+"</div>";
+}
+function wdPay(id){let r=withdrawals.find(x=>x.id===id);if(!r||r.status!=="pending")return;r.status="paid";save("ebozor-withdrawals",withdrawals);notify(r.phone,"order",lang==="uz"?"✅ Pul chiqarildi":"✅ Вывод выполнен");renderAdmExtra()}
+function wdReject(id){let r=withdrawals.find(x=>x.id===id);if(!r||r.status!=="pending")return;r.status="rejected";let w=userWallet(r.phone);w.balance+=r.amount;w.history.push({t:(lang==="uz"?"Pul chiqarish rad etildi":"Вывод отклонён"),a:r.amount,d:Date.now()});save("ebozor-wallets",wallets);save("ebozor-withdrawals",withdrawals);notify(r.phone,"order",lang==="uz"?"So‘rov rad etildi — pul qaytdi":"Заявка отклонена — деньги вернулись");renderAdmExtra();renderWalletUI()}
+function disputeToBuyer(id){let o=orders.find(x=>x.id===id);if(!o||o.status!=="disputed")return;o.status="closed";let w=userWallet(o.buyer);w.balance+=o.amount;w.history.push({t:(lang==="uz"?"Shikoyat hal qilindi — pul qaytdi":"Спор решён — возврат"),a:o.amount,d:Date.now()});save("ebozor-wallets",wallets);save("ebozor-orders",orders);notify(o.buyer,"order",lang==="uz"?"⚖️ Shikoyat xaridor foydasiga hal qilindi":"⚖️ Спор решён в пользу покупателя");notify(o.seller,"order",lang==="uz"?"⚖️ Shikoyat xaridor foydasiga hal qilindi":"⚖️ Спор решён в пользу покупателя");renderAdmExtra();renderWalletUI()}
+function disputeToSeller(id){let o=orders.find(x=>x.id===id);if(!o||o.status!=="disputed")return;o.status="done";let w=userWallet(o.seller);w.balance+=o.amount;w.history.push({t:(lang==="uz"?"Bitim yopildi — pul o‘tkazildi":"Сделка завершена — выплата"),a:o.amount,d:Date.now()});save("ebozor-wallets",wallets);save("ebozor-orders",orders);notify(o.seller,"order",lang==="uz"?"⚖️ Shikoyat sotuvchi foydasiga hal qilindi":"⚖️ Спор решён в пользу продавца");notify(o.buyer,"order",lang==="uz"?"⚖️ Shikoyat sotuvchi foydasiga hal qilindi":"⚖️ Спор решён в пользу продавца");renderAdmExtra();renderWalletUI()}
+
+function patchTexts(){
+ let pb=document.getElementById("pkgBasicBtn");if(pb)pb.textContent=tr("shopFreeBtn");
+ let wb=document.getElementById("withdrawBtn");if(wb)wb.textContent=tr("withdrawTitle");
+ let a=document.getElementById("wSumLbl");if(a)a.textContent=tr("withdrawSumLbl");
+ let b=document.getElementById("wCardLbl");if(b)b.textContent=tr("withdrawCardLbl");
+ let c=document.getElementById("wSendBtn");if(c)c.textContent=tr("withdrawSendBtn");
+}
+function ebozorPatchDom(){
+ let pb=document.getElementById("pkgBasicBtn");
+ if(pb&&!pb.dataset.p){pb.dataset.p=1;pb.setAttribute("onclick","createShopFree()");pb.className="primary"}
+ let bz=document.getElementById("pkgBizBtn");if(bz)bz.style.display="none";
+ let pp=document.getElementById("productPrice");
+ if(pp&&!pp.dataset.h){pp.dataset.h=1;pp.addEventListener("input",function(){let h=document.getElementById("priceHint");if(h)h.textContent=fmt(pp.value||0)+" so‘m"});let fd=pp.parentNode;if(fd&&!document.getElementById("priceHint")){let sm=document.createElement("small");sm.id="priceHint";sm.style.cssText="color:var(--blue);font-weight:700";fd.appendChild(sm)}}
+ let wh=document.getElementById("walletHistory");
+ if(wh&&!document.getElementById("withdrawBtn")){
+  let d=document.createElement("div");d.className="two-col";d.style.marginTop="8px";
+  d.innerHTML='<button class="secondary" id="withdrawBtn" onclick="startWithdraw()">💸 Pul chiqarish</button>';
+  wh.parentNode.insertBefore(d,wh);
+  let f=document.createElement("div");f.id="withdrawForm";f.style.display="none";f.style.marginTop="8px";
+  f.innerHTML='<div class="field"><label id="wSumLbl">Summa (so‘m)</label><input id="withdrawSum" type="number" min="0"></div><div class="field"><label id="wCardLbl">Karta raqami</label><input id="withdrawCard" placeholder="8600 ···· ····"></div><button class="primary" id="wSendBtn" onclick="confirmWithdraw()">Yuborish</button>';
+  wh.parentNode.insertBefore(f,wh);
+  let lst=document.createElement("div");lst.id="withdrawList";lst.style.marginTop="4px";wh.parentNode.insertBefore(lst,wh);
+ }
+ patchTexts();
+}
+ebozorPatchDom();
+(function(){let _al=applyLanguage;applyLanguage=function(){_al();patchTexts()}})();
+(function(){let _rw=renderWalletUI;renderWalletUI=function(){_rw();renderWithdrawList()}})();
+(function(){let _ra=renderAdmin;renderAdmin=function(){_ra();renderAdmExtra()}})();
+(function(){let _sas=saveAdminSettings;saveAdminSettings=function(){_sas();let mw=document.getElementById("admMinWd");if(mw){let v=parseInt(String(mw.value).replace(/\D/g,""),10);if(v>0){adm.minWithdraw=v;save("ebozor-admin",adm)}}}})();
+
 </script>
 </body>
 </html>
