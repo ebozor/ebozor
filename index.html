@@ -129,6 +129,8 @@ main{max-width:850px;margin:auto;padding:14px}
 .notif-row{display:flex;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;font-size:13px}
 .notif-row.unread{border-left:4px solid var(--blue)}
 .check-thumb{width:44px;height:44px;border-radius:8px;object-fit:cover;margin-top:5px;border:1px solid var(--line)}
+.star-btn{background:none;border:0;font-size:26px;cursor:pointer;padding:0 3px;line-height:1}
+.rate-row{display:flex;gap:2px;margin-top:4px}
 @media(min-width:620px){main{padding:20px}.products{grid-template-columns:repeat(3,minmax(0,1fr))}.filter-row{grid-template-columns:repeat(3,1fr)}.filter-row .wide{grid-column:auto}}
 @media(max-width:360px){.category-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.brand-name{font-size:24px}.hero h1{font-size:21px}}
 </style>
@@ -176,6 +178,8 @@ main{max-width:850px;margin:auto;padding:14px}
   <select id="cityFilter" onchange="renderAllListings()"></select>
   <select id="sortFilter" onchange="renderAllListings()"></select>
   <select id="conditionFilter" onchange="renderAllListings()" class="wide"></select>
+  <input id="priceMin" type="number" placeholder="dan" style="min-width:90px" oninput="renderAllListings()">
+  <input id="priceMax" type="number" placeholder="gacha" style="min-width:90px" oninput="renderAllListings()">
  </div>
  <div class="products" id="catalogProducts"></div>
 </section>
@@ -202,6 +206,7 @@ main{max-width:850px;margin:auto;padding:14px}
   <div class="field"><label id="fPhone">Telefon</label><input id="productPhone" type="tel" placeholder="+998"></div>
   <div class="field"><label id="fDescription">Tavsif</label><textarea id="productDescription" maxlength="2000"></textarea></div>
   <div class="field"><label id="fPhotos">Rasmlar (5 tagacha)</label><input id="productPhotos" type="file" accept="image/*" multiple><small id="photoHint">Har bir rasm avtomatik kichraytiriladi.</small></div>
+  <div class="field"><label id="fPromo">Promokod</label><input id="productPromo" placeholder="EBOZOR"></div>
   <button class="primary" onclick="publishProduct()" id="publishButton">E’lonni joylashtirish</button>
  </div>
 </section>
@@ -323,10 +328,25 @@ main{max-width:850px;margin:auto;padding:14px}
   <div class="section-head"><h2 id="admUsersTitle">Foydalanuvchilar va hamyonlar</h2></div>
   <div id="admUsersList"></div>
  </div>
+  <div class="form-card">
+  <div class="section-head"><h2 id="admPromoTitle">🎟️ Promokodlar</h2></div>
+  <div class="two-col">
+   <div class="field"><input id="admPromoCode" placeholder="SUMMER"></div>
+   <div class="field"><select id="admPromoType"><option value="freeAd">freeAd</option><option value="pkgDiscount">pkgDiscount</option></select></div>
+  </div>
+  <div class="two-col">
+   <div class="field"><input id="admPromoVal" type="number" placeholder="10000 / %"></div>
+   <div class="field"><input id="admPromoLimit" type="number" placeholder="3"></div>
+  </div>
+  <button class="primary" onclick="addPromo()" id="admPromoAdd">Promokod qo‘shish</button>
+  <div id="admPromoList" style="margin-top:10px"></div>
+ </div>
  <div class="form-card">
   <div class="section-head"><h2 id="admSetTitle">Sozlamalar</h2></div>
   <div class="field"><label id="admPayLabel">Paynet / karta (xaridor ko‘radi)</label><input id="admPayInfo"></div>
   <div class="field"><label id="admCodeLabel">Admin kod</label><input id="admCodeInput"></div>
+  <div class="field"><label>Telegram bot token</label><input id="admBotToken" placeholder="123456:ABC-..."></div>
+  <div class="field"><label>Telegram chat ID</label><input id="admBotChat" placeholder="-100..."></div>
   <button class="primary" onclick="saveAdminSettings()" id="admSaveBtn">Saqlash</button>
  </div>
 </section>
@@ -362,6 +382,7 @@ main{max-width:850px;margin:auto;padding:14px}
  <div class="form-card">
   <div style="font-size:18px;font-weight:900;color:var(--blue);margin-bottom:12px" id="payAmountInfo"></div>
   <div class="field"><label id="fCheckNum">Chek raqami (ixtiyoriy)</label><input id="checkNumInput" type="text"></div>
+  <div class="field"><label id="fPayPromo">Promokod</label><input id="payPromoInput"></div>
   <div class="field"><label id="fCheckPhoto">Chek rasmi (majburiy)</label><input id="checkPhotoInput" type="file" accept="image/*"><small id="payHint">Rasm avtomatik kichraytiriladi.</small></div>
   <small style="color:var(--muted);display:block;margin-bottom:12px" id="payNote"></small>
   <button class="primary" onclick="submitPay()">Yuborish</button>
@@ -483,7 +504,12 @@ dealTitle:"Savdo",dealPurch:"Xaridlar",dealSales:"Sotuvlar",myOrdersTab:"Buyurtm
 notifMsg:"💬 Yangi xabar",notifOrder:"🛒 Yangi buyurtma",notifTopup:"💰 Hisobingiz to‘ldirildi",notifTopupRej:"To‘lov so‘rovi rad etildi",
 notifPkgOk:"✅ Paket faollashtirildi",notifPkgNo:"Paket so‘rovi rad etildi",
 topupTitle:"Hamyonni to‘ldirish",payTitle:"To‘lov",checkNum:"Chek raqami (ixtiyoriy)",checkPhoto:"Chek rasmi (majburiy)",
-needCheckPhoto:"Chek rasmini yuklang.",paySent:"So‘rov yuborildi! Chek adminga ko‘rinadi."
+needCheckPhoto:"Chek rasmini yuklang.",paySent:"So‘rov yuborildi! Chek adminga ko‘rinadi.",
+promoLabel:"Promokod (mavjud bo‘lsa)",promoApplied:"Promokod qo‘llanildi!",promoInvalid:"Promokod noto‘g‘ri yoki tugagan",
+deliveryTitle:"Yetkazib berish",deliveryRegion:"Yetkazish hududi",deliveryWeight:"Og‘irlik (kg)",deliveryCost:"Yetkazib berish",deliveryTotal:"Jami to‘lov",
+reviewsTitle:"Fikrlar",yourRate:"Baho bering",reviewText:"Izoh (ixtiyoriy)",reviewSend:"Fikr yuborish",reviewsEmpty:"Hozircha fikrlar yo‘q",
+viewsChartTitle:"Oxirgi 7 kun ko‘rinishlari",autoRenewOk:"Paket avtomatik yangilandi",autoRenewFail:"Balansda yetarli mablag‘ yo‘q — paket o‘chirildi",
+admPromoTitle:"🎟️ Promokodlar",admPromoAdd:"Promokod qo‘shish",verified:"Tekshirilgan sotuvchi"
 },
 ru:{
 brandSub:"Онлайн-базар Узбекистана",search:"Ищите товар, услугу или объявление...",
@@ -537,7 +563,12 @@ dealTitle:"Сделки",dealPurch:"Покупки",dealSales:"Продажи",m
 notifMsg:"💬 Новое сообщение",notifOrder:"🛒 Новый заказ",notifTopup:"💰 Кошелёк пополнен",notifTopupRej:"Заявка на пополнение отклонена",
 notifPkgOk:"✅ Пакет активирован",notifPkgNo:"Заявка на пакет отклонена",
 topupTitle:"Пополнение кошелька",payTitle:"Оплата",checkNum:"Номер чека (необязательно)",checkPhoto:"Фото чека (обязательно)",
-needCheckPhoto:"Загрузите фото чека.",paySent:"Заявка отправлена! Чек виден админу."
+needCheckPhoto:"Загрузите фото чека.",paySent:"Заявка отправлена! Чек виден админу.",
+promoLabel:"Промокод (если есть)",promoApplied:"Промокод применён!",promoInvalid:"Промокод неверный или использован",
+deliveryTitle:"Доставка",deliveryRegion:"Зона доставки",deliveryWeight:"Вес (кг)",deliveryCost:"Доставка",deliveryTotal:"Итого к оплате",
+reviewsTitle:"Отзывы",yourRate:"Ваша оценка",reviewText:"Комментарий (необязательно)",reviewSend:"Отправить отзыв",reviewsEmpty:"Отзывов пока нет",
+viewsChartTitle:"Просмотры за 7 дней",autoRenewOk:"Пакет автоматически продлён",autoRenewFail:"Недостаточно средств для автопродления — пакет отключён",
+admPromoTitle:"🎟️ Промокоды",admPromoAdd:"Добавить промокод",verified:"Проверенный продавец"
 }
 };
 const carModels={
@@ -593,6 +624,7 @@ let shopReq=read("ebozor-shopreqs",[]);
 let shopOrigin=false,admTab="all",admQ="",admShopQ="";
 let chats=read("ebozor-chats",{}),curChatPeer=null,curChatItem="";
 let notifs=read("ebozor-notifs",[]),orders=read("ebozor-orders",[]),dealTab="purch";
+let reviews=read("ebozor-reviews",{}),promos=read("ebozor-promos",[]),verified=read("ebozor-verified",{}),viewsHist=read("ebozor-viewshist",{});
 const FREE_LIMIT=3,EXTRA_COST=10000,PKG_BASIC=50000,PKG_BIZ=150000;
 function read(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
 function save(k,v){localStorage.setItem(k,JSON.stringify(v))}
@@ -612,6 +644,119 @@ function userWallet(phone){
 function pendingCount(phone){return topups.filter(r=>r.phone===phone&&r.status==="pending").length}
 function shopTier(ph){let s=shops[ph];return s&&s.until>Date.now()?s.tier:null}
 function shopW(p){return shopTier(p.owner)==="biz"?1:0}
+/* ===== NEW: reyting, tekshirilgan sotuvchi, ko'rish grafiki, yetkazib berish ===== */
+function avgRating(ph){let all=[];Object.values(reviews).forEach(arr=>arr.forEach(r=>{if(r.about===ph)all.push(r.stars)}));return all.length?Math.round(all.reduce((s,v)=>s+v,0)/all.length*10)/10:0}
+function ratingCount(ph){let n=0;Object.values(reviews).forEach(arr=>arr.forEach(r=>{if(r.about===ph)n++}));return n}
+function isVerified(ph){return !!verified[ph]}
+function verifiedBadge(ph){return isVerified(ph)?' <span style="color:#1765e8;font-weight:900">✔</span>':""}
+function todayKey(){let d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function lastDays(n){let out=[];for(let i=n-1;i>=0;i--){let d=new Date(Date.now()-i*86400000);out.push(d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate())}return out}
+function bumpViews(id){let k=todayKey();if(!viewsHist[id])viewsHist[id]={};viewsHist[id][k]=(viewsHist[id][k]||0)+1;save("ebozor-viewshist",viewsHist)}
+function starsHtml(v){let s="";for(let i=1;i<=5;i++)s+=i<=Math.round(v)?"★":"☆";return s}
+function ensureViewsChart(){
+ let box=document.getElementById("viewsChart");
+ if(box)return;
+ let st=document.getElementById("statViews");if(!st)return;
+ let host=st.closest(".stats")||st.parentElement;
+ let card=document.createElement("div");
+ card.className="form-card";
+ card.innerHTML='<div class="section-head"><h2 id="viewsChartTitle">📊</h2></div><div id="viewsChart" style="display:flex;align-items:flex-end;gap:4px;height:80px"></div>';
+ host.insertAdjacentElement("afterend",card);
+}
+function renderViewsChart(){
+ ensureViewsChart();
+ let box=document.getElementById("viewsChart");if(!box)return;
+ let mine=items.filter(p=>p.owner===myPhone()).map(p=>p.id);
+ let days=lastDays(7);
+ let vals=days.map(d=>mine.reduce((s,id)=>s+((viewsHist[id]||{})[d]||0),0));
+ let max=Math.max(1,...vals);
+ box.innerHTML=days.map((d,i)=>'<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px"><div style="width:100%;height:'+Math.max(4,Math.round(vals[i]/max*56))+'px;background:var(--blue);border-radius:4px 4px 0 0"></div><div style="font-size:9px;color:var(--muted)">'+d.slice(8)+'</div></div>').join("");
+ let t=document.getElementById("viewsChartTitle");if(t)t.textContent="📊 "+tr("viewsChartTitle");
+}
+const DELIVERY=[["Toshkent shahri","Ташкент",15000,2000],["Viloyat markazi","Областной центр",20000,3000],["Boshqa hududlar","Другие регионы",30000,5000]];
+function deliveryBox(p){
+ let opts=DELIVERY.map((z,i)=>'<option value="'+i+'">'+esc(z[lang==="uz"?0:1])+'</option>').join("");
+ return '<div class="form-card" style="margin-top:14px"><div class="section-head"><h3>🚚 '+tr("deliveryTitle")+'</h3></div>'
+  +'<div class="field"><label>'+tr("deliveryRegion")+'</label><select id="deliveryZone" onchange="calcDelivery('+Number(p.price)+')"><option value="">—</option>'+opts+'</select></div>'
+  +'<div class="field"><label>'+tr("deliveryWeight")+'</label><input id="deliveryWeight" type="number" min="0" step="0.5" value="1" oninput="calcDelivery('+Number(p.price)+')"></div>'
+  +'<div id="deliveryResult" style="font-weight:800;color:var(--blue)"></div></div>';
+}
+function calcDelivery(price){
+ let zEl=document.getElementById("deliveryZone");if(!zEl)return;
+ if(zEl.value===""){document.getElementById("deliveryResult").textContent="";return}
+ let z=DELIVERY[Number(zEl.value)];
+ let wEl=document.getElementById("deliveryWeight");
+ let w=Math.max(0,Number(wEl?wEl.value||0:0));
+ let cost=z[2]+z[3]*Math.max(0,w-1);
+ document.getElementById("deliveryResult").innerHTML=tr("deliveryCost")+": <b>"+fmt(cost)+" so‘m</b><br>"+tr("deliveryTotal")+": <b>"+fmt(Number(price)+cost)+" so‘m</b>";
+}
+/* ===== NEW: Telegram push (admin sozlamalarida bot token kiritiladi) ===== */
+async function sendTelegram(text){
+ try{
+  if(!adm.botToken||!adm.botChat)return;
+  await fetch("https://api.telegram.org/bot"+adm.botToken+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:adm.botChat,text})});
+ }catch(e){}
+}
+/* ===== NEW: fikrlar va reyting ===== */
+let curStars=0;
+function setStars(i){curStars=i;document.querySelectorAll("#rateRow .star-btn").forEach((b,j)=>b.style.color=(j<i)?"#f5a623":"#ccc")}
+function canReview(p){let me=myPhone();return me&&me!==p.owner&&orders.some(o=>o.buyer===me&&o.item===p.id)&&!(reviews[p.id]||[]).some(r=>r.from===me)}
+function reviewsBlock(p){
+ let arr=reviews[p.id]||[];
+ let can=canReview(p);
+ return '<div class="form-card" style="margin-top:14px">'
+  +'<div class="section-head"><h3>⭐ '+tr("reviewsTitle")+(ratingCount(p.owner)?' · ★ '+avgRating(p.owner):"")+'</h3></div>'
+  +'<div>'+(arr.length?arr.slice().reverse().map(r=>'<div class="adm-row"><div><b style="color:#f5a623">'+starsHtml(r.stars)+'</b> <b>'+esc(r.name||r.from)+'</b>'+verifiedBadge(r.from)+'</div><div style="font-size:13px;margin-top:4px">'+esc(r.text||"")+'</div><div style="color:var(--muted);font-size:11px;margin-top:3px">'+new Date(r.d).toLocaleDateString("ru-RU")+'</div></div>').join(""):'<div style="color:var(--muted);font-size:12px">'+tr("reviewsEmpty")+'</div>')+'</div>'
+  +(can?'<div style="margin-top:10px"><div class="rate-row" id="rateRow">'+[1,2,3,4,5].map(i=>'<button class="star-btn" style="color:#ccc" onclick="setStars('+i+')">★</button>').join("")+'</div><div class="field" style="margin-top:8px"><label>'+tr("reviewText")+'</label><textarea id="reviewTextInput" maxlength="500"></textarea></div><button class="primary" onclick="submitReview(\''+p.id+'\')">'+tr("reviewSend")+'</button></div>':"")
+  +'</div>';
+}
+function submitReview(id){
+ if(!curStars){toast(tr("yourRate"));return}
+ let p=items.find(x=>x.id===id);if(!p)return;
+ let text=(document.getElementById("reviewTextInput").value||"").trim();
+ if(!reviews[id])reviews[id]=[];
+ reviews[id].push({from:myPhone(),name:[profile.first,profile.last].filter(Boolean).join(" "),stars:curStars,text,d:Date.now(),about:p.owner});
+ save("ebozor-reviews",reviews);
+ curStars=0;toast("✅");openDetail(id);
+}
+/* ===== NEW: promokodlar ===== */
+function addPromo(){
+ let code=(document.getElementById("admPromoCode").value||"").trim().toUpperCase();
+ if(!code){toast(tr("required"));return}
+ promos.unshift({code,type:document.getElementById("admPromoType").value,val:Number(document.getElementById("admPromoVal").value||0),limit:Number(document.getElementById("admPromoLimit").value||1),used:0});
+ save("ebozor-promos",promos);
+ document.getElementById("admPromoCode").value="";document.getElementById("admPromoVal").value="";document.getElementById("admPromoLimit").value="";
+ renderPromos();toast("✓");
+}
+function delPromo(i){promos.splice(i,1);save("ebozor-promos",promos);renderPromos()}
+function renderPromos(){
+ let b=document.getElementById("admPromoList");if(!b)return;
+ b.innerHTML=promos.length?promos.map((p,i)=>'<div class="adm-row"><div><b>'+esc(p.code)+'</b><div style="color:var(--muted);font-size:12px;margin-top:3px">'+p.type+' · '+fmt(p.val)+(p.type==="pkgDiscount"?"%":" so‘m")+' · '+p.used+'/'+p.limit+'</div></div><button class="mini-btn" style="color:var(--red)" onclick="delPromo('+i+')">🗑</button></div>').join(""):'<div style="color:var(--muted);font-size:12px;padding:6px 0">'+tr("admNoReq")+'</div>';
+}
+function findPromo(code){return promos.find(p=>p.code===(code||"").trim().toUpperCase()&&p.used<p.limit)}
+function usePromo(pr){pr.used++;save("ebozor-promos",promos)}
+/* ===== NEW: paketni avtomatik yangilash ===== */
+function autoRenewShops(){
+ let changed=false;
+ Object.entries(shops).forEach(([ph,s])=>{
+  if(s.until&&s.until<Date.now()&&!s.renewOff){
+   let price=s.tier==="biz"?PKG_BIZ:PKG_BASIC;
+   let w=wallets[ph];
+   if(w&&(w.balance||0)>=price){
+    w.balance-=price;
+    w.history.push({t:tr("autoRenewOk")+" (-"+fmt(price)+")",a:-price,d:Date.now()});
+    s.until=Date.now()+30*86400000;
+    notify(ph,"pkg",tr("autoRenewOk")+" · "+fmt(price)+" so‘m");
+   }else{
+    notify(ph,"pkgno",tr("autoRenewFail"));
+    s.renewOff=true;
+   }
+   changed=true;
+  }
+ });
+ if(changed){save("ebozor-shops",shops);save("ebozor-wallets",wallets)}
+}
+function toggleVerified(ph){if(verified[ph])delete verified[ph];else verified[ph]=Date.now();save("ebozor-verified",verified);renderAdmin();toast("✓")}
 function setOrigin(v){
  shopOrigin=v;
  let a=document.getElementById("origLocal"),b=document.getElementById("origChina");
@@ -649,6 +794,7 @@ function makeOrder(id){
  orders.unshift({id:"or"+Date.now()+Math.random().toString(16).slice(2,5),buyer:me,seller:p.owner,item:id,amount:p.price,status:"new",d:Date.now()});
  save("ebozor-orders",orders);
  notify(p.owner,"order",tr("notifOrder")+": "+p.name);
+ sendTelegram("🛒 Ebozor: yangi buyurtma — "+p.name+" · "+fmt(p.price)+" so‘m · "+myPhone());
  toast(tr("orderSent"));
  openChatWith(p.owner,id);
 }
@@ -701,10 +847,15 @@ async function submitPay(){
  }else{
   rec.tier=payTier;
   rec.amount=payTier==="biz"?PKG_BIZ:PKG_BASIC;
+  let ppEl=document.getElementById("payPromoInput");
+  let ppr=findPromo(ppEl?ppEl.value:"");
+  if(ppr&&ppr.type==="pkgDiscount"){rec.amount=Math.round(rec.amount*(1-ppr.val/100));rec.promo=ppr.code;usePromo(ppr);toast(tr("promoApplied"))}
+  else if(ppEl&&(ppEl.value||"").trim())toast(tr("promoInvalid"));
   shopReq.unshift(rec);
   save("ebozor-shopreqs",shopReq);
   renderMyShopStatus();
  }
+ sendTelegram("💰 Ebozor: yangi to‘lov so‘rovi · "+(rec.tier?("paket "+rec.tier):fmt(rec.amount)+" so‘m")+" · "+myPhone());
  toast(tr("paySent")+" "+adm.pay);
  showPage("profilePage");
 }
@@ -766,7 +917,7 @@ function applyLanguage(){
  freshTitle:"fresh",allCategories:"all",allFresh:"all",
  backCatalog:"back",backAdd:"back",backDetail:"back",addTitle:"add",fCategory:"category",fSubcategory:"subcategory",
  fPrice:"price",fCondition:"condition",locationTitle:"location",fRegion:"region",fCity:"city",fPhone:"phone",
- fDescription:"description",fPhotos:"photos",photoHint:"photoHint",publishButton:"publish",favoritesTitle:"favorites",
+ fDescription:"description",fPhotos:"photos",fPromo:"promoLabel",fPayPromo:"promoLabel",admPromoTitle:"admPromoTitle",admPromoAdd:"admPromoAdd",photoHint:"photoHint",publishButton:"publish",favoritesTitle:"favorites",
  ordersTitle:"orders",profileTitle:"profile",fFirstName:"first",fLastName:"last",fProfilePhone:"phone",
  saveProfileButton:"save",personalDataTitle:"personal",myAdsTitle:"myAds",tabActive:"active",tabHidden:"hidden",
  tabSold:"sold",accountSectionsTitle:"account",myPurchases:"purchases",mySales:"sales",myOrders:"myOrders",
@@ -971,6 +1122,12 @@ async function publishProduct(){
  let tier=shopTier(mineOwner);
  let limit=tier==="biz"?99999:(tier==="basic"?10:FREE_LIMIT);
  let needsPay=!tier&&items.filter(x=>x.owner===mineOwner&&x.status==="active").length>=limit;
+ let pr=null;
+ if(needsPay){
+  let pEl=document.getElementById("productPromo");
+  pr=findPromo(pEl?pEl.value:"");
+  if(pr&&pr.type==="freeAd")needsPay=false;
+ }
  if(needsPay&&userWallet(mineOwner).balance<EXTRA_COST){
   if(confirm(tr("needFunds")+"\n"+tr("goWallet"))){showPage("profilePage")}
   return;
@@ -995,7 +1152,8 @@ async function publishProduct(){
   save("ebozor-wallets",wallets);
   toast(tr("paidExtra"));
  }else{
-  toast(tr("published"));
+  if(pr){usePromo(pr);toast(tr("promoApplied"))}else{toast(tr("published"))}
+  if(!pr&&(document.getElementById("productPromo").value||"").trim()&&(items.filter(x=>x.owner===mineOwner&&x.status==="active").length>=limit))toast(tr("promoInvalid"));
  }
  document.getElementById("productPrice").value="";
  document.getElementById("productPhone").value="";
@@ -1017,7 +1175,7 @@ function productCard(p,owner=false){
  <div class="product-price">${Number(p.price).toLocaleString("ru-RU")} so‘m</div>
  <div class="product-name" onclick="openDetail('${p.id}')">${esc(p.name)}</div>
  <div class="product-meta">📍 ${esc(p.city)}, ${esc(lang==="uz"?(R.find(r=>r[0]===p.region)?.[0]||p.region):(R.find(r=>r[0]===p.region)?.[1]||p.region))}</div>
- <div class="product-meta">${new Date(p.created).toLocaleDateString(lang==="uz"?"uz-UZ":"ru-RU")} · ${p.views||0} ${tr("viewsLabel").toLowerCase()}${(p.photos||[]).length>1?" · 📷 "+p.photos.length:""}</div>
+ <div class="product-meta">${new Date(p.created).toLocaleDateString(lang==="uz"?"uz-UZ":"ru-RU")} · ${p.views||0} ${tr("viewsLabel").toLowerCase()}${(p.photos||[]).length>1?" · 📷 "+p.photos.length:""}${isVerified(p.owner)?" · <span style=\"color:#1765e8\">✔</span>":""}${ratingCount(p.owner)?" · ★ "+avgRating(p.owner):""}</div>
  ${owner?`<div class="product-buttons"><button class="mini-btn" onclick="editProduct('${p.id}')">✏️ ${tr("edit")}</button><button class="mini-btn" onclick="toggleStatus('${p.id}')">${p.status==="hidden"?tr("activate"):tr("hide")}</button></div><div class="product-buttons"><button class="mini-btn" onclick="markSold('${p.id}')">${tr("markSold")}</button><button class="mini-btn" onclick="deleteProduct('${p.id}')">🗑 ${tr("delete")}</button></div>`:""}
  </div></article>`;
 }
@@ -1025,12 +1183,16 @@ function renderAllListings(){
  let q=(document.getElementById("searchInput").value||"").trim().toLowerCase();
  let reg=document.getElementById("regionFilter").value,city=document.getElementById("cityFilter").value;
  let sort=document.getElementById("sortFilter").value,condition=document.getElementById("conditionFilter").value;
+ let pMinEl=document.getElementById("priceMin"),pMaxEl=document.getElementById("priceMax");
+ let pMin=pMinEl?Number(pMinEl.value||0):0,pMax=pMaxEl?Number(pMaxEl.value||0):0;
  let list=items.filter(p=>{
   if(p.status==="hidden"||p.status==="sold")return false;
   if(activeCategory>=0&&Number(p.category)!==activeCategory)return false;
   if(activeSub!=="all"&&String(p.subcategory)!==String(activeSub))return false;
   if(reg&&p.region!==reg)return false;if(city&&p.city!==city)return false;
   if(condition&&p.condition!==condition)return false;
+  if(pMin&&p.price<pMin)return false;
+  if(pMax&&p.price>pMax)return false;
   if(q&&!`${p.name} ${p.description} ${p.city} ${p.region} ${p.specs?.specBrand||""} ${p.specs?.specModel||""}`.toLowerCase().includes(q))return false;
   return true;
  });
@@ -1079,6 +1241,7 @@ function renderProfile(){
  document.getElementById("statActive").textContent=items.filter(p=>p.owner===(profile.phone||"")&&p.status==="active").length;
  document.getElementById("statHidden").textContent=items.filter(p=>p.owner===(profile.phone||"")&&p.status==="hidden").length;
  document.getElementById("statViews").textContent=items.filter(p=>p.owner===(profile.phone||"")).reduce((s,p)=>s+(p.views||0),0);
+ renderViewsChart();
  renderWalletUI();
  renderMyProducts();
  let me=myPhone();
@@ -1125,7 +1288,7 @@ function editProduct(id){
 }
 function openDetail(id){
  let p=items.find(x=>x.id===id);if(!p)return;
- p.views=(p.views||0)+1;save("ebozor-items",items);detailId=id;backPage=pageNow;
+ p.views=(p.views||0)+1;save("ebozor-items",items);bumpViews(id);detailId=id;backPage=pageNow;
  let photos=p.photos||[];
  let isFav=favorites.includes(p.id);
  let isShop=shopTier(p.owner);
@@ -1147,7 +1310,9 @@ function openDetail(id){
  <button class="primary" style="margin-top:14px" onclick="revealPhone('${p.id}')">${tr("showPhone")}</button>
  <button class="secondary" style="width:100%;margin-top:9px" onclick="toggleFavorite('${p.id}')">${isFav?"♥":"♡"} ${tr("favorites")}</button>
  <button class="secondary" style="width:100%;margin-top:9px" onclick="openChatWith('${p.owner}','${p.id}')">✉ ${tr("writeSeller")}</button>
- <button class="secondary" style="width:100%;margin-top:9px;background:#eaf7f0;border:0;color:var(--green)" onclick="makeOrder('${p.id}')">🛒 ${tr("buyNow")}</button>`;
+ <button class="secondary" style="width:100%;margin-top:9px;background:#eaf7f0;border:0;color:var(--green)" onclick="makeOrder('${p.id}')">🛒 ${tr("buyNow")}</button>
+ ${deliveryBox(p)}
+ ${reviewsBlock(p)}`;
  showPage("detailPage");
 }
 function specLabel(k){
@@ -1206,6 +1371,8 @@ function adminTap(){
  }
 }
 function saveAdminSettings(){
+ adm.botToken=(document.getElementById("admBotToken")||{value:adm.botToken||""}).value.trim();
+ adm.botChat=(document.getElementById("admBotChat")||{value:adm.botChat||""}).value.trim();
  adm.pay=document.getElementById("admPayInfo").value.trim()||adm.pay;
  let nc=document.getElementById("admCodeInput").value.trim();
  if(nc)adm.code=nc;
@@ -1250,9 +1417,10 @@ function renderAdmin(){
    <button class="mini-btn" onclick="adminCredit('${k}',10000)">+10к</button>
    <button class="mini-btn" onclick="adminCredit('${k}',50000)">+50к</button>
    <button class="mini-btn" onclick="adminCredit('${k}',100000)">+100к</button>
+   <button class="mini-btn" style="color:${isVerified(k)?"var(--red)":"var(--green)"}" onclick="toggleVerified('${k}')">${isVerified(k)?"✕":"✔"}</button>
   </div>
  </div>`).join(""):`<div style="color:var(--muted);font-size:12px;padding:6px 0">${tr("admUserEmpty")}</div>`;
- renderShopReqs();
+ renderShopReqs();renderPromos();
 }
 function renderShopReqs(){
  let box=document.getElementById("admShopReqs");if(!box)return;
@@ -1391,6 +1559,7 @@ function sendChatMsg(){
  chats[k].msgs.push({from:me,text,d:Date.now(),read:false,item:curChatItem});
  save("ebozor-chats",chats);
  notify(curChatPeer,"msg",tr("notifMsg")+": "+text.slice(0,60));
+ sendTelegram("💬 Ebozor: yangi xabar · "+me+" → "+curChatPeer+": "+text.slice(0,60));
  input.value="";
  renderChat();
 }
@@ -1414,6 +1583,7 @@ function init(){
   localStorage.removeItem("ebozor-wallet");
  }
  userWallet(myPhone());save("ebozor-wallets",wallets);
+ autoRenewShops();setInterval(autoRenewShops,3600000);
  applyLanguage();renderQuick();renderCategories();initLocations();updateSubcategories();
  renderHome();renderAllListings();renderFavorites();renderChina();
  if(profile.first||profile.phone)renderProfile();
@@ -1421,7 +1591,7 @@ function init(){
 }
 const SUP_URL="https://tntiqlatopozaobzmfce.supabase.co";
 const SUP_KEY="sb_publishable_xZoyylGgaaYUyl-N3N9WvA_jO2G7W9k";
-const CLOUD_KEYS=["ebozor-items","ebozor-wallets","ebozor-topups","ebozor-shops","ebozor-shopreqs","ebozor-chats","ebozor-notifs","ebozor-orders","ebozor-admin"];
+const CLOUD_KEYS=["ebozor-items","ebozor-wallets","ebozor-topups","ebozor-shops","ebozor-shopreqs","ebozor-chats","ebozor-notifs","ebozor-orders","ebozor-admin","ebozor-reviews","ebozor-promos","ebozor-verified","ebozor-viewshist"];
 const dbCloud=window.supabase?window.supabase.createClient(SUP_URL,SUP_KEY):null;
 let cloudTs=read("ebozor-cloudts",{});
 function save(k,v){
