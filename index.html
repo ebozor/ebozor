@@ -115,7 +115,7 @@ main{max-width:850px;margin:auto;padding:14px}
 .shop-promo-strip img{width:46px;height:46px;border-radius:9px;object-fit:cover;border:1px solid var(--line);flex:0 0 auto}
 .adm-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}
 .inv-thumb{width:56px;height:56px;border-radius:11px;object-fit:cover;background:#edf0f5;flex:0 0 auto;border:1px solid var(--line)}
-.adm-actions{display:flex;gap:6px;margin-top:6px}
+.adm-actions{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
 .adm-ok{flex:1;border:0;border-radius:9px;background:var(--green);color:#fff;padding:9px;font-weight:800}
 .adm-no{flex:1;border:1px solid #f3d4d4;border-radius:9px;background:#fff5f5;color:var(--red);padding:9px;font-weight:800}
 .msgs-box{padding:4px 0 10px}
@@ -353,6 +353,20 @@ main{max-width:850px;margin:auto;padding:14px}
   <div class="stat"><strong id="admReqN">0</strong><span id="admReqL">Kutilayotgan</span></div>
  </div>
  <div class="form-card">
+  <div class="section-head"><h2 id="admComplaintsTitle">🚨 Жалобы / Shikoyatlar</h2><span class="status-pill pending" id="admComplaintsCount">0</span></div>
+  <div class="tabs" id="admCompTabs" style="margin:0 0 10px">
+   <button class="tab active" data-ctab="open" onclick="setAdmCompTab('open')">Открытые</button>
+   <button class="tab" data-ctab="resolved" onclick="setAdmCompTab('resolved')">Решённые</button>
+   <button class="tab" data-ctab="all" onclick="setAdmCompTab('all')">Все</button>
+  </div>
+  <div id="admComplaintsList"></div>
+ </div>
+ <div class="form-card">
+  <div class="section-head"><h2 id="admAdsTitle">📦 Модерация объявлений</h2></div>
+  <div class="field" style="margin-bottom:10px"><input id="admAdsSearch" placeholder="Поиск по названию, телефону, городу..." oninput="renderAdminAds()"></div>
+  <div id="admAdsList"></div>
+ </div>
+ <div class="form-card">
   <div class="section-head"><h2 id="admWithdrawTitle">💸 Pul yechib olish so‘rovlari</h2></div>
   <div id="admWithdrawReqs"></div>
  </div>
@@ -365,7 +379,29 @@ main{max-width:850px;margin:auto;padding:14px}
  </div>
  <div class="form-card">
   <div class="section-head"><h2 id="admUsersTitle">Foydalanuvchilar va hamyonlar</h2></div>
+  <div class="field" style="margin-bottom:10px"><input id="admUsersSearch" placeholder="Телефон или имя..." oninput="renderAdminUsers()"></div>
   <div id="admUsersList"></div>
+ </div>
+ <div class="form-card">
+  <div class="section-head"><h2 id="admShopsTitle">🏬 Магазины под контролем</h2></div>
+  <div id="admShopsList"></div>
+ </div>
+ <div class="form-card">
+  <div class="section-head"><h2 id="admOrdersTitle">🛒 Заказы</h2></div>
+  <div id="admOrdersList"></div>
+ </div>
+ <div class="form-card">
+  <div class="section-head"><h2 id="admAuditTitle">🧾 Журнал действий админа</h2></div>
+  <div id="admAuditList"></div>
+ </div>
+ <div class="form-card">
+  <div class="section-head"><h2 id="admBackupTitle">💾 Бэкап и синхронизация</h2></div>
+  <div class="product-buttons">
+   <button class="mini-btn" onclick="exportAdminBackup()">⬇ Экспорт JSON</button>
+   <button class="mini-btn" onclick="document.getElementById('admImportFile').click()">⬆ Импорт JSON</button>
+   <button class="mini-btn" onclick="cloudPull().then(()=>toast('Cloud synced'))">☁️ Pull Cloud</button>
+  </div>
+  <input id="admImportFile" type="file" accept="application/json" style="display:none" onchange="importAdminBackup(event)">
  </div>
  <div class="form-card">
   <div class="section-head"><h2 id="admPromoTitle">🎟️ Promokodlar</h2></div>
@@ -439,6 +475,22 @@ main{max-width:850px;margin:auto;padding:14px}
  <button class="nav-item" data-page="ordersPage" onclick="showPage('ordersPage')"><span class="ico">▤</span><span id="navOrders">Buyurtmalar</span></button>
  <button class="nav-item" data-page="profilePage" onclick="showPage('profilePage')"><span class="ico">♙</span><span id="navProfile">Profil</span></button>
 </nav>
+<div id="complaintModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:96;padding:16px;align-items:center;justify-content:center">
+ <div class="form-card" style="width:100%;max-width:460px;margin:0">
+  <div class="section-head"><h2 style="margin:0">🚨 Жалоба / Shikoyat</h2><button class="text-link" onclick="closeComplaintModal()">✕</button></div>
+  <div class="field"><label>Причина / Sabab</label>
+   <select id="compReason">
+    <option value="fraud">Мошенничество / Firibgarlik</option>
+    <option value="fake">Фейк / Неверный товар</option>
+    <option value="prohibited">Запрещённый товар</option>
+    <option value="spam">Спам / Реклама</option>
+    <option value="other">Другое / Boshqa</option>
+   </select>
+  </div>
+  <div class="field"><label>Комментарий / Izoh</label><textarea id="compText" maxlength="800" placeholder="Опишите проблему..."></textarea></div>
+  <button class="primary" style="background:var(--red)" onclick="submitComplaint()">Отправить жалобу</button>
+ </div>
+</div>
 <div class="toast" id="toast"></div>
 <div id="viewer" onclick="closeViewer()"><img class="vimg" id="vImg" alt=""><button class="vclose">✕</button></div>
 <script>
@@ -527,8 +579,7 @@ needCheck:"Chek rasmini yuklang — adminga tekshirish uchun",checkLbl:"Chek",
 shopsTitle:"Do‘konlar",shopsSub:"Hududdagi do‘konlar vitrinasi va mahsulotlari",shopsEmpty:"Bu hududda hali do‘konlar yo‘q. Profilda «Do‘kon» turini tanlang.",
 chinaTitle:"Xitoydan tovarlar",chinaEmpty:"Hozircha Xitoy tovarlari yo‘q. E’lon joylashtirganda «Xitoydan» belgisini belgilang.",
 shopBadge:"Do‘kon",shopEnter:"Do‘konga kirish ›",shopItemsLbl:"mahsulot",shopEmptyShop:"Bu do‘konda hozircha mahsulot yo‘q",
-balance:"Balans",
-chatsTitle:"Xabarlar",writeSeller:"Xabar yozish",chatPh:"Xabar yozing...",noChats:"Hozircha xabarlar yo‘q",needPhoneChat:"Xabar yozish uchun avval profilga telefon kiriting.",
+balance:"Balans",chatsTitle:"Xabarlar",writeSeller:"Xabar yozish",chatPh:"Xabar yozing...",noChats:"Hozircha xabarlar yo‘q",needPhoneChat:"Xabar yozish uchun avval profilga telefon kiriting.",
 notifTitle:"🔔 Bildirishnomalar",notifEmpty:"Hozircha bildirishnomalar yo‘q",notifReadAll:"Hammasini o‘qilgan qilish",
 buyNow:"Sotib olish",orderSent:"Buyurtma yuborildi! Sotuvchi bilan chat ochildi.",selfAd:"Bu sizning e’loningiz.",
 dealTitle:"Savdo",dealPurch:"Xaridlar",dealSales:"Sotuvlar",myOrdersTab:"Buyurtmalar",noDeals:"Hozircha yozuvlar yo‘q",
@@ -581,8 +632,7 @@ needCheck:"Загрузите фото чека — админ сверит пе
 shopsTitle:"Магазины",shopsSub:"Витрины и товары магазинов вашего района",shopsEmpty:"В этом районе пока нет магазинов. Выберите тип аккаунта «Магазин» в профиле.",
 chinaTitle:"Товары из Китая",chinaEmpty:"Товаров из Китая пока нет. При публикации отметьте «Из Китая».",
 shopBadge:"Магазин",shopEnter:"Открыть магазин ›",shopItemsLbl:"товаров",shopEmptyShop:"В этом магазине пока нет товаров",
-balance:"Баланс",
-chatsTitle:"Сообщения",writeSeller:"Написать",chatPh:"Напишите сообщение...",noChats:"Сообщений пока нет",needPhoneChat:"Чтобы написать, укажите телефон в профиле.",
+balance:"Баланс",chatsTitle:"Сообщения",writeSeller:"Написать",chatPh:"Напишите сообщение...",noChats:"Сообщений пока нет",needPhoneChat:"Чтобы написать, укажите телефон в профиле.",
 notifTitle:"🔔 Уведомления",notifEmpty:"Уведомлений пока нет",notifReadAll:"Отметить всё прочитанным",
 buyNow:"Купить",orderSent:"Заказ отправлен! Открылся чат с продавцом.",selfAd:"Это ваше объявление.",
 dealTitle:"Сделки",dealPurch:"Покупки",dealSales:"Продажи",myOrdersTab:"Заказы",noDeals:"Записей пока нет",
@@ -622,7 +672,7 @@ const brandsBySub={
 
 const SUP_URL="https://tntiqlatopozaobzmfce.supabase.co";
 const SUP_KEY="sb_publishable_xZoyylGgaaYUyl-N3N9WvA_jO2G7W9k";
-const CLOUD_KEYS=["ebozor-items","ebozor-wallets","ebozor-topups","ebozor-withdraws","ebozor-shops","ebozor-chats","ebozor-notifs","ebozor-orders","ebozor-admin","ebozor-reviews","ebozor-promos","ebozor-verified","ebozor-viewshist"];
+const CLOUD_KEYS=["ebozor-items","ebozor-wallets","ebozor-topups","ebozor-withdraws","ebozor-shops","ebozor-chats","ebozor-notifs","ebozor-orders","ebozor-admin","ebozor-reviews","ebozor-promos","ebozor-verified","ebozor-viewshist","ebozor-complaints","ebozor-banned","ebozor-audit"];
 const dbCloud=window.supabase?window.supabase.createClient(SUP_URL,SUP_KEY):null;
 
 function read(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
@@ -648,7 +698,7 @@ let shops=read("ebozor-shops",{});
 let shopOrigin=false,admTab="all",admQ="";
 let chats=read("ebozor-chats",{}),curChatPeer=null,curChatItem="";
 let notifs=read("ebozor-notifs",[]),orders=read("ebozor-orders",[]),dealTab="purch";
-let reviews=read("ebozor-reviews",{}),promos=read("ebozor-promos",[]),verified=read("ebozor-verified",{}),viewsHist=read("ebozor-viewshist",{});
+let reviews=read("ebozor-reviews",{}),promos=read("ebozor-promos",[]),verified=read("ebozor-verified",{}),viewsHist=read("ebozor-viewshist",{}),complaints=read("ebozor-complaints",[]),bannedUsers=read("ebozor-banned",[]),auditLog=read("ebozor-audit",[]),admCompTab="open",complaintTarget=null;
 const FREE_LIMIT=3,EXTRA_COST=10000;
 
 function tr(k){return T[lang][k]??k}
@@ -909,6 +959,7 @@ function approveWithdraw(id){
  r.status="paid";r.paid=Date.now();
  notify(r.phone,"withdraw","💸 "+tr("admWithdrawApproved")+" "+fmt(r.amount)+" so‘m");
  save("ebozor-withdraws",withdraws);
+ logAudit("withdraw_approve",id+" "+fmt(r.amount));
  renderAdmin();toast(tr("admWithdrawApproved"));
 }
 function rejectWithdraw(id){
@@ -920,6 +971,7 @@ function rejectWithdraw(id){
  notify(r.phone,"withdraw_rej",tr("admWithdrawRejected")+" "+fmt(r.amount)+" so‘m");
  save("ebozor-wallets",wallets);
  save("ebozor-withdraws",withdraws);
+ logAudit("withdraw_reject",id+" "+fmt(r.amount));
  renderAdmin();renderWalletUI();toast(tr("admWithdrawRejected"));
 }
 
@@ -933,6 +985,7 @@ function approveTopUp(id){
  r.status="paid";r.paid=Date.now();
  notify(r.phone,"topup",tr("notifTopup")+" "+fmt(r.amount)+" so‘m");
  save("ebozor-topups",topups);save("ebozor-wallets",wallets);
+ logAudit("topup_approve",id+" "+fmt(r.amount));
  renderAdmin();renderWalletUI();toast(tr("admApproved"));
 }
 function rejectTopUp(id){
@@ -940,16 +993,17 @@ function rejectTopUp(id){
  r.status="rejected";
  notify(r.phone,"rej",tr("notifTopupRej"));
  save("ebozor-topups",topups);
+ logAudit("topup_reject",id);
  renderAdmin();toast(tr("admRejectedMsg"));
 }
 function admSetTab(t){admTab=t;renderAdmin()}
 function bulkReject(){
  topups.forEach(r=>{if(r.status==="pending"){r.status="rejected";notify(r.phone,"rej",tr("notifTopupRej"))}});
- save("ebozor-topups",topups);renderAdmin();toast(tr("admRejectedMsg"));
+ save("ebozor-topups",topups);logAudit("topup_bulk_reject","all");renderAdmin();toast(tr("admRejectedMsg"));
 }
 function clearRejected(){
  topups=topups.filter(r=>r.status!=="rejected");
- save("ebozor-topups",topups);renderAdmin();
+ save("ebozor-topups",topups);logAudit("topup_clear_rejected","all");renderAdmin();
 }
 
 const BAN_WORDS=read("ebozor-banwords",["казино","кредит","займ","азартные игры","ставки на спорт","заработок онлайн","инвестируй и заработай"]);
@@ -1140,7 +1194,7 @@ async function publishProduct(){
  let description=document.getElementById("productDescription").value.trim();
  let i=Number(document.getElementById("addCategory").value),j=Number(document.getElementById("addSubcategory").value);
  let specs=collectSpecs();
- if(read("ebozor-banned",[]).includes(profile.phone||phone)){toast(lang==="uz"?"Bloklangansiz":"Вы заблокированы");return}
+ if(bannedUsers.includes(profile.phone||phone)){toast(lang==="uz"?"Bloklangansiz":"Вы заблокированы");return}
  let __bn=hasBan(autoTitle(i,j,specs)+" "+(description||""));
  if(__bn){toast((lang==="uz"?"Taqiqlangan so‘z: ":"Запрещённое слово: ")+__bn);return}
  if(!price||price<0||!region||!city||!phone){toast(tr("required"));return}
@@ -1447,6 +1501,7 @@ function openDetail(id){
  <button class="secondary" style="width:100%;margin-top:9px" onclick="toggleFavorite('${p.id}')">${isFav?"♥":"♡"} ${tr("favorites")}</button>
  <button class="secondary" style="width:100%;margin-top:9px" onclick="openChatWith('${p.owner}','${p.id}')">✉ ${tr("writeSeller")}</button>
  <button class="secondary" style="width:100%;margin-top:9px;background:#eaf7f0;border:0;color:var(--green)" onclick="makeOrder('${p.id}')">🛒 ${tr("buyNow")}</button>
+ <button class="secondary" style="width:100%;margin-top:9px;color:var(--red);border-color:#f3d4d4" onclick="openComplaintModal('ad','${p.id}','${esc(p.owner)}')">🚨 Жалоба / Shikoyat</button>
  ${deliveryBox(p)}
  ${reviewsBlock(p)}`;
  showPage("detailPage");
@@ -1513,7 +1568,224 @@ function saveAdminSettings(){
  let nc=document.getElementById("admCodeInput").value.trim();
  if(nc)adm.code=nc;
  save("ebozor-admin",adm);
+ logAudit("settings_save","updated");
  toast(tr("saved"));renderWalletUI();
+}
+function logAudit(action,details){
+ auditLog.unshift({action,details:String(details||""),by:myPhone(),d:Date.now()});
+ if(auditLog.length>300)auditLog.length=300;
+ save("ebozor-audit",auditLog);
+}
+function openComplaintModal(kind,targetId,ownerPhone){
+ complaintTarget={kind,targetId,ownerPhone:ownerPhone||""};
+ document.getElementById("compText").value="";
+ document.getElementById("complaintModal").style.display="flex";
+}
+function closeComplaintModal(){
+ complaintTarget=null;
+ document.getElementById("complaintModal").style.display="none";
+}
+function submitComplaint(){
+ if(!complaintTarget)return;
+ let reason=document.getElementById("compReason").value;
+ let text=(document.getElementById("compText").value||"").trim();
+ if(!text){toast(tr("required"));return}
+ let rec={
+  id:"cp"+Date.now()+Math.random().toString(16).slice(2,5),
+  kind:complaintTarget.kind,
+  targetId:complaintTarget.targetId,
+  ownerPhone:complaintTarget.ownerPhone,
+  from:myPhone(),
+  reason,
+  text,
+  status:"open",
+  resolution:"",
+  d:Date.now()
+ };
+ complaints.unshift(rec);
+ save("ebozor-complaints",complaints);
+ sendTelegram("🚨 Ebozor: новая жалоба ("+reason+") на "+rec.targetId+" от "+rec.from+": "+text);
+ closeComplaintModal();
+ toast("✅ Жалоба отправлена администратору");
+}
+function setAdmCompTab(t){
+ admCompTab=t;
+ document.querySelectorAll("#admCompTabs .tab").forEach(b=>b.classList.toggle("active",b.dataset.ctab===t));
+ renderAdminComplaints();
+}
+function resolveComplaint(id,mode){
+ let c=complaints.find(x=>x.id===id);if(!c)return;
+ c.status=mode==="dismiss"?"dismissed":"resolved";
+ c.resolution=mode;
+ if(mode==="hide_ad"){
+  let p=items.find(x=>x.id===c.targetId);
+  if(p){p.status="hidden";save("ebozor-items",items)}
+ }
+ if(mode==="ban_seller"&&c.ownerPhone){
+  if(!bannedUsers.includes(c.ownerPhone))bannedUsers.push(c.ownerPhone);
+  save("ebozor-banned",bannedUsers);
+  items.forEach(p=>{if(p.owner===c.ownerPhone)p.status="hidden"});
+  save("ebozor-items",items);
+ }
+ save("ebozor-complaints",complaints);
+ logAudit("complaint_"+mode,c.id+" ("+c.targetId+")");
+ renderAdmin();toast("✓");
+}
+function renderAdminComplaints(){
+ let box=document.getElementById("admComplaintsList");if(!box)return;
+ let openN=complaints.filter(x=>x.status==="open").length;
+ let cnt=document.getElementById("admComplaintsCount");if(cnt)cnt.textContent=String(openN);
+ let list=complaints.filter(x=>admCompTab==="all"?true:(admCompTab==="open"?x.status==="open":x.status!=="open"));
+ box.innerHTML=list.slice(0,50).map(c=>`
+  <div class="adm-row">
+   <div style="min-width:0">
+    <b>${esc(c.reason)}</b> · <span class="status-pill ${c.status==="open"?"pending":"paid"}">${esc(c.status)}</span>
+    <div style="font-size:13px;margin-top:3px">${esc(c.text)}</div>
+    <div style="color:var(--muted);font-size:11px;margin-top:3px">От: ${esc(c.from)} · Цель: ${esc(c.targetId)} · Продавец: ${esc(c.ownerPhone||"—")} · ${new Date(c.d).toLocaleString("ru-RU")}</div>
+   </div>
+  </div>
+  ${c.status==="open"?`<div class="adm-actions">
+   <button class="adm-ok" onclick="resolveComplaint('${c.id}','resolved')">✓ Решено</button>
+   <button class="mini-btn" onclick="resolveComplaint('${c.id}','hide_ad')">🙈 Скрыть объявление</button>
+   <button class="adm-no" onclick="resolveComplaint('${c.id}','ban_seller')">⛔ Бан продавца</button>
+   <button class="mini-btn" onclick="resolveComplaint('${c.id}','dismiss')">Отклонить</button>
+  </div>`:""}
+ `).join("")||`<div style="color:var(--muted);font-size:12px">${tr("admNoReq")}</div>`;
+}
+function adminToggleAd(id){
+ let p=items.find(x=>x.id===id);if(!p)return;
+ p.status=p.status==="hidden"?"active":"hidden";
+ save("ebozor-items",items);
+ logAudit("ad_toggle",id+" -> "+p.status);
+ renderAdminAds();renderHome();renderAllListings();
+}
+function adminDeleteAd(id){
+ if(!confirm(tr("confirmDelete")))return;
+ items=items.filter(x=>x.id!==id);
+ save("ebozor-items",items);
+ logAudit("ad_delete",id);
+ renderAdminAds();renderHome();renderAllListings();
+}
+function renderAdminAds(){
+ let box=document.getElementById("admAdsList");if(!box)return;
+ let q=((document.getElementById("admAdsSearch")||{value:""}).value||"").trim().toLowerCase();
+ let list=items.filter(p=>!q||`${p.name} ${p.phone} ${p.owner} ${p.city}`.toLowerCase().includes(q)).slice(0,40);
+ box.innerHTML=list.map(p=>`
+  <div class="adm-row">
+   <div style="min-width:0"><b>${esc(p.name)}</b> · <span style="color:#d94747;font-weight:800">${priceText(p)}</span>
+    <div style="color:var(--muted);font-size:11px;margin-top:2px">${esc(p.status)} · ${esc(p.owner)} · ${esc(p.city)}</div>
+   </div>
+   <div style="display:flex;gap:6px;flex-shrink:0">
+    <button class="mini-btn" onclick="adminToggleAd('${p.id}')">${p.status==="hidden"?"Активировать":"Скрыть"}</button>
+    <button class="mini-btn" style="color:var(--red)" onclick="adminDeleteAd('${p.id}')">🗑</button>
+   </div>
+  </div>
+ `).join("")||`<div style="color:var(--muted);font-size:12px">${tr("noAds")}</div>`;
+}
+function adminAdjustBalance(phone){
+ let raw=prompt("Введите сумму для начисления/списания (например 50000 или -20000) для "+phone+":");
+ if(raw===null)return;
+ let delta=Math.round(Number(raw));
+ if(!delta){toast(tr("withdrawBadAmt"));return}
+ let w=userWallet(phone);
+ w.balance=(w.balance||0)+delta;
+ w.history.push({t:"Корректировка админа",a:delta,d:Date.now()});
+ save("ebozor-wallets",wallets);
+ notify(phone,"wallet","💰 Админ изменил баланс на "+(delta>0?"+":"")+fmt(delta)+" so‘m");
+ logAudit("balance_adjust",phone+" "+(delta>0?"+":"")+delta);
+ renderAdminUsers();renderWalletUI();
+}
+function adminToggleBan(phone){
+ if(bannedUsers.includes(phone))bannedUsers=bannedUsers.filter(x=>x!==phone);
+ else bannedUsers.push(phone);
+ save("ebozor-banned",bannedUsers);
+ logAudit("user_ban",phone);
+ renderAdminUsers();
+}
+function renderAdminUsers(){
+ let box=document.getElementById("admUsersList");if(!box)return;
+ let q=((document.getElementById("admUsersSearch")||{value:""}).value||"").trim().toLowerCase();
+ let phones=[...new Set([...Object.keys(wallets),...Object.keys(shops),...items.map(p=>p.owner)])].filter(k=>k&&k!=="guest"&&(!q||k.toLowerCase().includes(q)));
+ box.innerHTML=phones.slice(0,50).map(ph=>{
+  let bal=(wallets[ph]&&wallets[ph].balance)||0;
+  let isBan=bannedUsers.includes(ph);
+  return `<div class="adm-row">
+   <div style="min-width:0"><b>${esc(ph)}</b>${verifiedBadge(ph)} ${isBan?'<span class="status-pill rejected">BANNED</span>':""}
+    <div style="color:var(--muted);font-size:12px;margin-top:2px">Баланс: <b>${fmt(bal)} so‘m</b></div>
+   </div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+    <button class="mini-btn" onclick="adminAdjustBalance('${esc(ph)}')">💰 ±</button>
+    <button class="mini-btn" onclick="toggleVerified('${esc(ph)}')">✔</button>
+    <button class="mini-btn" style="color:var(--red)" onclick="adminToggleBan('${esc(ph)}')">${isBan?"Разбан":"Бан"}</button>
+   </div>
+  </div>`;
+ }).join("")||`<div style="color:var(--muted);font-size:12px">${tr("admUserEmpty")}</div>`;
+}
+function adminToggleShop(ph){
+ if(!shops[ph])return;
+ shops[ph].active=shops[ph].active===false?true:false;
+ save("ebozor-shops",shops);
+ logAudit("shop_toggle",ph+" -> "+shops[ph].active);
+ renderAdminShops();renderShops();
+}
+function renderAdminShops(){
+ let box=document.getElementById("admShopsList");if(!box)return;
+ let keys=Object.keys(shops);
+ box.innerHTML=keys.map(ph=>{
+  let s=shops[ph];
+  return `<div class="adm-row">
+   <div><b>${esc(s.name||ph)}</b> · ${esc(ph)}<div style="color:var(--muted);font-size:11px">${esc(s.city||"")} · ${s.active===false?"Выключен":"Активен"}</div></div>
+   <button class="mini-btn" onclick="adminToggleShop('${esc(ph)}')">${s.active===false?"Включить":"Выключить"}</button>
+  </div>`;
+ }).join("")||`<div style="color:var(--muted);font-size:12px">${tr("shopsEmpty")}</div>`;
+}
+function adminOrderStatus(id,status){
+ let o=orders.find(x=>x.id===id);if(!o)return;
+ o.status=status;
+ save("ebozor-orders",orders);
+ notify(o.buyer,"order","📦 Статус заказа: "+status);
+ logAudit("order_status",id+" -> "+status);
+ renderAdminOrders();
+}
+function renderAdminOrders(){
+ let box=document.getElementById("admOrdersList");if(!box)return;
+ box.innerHTML=orders.slice(0,30).map(o=>`
+  <div class="adm-row">
+   <div><b>${esc(o.id)}</b> · ${fmt(o.amount)} so‘m<div style="color:var(--muted);font-size:11px">${esc(o.buyer)} → ${esc(o.seller)} · <b>${esc(o.status)}</b></div></div>
+   <div style="display:flex;gap:4px">
+    <button class="mini-btn" onclick="adminOrderStatus('${o.id}','confirmed')">OK</button>
+    <button class="mini-btn" onclick="adminOrderStatus('${o.id}','delivered')">Дост.</button>
+    <button class="mini-btn" style="color:var(--red)" onclick="adminOrderStatus('${o.id}','cancelled')">Отм.</button>
+   </div>
+  </div>
+ `).join("")||`<div style="color:var(--muted);font-size:12px">${tr("noOrders")}</div>`;
+}
+function renderAdminAudit(){
+ let box=document.getElementById("admAuditList");if(!box)return;
+ box.innerHTML=auditLog.slice(0,40).map(a=>`<div class="adm-row"><div><b>${esc(a.action)}</b> · ${esc(a.details)}<div style="color:var(--muted);font-size:11px">${esc(a.by)} · ${new Date(a.d).toLocaleString("ru-RU")}</div></div></div>`).join("")||`<div style="color:var(--muted);font-size:12px">${tr("noOps")}</div>`;
+}
+function exportAdminBackup(){
+ let data={};
+ CLOUD_KEYS.forEach(k=>{data[k]=read(k,null)});
+ let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ let url=URL.createObjectURL(blob);
+ let a=document.createElement("a");a.href=url;a.download="ebozor-backup-"+Date.now()+".json";a.click();
+ URL.revokeObjectURL(url);
+ logAudit("export_backup","json");
+}
+function importAdminBackup(ev){
+ let f=ev.target.files[0];if(!f)return;
+ let r=new FileReader();
+ r.onload=()=>{
+  try{
+   let data=JSON.parse(r.result);
+   CLOUD_KEYS.forEach(k=>{if(k in data&&data[k]!==null)save(k,data[k])});
+   logAudit("import_backup",f.name);
+   cloudPull().then(()=>renderAdmin());
+   toast("✅ Импортировано");
+  }catch(e){toast("Ошибка JSON")}
+ };
+ r.readAsText(f);
 }
 function renderAdmin(){
  if(!adminOk)return;
@@ -1552,6 +1824,12 @@ function renderAdmin(){
  document.getElementById("admBalN").textContent=fmt(total);
  document.getElementById("admReqN").textContent=nP;
  renderPromos();
+ renderAdminComplaints();
+ renderAdminAds();
+ renderAdminUsers();
+ renderAdminShops();
+ renderAdminOrders();
+ renderAdminAudit();
 }
 function renderShops(){
  let distFilter=(document.getElementById("shopDistrictFilter")||{value:""}).value;
@@ -1647,6 +1925,9 @@ async function cloudPull(){
   notifs=read("ebozor-notifs",notifs);
   orders=read("ebozor-orders",orders);
   promos=read("ebozor-promos",promos);
+  complaints=read("ebozor-complaints",complaints);
+  bannedUsers=read("ebozor-banned",bannedUsers);
+  auditLog=read("ebozor-audit",auditLog);
   renderEverything();
  }catch(e){}
 }
